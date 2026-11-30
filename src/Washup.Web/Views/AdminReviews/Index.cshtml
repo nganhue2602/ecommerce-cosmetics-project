@@ -20,6 +20,12 @@
 
     <partial name="_StatusKpiCards" />
 
+<p>
+    <a asp-controller="AdminReports" asp-action="Index">
+        Quản lý báo cáo vi phạm
+    </a>
+</p>
+
     @if (TempData["Success"] != null)
     {
         <div class="moderation-success">
@@ -153,4 +159,5 @@
 </section>
 
 <script src="~/js/admin-reviews.js" defer></script>
+
 
