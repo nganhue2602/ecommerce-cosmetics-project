@@ -1,0 +1,159 @@
+﻿@model List<Washup.Web.Models.Review>
+
+@{
+    ViewData["Title"] = "Quản lý đánh giá";
+    string currentStatus = ViewBag.Status ?? "All";
+    string[] statuses = {
+        "All", "Pending", "Approved",
+        "Rejected", "Hidden"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+}
+
+<section class="moderation-page">
+    <h1>Quản lý đánh giá</h1>
+    <p>Kiểm duyệt nhận xét của khách hàng trên WASHUP.</p>
+
+    <div class="moderation-kpis">
+        <div class="moderation-kpi pending">
+            <span>Chờ duyệt</span>
+            <strong>@ViewBag.Pending</strong>
+        </div>
+
+        <div class="moderation-kpi approved">
+            <span>Đã duyệt</span>
+            <strong>@ViewBag.Approved</strong>
+        </div>
+
+        <div class="moderation-kpi rejected">
+            <span>Từ chối</span>
+            <strong>@ViewBag.Rejected</strong>
+        </div>
+
+        <div class="moderation-kpi hidden">
+            <span>Đã ẩn</span>
+            <strong>@ViewBag.Hidden</strong>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="moderation-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="moderation-error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="moderation-filters">
+        @foreach (var status in statuses)
+        {
+            <a asp-action="Index"
+               asp-route-status="@status"
+               class="@(status == currentStatus ? "active" : "")">
+                @status
+            </a>
+        }
+    </div>
+
+    <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Khách hàng</th>
+                    <th>Dịch vụ</th>
+                    <th>Cửa hàng</th>
+                    <th>Số sao</th>
+                    <th>Nhận xét</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td>#@review.ReviewId</td>
+                        <td>@review.User.FullName</td>
+                        <td>@review.OrderItem.Service.ServiceName</td>
+                        <td>@review.OrderItem.Service.Shop.ShopName</td>
+
+                        <td class="moderation-rating">
+                            @review.Rating ★
+                        </td>
+
+                        <td>@review.Comment</td>
+
+                        <td>
+                            <span class="status-tag @review.Status.ToLowerInvariant()">
+                                @review.Status
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="moderation-actions">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@review.ReviewId">
+                                    Chi tiết
+                                </a>
+
+                                @if (review.Status == "Pending")
+                                {
+                                    <form asp-action="Approve" method="post">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@review.ReviewId" />
+
+                                        <button class="approve-btn">
+                                            Duyệt
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="Reject" method="post">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@review.ReviewId" />
+
+                                        <button class="reject-btn">
+                                            Từ chối
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (review.Status == "Approved")
+                                {
+                                    <form asp-action="Hide" method="post">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@review.ReviewId" />
+
+                                        <button class="hide-btn">
+                                            Ẩn
+                                        </button>
+                                    </form>
+                                }
+
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.Count == 0)
+        {
+            <p>Không có đánh giá phù hợp.</p>
+        }
+    </div>
+</section>

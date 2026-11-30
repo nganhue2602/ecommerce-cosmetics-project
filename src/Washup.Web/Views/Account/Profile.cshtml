@@ -40,6 +40,15 @@
     </p>
 }
 
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-controller="AdminReviews" asp-action="Index">
+            Quản lý đánh giá
+        </a>
+    </p>
+}
+
 <form asp-action="Logout" method="post">
             <button class="account-button" type="submit">
                 Đăng xuất
@@ -47,4 +56,5 @@
         </form>
     </div>
 </section>
+
 
