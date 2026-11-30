@@ -66,6 +66,10 @@ public class AdminReviewsController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
+        ViewBag.ReviewImages = await _db.ReviewImages
+            .AsNoTracking()
+            .Where(x => x.ReviewId == id)
+            .ToListAsync();
         var review = await _db.Reviews
             .AsNoTracking()
             .Include(x => x.User)
@@ -127,5 +131,6 @@ public class AdminReviewsController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+
 
 

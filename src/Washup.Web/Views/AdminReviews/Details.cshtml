@@ -56,3 +56,36 @@
         </div>
     </div>
 </section>
+
+<section class="container" style="margin:24px auto;">
+    <h2>Hình ảnh đính kèm</h2>
+
+    @{
+        var images = ViewBag.ReviewImages
+            as List<Washup.Web.Models.ReviewImage>
+            ?? new List<Washup.Web.Models.ReviewImage>();
+    }
+
+    @if (images.Count == 0)
+    {
+        <p>Không có hình ảnh đính kèm.</p>
+    }
+    else
+    {
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            @foreach (var image in images)
+            {
+                <a asp-controller="ReviewImages"
+                   asp-action="ViewImage"
+                   asp-route-id="@image.ReviewImageId"
+                   target="_blank"
+                   rel="noopener">
+
+                    <img src="@Url.Action("ViewImage", "ReviewImages", new { id = image.ReviewImageId })"
+                         alt="Ảnh đánh giá"
+                         style="width:150px;height:150px;object-fit:cover;border-radius:8px;" />
+                </a>
+            }
+        </div>
+    }
+</section>

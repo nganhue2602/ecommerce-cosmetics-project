@@ -45,6 +45,15 @@ public class ServicesController : Controller
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync();
 
+        var reviewIds = reviews
+            .Select(x => x.ReviewId)
+            .ToList();
+
+        ViewBag.PublicReviewImages = await _db.ReviewImages
+            .AsNoTracking()
+            .Where(x => reviewIds.Contains(x.ReviewId))
+            .ToListAsync();
+
         var model = new ServiceDetailViewModel
         {
             Service = service,
@@ -81,3 +90,4 @@ public class ServicesController : Controller
         return View(model);
     }
 }
+
