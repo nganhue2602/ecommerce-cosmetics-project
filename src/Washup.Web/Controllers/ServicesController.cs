@@ -54,6 +54,38 @@ public class ServicesController : Controller
             .Where(x => reviewIds.Contains(x.ReviewId))
             .ToListAsync();
 
+        var helpfulReviewIds = reviews
+            .Select(x => x.ReviewId)
+            .ToList();
+
+        ViewBag.HelpfulCounts = await _db.HelpfulVotes
+            .AsNoTracking()
+            .Where(x => helpfulReviewIds.Contains(x.ReviewId))
+            .GroupBy(x => x.ReviewId)
+            .Select(g => new
+            {
+                ReviewId = g.Key,
+                Count = g.Count()
+            })
+            .ToDictionaryAsync(x => x.ReviewId, x => x.Count);
+
+        var myVotes = new List<int>();
+
+        if (int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var voterId))
+        {
+            myVotes = await _db.HelpfulVotes
+                .AsNoTracking()
+                .Where(x =>
+                    x.UserId == voterId &&
+                    helpfulReviewIds.Contains(x.ReviewId))
+                .Select(x => x.ReviewId)
+                .ToListAsync();
+        }
+
+        ViewBag.MyHelpfulVotes = myVotes;
+
         var model = new ServiceDetailViewModel
         {
             Service = service,
@@ -90,4 +122,5 @@ public class ServicesController : Controller
         return View(model);
     }
 }
+
 

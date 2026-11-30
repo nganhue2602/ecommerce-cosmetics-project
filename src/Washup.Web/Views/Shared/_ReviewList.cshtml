@@ -6,6 +6,7 @@
         .Select(r => new
         {
             ReviewId = r.ReviewId,
+            AuthorId = r.UserId,
             Name = r.User.FullName,
             Rating = r.Rating,
             Status = r.Status,
@@ -117,12 +118,73 @@
         }
     </div>
 }
-                </article>
+                <div class="helpful-actions">
+    @{
+        var helpfulCounts = ViewBag.HelpfulCounts
+            as Dictionary<int, int>
+            ?? new Dictionary<int, int>();
+
+        var myVotes = ViewBag.MyHelpfulVotes
+            as List<int> ?? new List<int>();
+
+        var helpfulCount = helpfulCounts
+            .GetValueOrDefault(review.ReviewId);
+
+        var voted = myVotes.Contains(review.ReviewId);
+
+        var isOwnReview = User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)
+            ?.Value == review.AuthorId.ToString();
+    }
+
+    @if (User.IsInRole("Customer") && !isOwnReview)
+    {
+        <form class="helpful-form"
+              asp-controller="HelpfulVotes"
+              asp-action="Toggle"
+              method="post">
+
+            <input type="hidden"
+                   name="reviewId"
+                   value="@review.ReviewId" />
+
+            <button type="submit"
+                    class="helpful-button @(voted ? "is-voted" : "")"
+                    aria-pressed="@(voted ? "true" : "false")">
+
+                <span>👍 Hữu ích</span>
+
+                <span class="helpful-count">
+                    @helpfulCount
+                </span>
+            </button>
+
+            <span class="helpful-message"
+                  role="status"></span>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="helpful-button">
+            👍 Hữu ích (@helpfulCount)
+        </a>
+    }
+    else
+    {
+        <span class="helpful-button">
+            👍 Hữu ích (@helpfulCount)
+        </span>
+    }
+</div>
+</article>
             }
         </div>
         <p id="review-empty" class="products-note" role="status" hidden="@(count > 0 ? "hidden" : null)">Không có đánh giá phù hợp.</p>
         
     </div>
 </section>
+
 
 

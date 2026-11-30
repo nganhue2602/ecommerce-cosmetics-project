@@ -1,0 +1,45 @@
+﻿.helpful-actions {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.helpful-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.helpful-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #374151;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+button.helpful-button {
+    cursor: pointer;
+}
+
+.helpful-button.is-voted {
+    background: #e8f3ff;
+    color: #1764a0;
+    border-color: #1764a0;
+}
+
+.helpful-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.helpful-message {
+    font-size: 13px;
+    color: #475569;
+}
