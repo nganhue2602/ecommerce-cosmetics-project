@@ -40,6 +40,10 @@ public class AdminReviewsController : Controller
 
         ViewBag.Status = status;
 
+        ViewBag.OpenReports = await _db.ReviewReports
+            .CountAsync(x => x.Status == "Pending" ||
+                             x.Status == "Open");
+
         ViewBag.Pending = await _db.Reviews
             .CountAsync(x => x.Status == "Pending");
 
@@ -123,3 +127,5 @@ public class AdminReviewsController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+
+

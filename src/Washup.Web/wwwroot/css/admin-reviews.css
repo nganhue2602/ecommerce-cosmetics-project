@@ -1,0 +1,62 @@
+﻿.moderation-page .moderation-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.report-kpi {
+    background: #e8efff;
+    color: #3155a4;
+}
+
+.admin-search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.admin-search-bar input {
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 16px;
+    border: 1px solid #ccd9e2;
+    border-radius: 10px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+#adminReviewCount {
+    color: #64748b;
+    white-space: nowrap;
+}
+
+#adminNoResults {
+    padding: 16px;
+    background: #f4f8fb;
+    border-radius: 8px;
+}
+
+.moderation-table tr[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 1000px) {
+    .moderation-page .moderation-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .moderation-page .moderation-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .moderation-page {
+        padding: 24px 12px;
+    }
+}
