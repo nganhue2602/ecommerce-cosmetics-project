@@ -1,16 +1,35 @@
-@* CD27-22: danh sách đánh giá công khai. Dữ liệu thử nghiệm, chưa kết nối DB. *@
+﻿@model List<Washup.Web.Models.Review>
+
 @{
-    var sampleReviews = new[] {
-        new { Name = "Khách hàng A", Rating = 5, Status = "Approved", Date = "2026-11-26", DateLabel = "26/11/2026", Verified = true, Comment = "Quần áo được giặt sạch, dịch vụ tiện lợi và dễ sử dụng." },
-        new { Name = "Khách hàng B", Rating = 4, Status = "Approved", Date = "2026-11-25", DateLabel = "25/11/2026", Verified = true, Comment = "Dịch vụ khá tốt, thời gian xử lý phù hợp với nhu cầu." },
-        new { Name = "Khách hàng C", Rating = 2, Status = "Pending", Date = "2026-11-27", DateLabel = "27/11/2026", Verified = true, Comment = "Thời gian xử lý lâu hơn mong đợi." }
-    };
-    var approvedReviews = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(sampleReviews, r => r.Status == "Approved"));
+    var approvedReviews = Model
+        .Where(r => r.Status == "Approved")
+        .Select(r => new
+        {
+            Name = r.User.FullName,
+            Rating = r.Rating,
+            Status = r.Status,
+            Date = r.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss"),
+            DateLabel = r.CreatedAt.ToString("dd/MM/yyyy"),
+            Verified = r.OrderItem.Order.Status == "Completed"
+                && r.OrderItem.Order.UserId == r.UserId,
+            Comment = r.Comment
+        })
+        .ToArray();
+
     var count = approvedReviews.Length;
-    var average = count > 0 ? System.Linq.Enumerable.Average(approvedReviews, r => r.Rating) : 0.0;
-    var displayAverage = average.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-    var starWidth = (average / 5 * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    var average = count > 0
+        ? approvedReviews.Average(r => r.Rating)
+        : 0.0;
+
+    var displayAverage = average.ToString(
+        "0.0",
+        System.Globalization.CultureInfo.InvariantCulture);
+
+    var starWidth = (average / 5 * 100).ToString(
+        "0.##",
+        System.Globalization.CultureInfo.InvariantCulture) + "%";
 }
+
 <section class="products-section" id="service-reviews">
     <div class="container">
         <div class="section-heading">
@@ -28,7 +47,7 @@
                 <span class="stars-base" aria-hidden="true">★★★★★</span>
                 <span class="stars-fill" style="width:@starWidth" aria-hidden="true">★★★★★</span>
             </div>
-            <p id="review-count">@count lượt đánh giá minh họa</p>
+            <p id="review-count">@count lượt đánh giá</p>
         </div>
 
         <h3>Nhận xét khách hàng</h3>
@@ -59,12 +78,12 @@
             {
                 <article class="review-card" data-rating="@review.Rating" data-status="@review.Status" data-date="@review.Date">
                     <div class="washup-review-heading">
-                        <strong>@review.Name (minh họa)</strong>
+                        <strong>@review.Name</strong>
                         <time datetime="@review.Date">@review.DateLabel</time>
                     </div>
                     @if (review.Verified)
                     {
-                        <span class="washup-review-verified">✓ Đã sử dụng dịch vụ (minh họa)</span>
+                        <span class="washup-review-verified">✓ Đã sử dụng dịch vụ</span>
                     }
                     <p class="review-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating) + new string('☆', 5 - review.Rating))</p>
                     <p>@review.Comment</p>
@@ -72,6 +91,7 @@
             }
         </div>
         <p id="review-empty" class="products-note" role="status" hidden="@(count > 0 ? "hidden" : null)">Không có đánh giá phù hợp.</p>
-        <p class="products-note">Lưu ý: Điểm số, ngày gửi, nhận xét và nhãn xác minh là dữ liệu minh họa. Razor chỉ render các bản ghi Approved trong bộ mẫu; chưa kết nối cơ sở dữ liệu hoặc xác minh đơn hàng thực tế.</p>
+        
     </div>
 </section>
+

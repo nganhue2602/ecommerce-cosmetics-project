@@ -1,49 +1,116 @@
-﻿@{
-    ViewData["Title"] = "Chi tiết dịch vụ";
+﻿@model Washup.Web.ViewModels.ServiceDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Service.ServiceName;
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/review-list.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/review-list.css"
+          asp-append-version="true" />
 }
 
 <section class="products-section">
     <div class="container">
-        <a href="/products.html" class="product-link">← Quay lại danh sách dịch vụ</a>
+
+        <a href="/products.html" class="product-link">
+            ← Quay lại danh sách dịch vụ
+        </a>
+
         <div class="section-heading">
             <div>
-                <span class="section-kicker">WASHUP · CHI TIẾT DỊCH VỤ</span>
-                <h1>Giặt sấy quần áo</h1>
+                <span class="section-kicker">
+                    WASHUP · CHI TIẾT DỊCH VỤ
+                </span>
+
+                <h1>@Model.Service.ServiceName</h1>
             </div>
         </div>
+
         <article class="product-card">
-            <div class="product-image-link">
-                <img src="~/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg" alt="Dịch vụ giặt sấy quần áo" />
-            </div>
             <div class="product-info">
-                <span class="product-category">Giặt thường</span>
-                <h2>Giặt sấy quần áo</h2>
-                <p class="product-shop"><strong>Tiệm cung cấp:</strong> Tiệm minh họa A</p>
-                <p class="product-description">Dịch vụ giặt sạch và sấy khô quần áo hằng ngày, giúp khách hàng tiết kiệm thời gian.</p>
-                <p class="product-price">15.000đ <span>/ kg</span></p>
+
+                <h2>@Model.Service.ServiceName</h2>
+
+                <p class="product-shop">
+                    <strong>Tiệm cung cấp:</strong>
+                    @Model.Service.Shop.ShopName
+                </p>
+
+                <p class="product-description">
+                    @Model.Service.Description
+                </p>
+
+                <p class="product-price">
+                    @Model.Service.Price.ToString("N0") đ
+                </p>
             </div>
         </article>
+
+        <h3>Khám phá dịch vụ khác</h3>
+
+        <div style="display:flex;flex-wrap:wrap;gap:16px;">
+            @foreach (var service in Model.Services)
+            {
+                <a asp-controller="Services"
+                   asp-action="Detail"
+                   asp-route-id="@service.ServiceId"
+                   class="product-link">
+                    @service.ServiceName
+                </a>
+            }
+        </div>
     </div>
 </section>
 
-@await Html.PartialAsync("_ReviewList")
+@await Html.PartialAsync("_ReviewList", Model.Reviews)
 
-<!-- FORM GỬI ĐÁNH GIÁ - QUỲNH NHƯ: giữ nguyên partial của nhóm -->
 <div class="container">
-    <div class="review-form-section">
-    <h2>Đánh giá dịch vụ</h2>
-    <p>Vui lòng chọn đơn hàng đã hoàn thành để gửi đánh giá.</p>
-    <a asp-controller="Review" asp-action="MyOrders">
-        Xem đơn hàng của tôi
-    </a>
-</div>
+
+    @if (Model.ReviewForm != null)
+    {
+        @await Html.PartialAsync(
+            "_ReviewForm", Model.ReviewForm)
+    }
+    else
+    {
+        <section class="review-form-section">
+
+            <h2>Đánh giá dịch vụ</h2>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <p>Vui lòng đăng nhập để gửi đánh giá.</p>
+
+                <a asp-controller="Account"
+                   asp-action="Login">
+                    Đăng nhập
+                </a>
+            }
+            else if (User.IsInRole("Customer"))
+            {
+                <p>
+                    Bạn chưa có đơn hàng đủ điều kiện
+                    đánh giá dịch vụ này.
+                </p>
+
+                <a asp-controller="Review"
+                   asp-action="MyOrders">
+                    Xem đơn hàng của tôi
+                </a>
+            }
+            else
+            {
+                <p>
+                    Chỉ tài khoản khách hàng được gửi đánh giá.
+                </p>
+            }
+        </section>
+    }
 </div>
 
 @section Scripts {
-    <script src="~/js/review-list.js" asp-append-version="true" defer></script>
+    <script src="~/js/review-list.js"
+            asp-append-version="true"
+            defer></script>
 }
-

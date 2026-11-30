@@ -1,4 +1,4 @@
-/* CD27-22 - WASHUP: lọc, sắp xếp và điểm trung bình của danh sách công khai */
+﻿/* CD27-22 - WASHUP: lọc, sắp xếp và điểm trung bình của danh sách công khai */
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('service-reviews');
     if (!root) return;
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const count = valid.length;
         const average = count ? valid.reduce((sum, card) => sum + Number(card.dataset.rating), 0) / count : 0;
         root.querySelector('#review-average').textContent = count ? `${average.toFixed(1)} / 5` : 'Chưa có đánh giá';
-        root.querySelector('#review-count').textContent = `${count} lượt đánh giá minh họa`;
+        root.querySelector('#review-count').textContent = `${count} lượt đánh giá`;
         root.querySelector('.stars-fill').style.width = `${average / 5 * 100}%`;
         root.querySelector('.review-stars-average').setAttribute('aria-label', count ? `Điểm trung bình ${average.toFixed(1)} trên 5 sao` : 'Chưa có đánh giá');
     }
@@ -49,3 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
     updateReviewSummary();
     filterReviews();
 });
+
