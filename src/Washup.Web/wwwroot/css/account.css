@@ -1,0 +1,96 @@
+﻿.account-section {
+    min-height: 70vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 20px;
+    background: #f4f8fb;
+}
+
+.account-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 32px;
+    background: white;
+    border: 1px solid #dce6ed;
+    border-radius: 20px;
+    box-sizing: border-box;
+}
+
+.account-logo {
+    width: 160px;
+    height: auto;
+    margin-bottom: 18px;
+}
+
+.account-card h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.account-card label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0 6px;
+}
+
+.account-card input:not([type="checkbox"]):not([type="hidden"]) {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd9e2;
+    border-radius: 10px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.account-card input:focus {
+    outline: 2px solid #80b7dc;
+}
+
+.account-button {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #216eaa;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-button:hover {
+    background: #175582;
+}
+
+.account-bottom {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.account-error {
+    color: #b42318;
+    font-size: 14px;
+}
+
+.account-success {
+    color: #18794e;
+}
+
+.account-remember {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+}
+
+.account-nav {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .account-card {
+        padding: 24px;
+    }
+}

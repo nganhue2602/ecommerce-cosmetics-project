@@ -1,0 +1,50 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<section class="account-section">
+    <div class="account-card">
+        <h1>Tài khoản của tôi</h1>
+
+        <p>Xin chào, <strong>@User.Identity?.Name</strong>!</p>
+
+        <p>Email: @User.FindFirst(ClaimTypes.Email)?.Value</p>
+        <p>Vai trò: @User.FindFirst(ClaimTypes.Role)?.Value</p>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <p><a asp-action="AdminCheck">Kiểm tra quyền Admin</a></p>
+        }
+
+        @if (User.IsInRole("Seller"))
+        {
+            <p><a asp-action="SellerCheck">Kiểm tra quyền Seller</a></p>
+        }
+
+        @if (User.IsInRole("Customer"))
+        {
+            <p><a asp-action="CustomerCheck">Kiểm tra quyền Customer</a></p>
+        }
+
+        @if (User.IsInRole("Customer"))
+{
+    <p>
+        <a asp-controller="Review" asp-action="MyOrders">
+            Đơn hàng của tôi
+        </a>
+    </p>
+}
+
+<form asp-action="Logout" method="post">
+            <button class="account-button" type="submit">
+                Đăng xuất
+            </button>
+        </form>
+    </div>
+</section>
+
