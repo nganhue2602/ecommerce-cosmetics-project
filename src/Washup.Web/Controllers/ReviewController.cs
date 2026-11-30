@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using Washup.Web.Services;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,12 @@ namespace Washup.Web.Controllers;
 public class ReviewController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public ReviewController(ApplicationDbContext db)
+    public ReviewController(ApplicationDbContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     private int CurrentUserId =>
@@ -101,6 +104,11 @@ public class ReviewController : Controller
                 nameof(model.Comment),
                 "Nội dung nhận xét không được để trống.");
 
+        var imageError = ReviewImageStorage.Validate(model.Images);
+
+        if (imageError != null)
+            ModelState.AddModelError("Images", imageError);
+
         if (!ModelState.IsValid)
             return View(model);
 
@@ -125,16 +133,77 @@ public class ReviewController : Controller
             CreatedAt = DateTime.UtcNow
         };
 
-        _db.Reviews.Add(review);
+        var savedFiles = new List<string>();
+
+        var uploadFolder = Path.Combine(
+            _env.ContentRootPath,
+            "App_Data",
+            "ReviewImages");
+
+        await using var transaction =
+            await _db.Database.BeginTransactionAsync();
 
         try
         {
+            _db.Reviews.Add(review);
             await _db.SaveChangesAsync();
+
+            if (model.Images.Count > 0)
+                Directory.CreateDirectory(uploadFolder);
+
+            foreach (var image in model.Images)
+            {
+                var extension =
+                    ReviewImageStorage.DetectExtension(image);
+
+                if (extension == null)
+                    throw new InvalidDataException();
+
+                var fileName =
+                    Guid.NewGuid().ToString("N") + extension;
+
+                var fullPath =
+                    Path.Combine(uploadFolder, fileName);
+
+                using (var stream = new FileStream(
+                    fullPath, FileMode.CreateNew))
+                {
+                    savedFiles.Add(fullPath);
+                    await image.CopyToAsync(stream);
+                }
+
+                _db.ReviewImages.Add(new ReviewImage
+                {
+                    ReviewId = review.ReviewId,
+                    ImageUrl = fileName,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
-        catch (DbUpdateException)
+        catch (Exception ex) when (
+            ex is DbUpdateException ||
+            ex is IOException ||
+            ex is UnauthorizedAccessException)
         {
+            await transaction.RollbackAsync();
+
+            foreach (var path in savedFiles)
+            {
+                try
+                {
+                    if (System.IO.File.Exists(path))
+                        System.IO.File.Delete(path);
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+
             ModelState.AddModelError("",
-                "Không thể lưu đánh giá. Vui lòng kiểm tra lại.");
+                "Không thể lưu đánh giá hoặc hình ảnh.");
+
             return View(model);
         }
 
@@ -144,3 +213,4 @@ public class ReviewController : Controller
         return RedirectToAction(nameof(MyOrders));
     }
 }
+

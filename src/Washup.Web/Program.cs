@@ -63,7 +63,20 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 
+if (app.Environment.IsDevelopment() &&
+    args.Contains("--seed-review-tests"))
+{
+    using var testScope = app.Services.CreateScope();
+
+    var testDb = testScope.ServiceProvider
+        .GetRequiredService<Washup.Web.Data.ApplicationDbContext>();
+
+    await Washup.Web.Data.ReviewTestData
+        .InitializeAsync(testDb);
+}
+
 app.Run();
+
 
 
 

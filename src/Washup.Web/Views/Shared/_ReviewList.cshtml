@@ -5,6 +5,7 @@
         .Where(r => r.Status == "Approved")
         .Select(r => new
         {
+            ReviewId = r.ReviewId,
             Name = r.User.FullName,
             Rating = r.Rating,
             Status = r.Status,
@@ -87,6 +88,35 @@
                     }
                     <p class="review-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating) + new string('☆', 5 - review.Rating))</p>
                     <p>@review.Comment</p>
+
+@{
+    var allImages = ViewBag.PublicReviewImages
+        as List<Washup.Web.Models.ReviewImage>
+        ?? new List<Washup.Web.Models.ReviewImage>();
+
+    var reviewImages = allImages
+        .Where(x => x.ReviewId == review.ReviewId)
+        .ToList();
+}
+
+@if (reviewImages.Count > 0)
+{
+    <div class="public-review-images">
+        @foreach (var image in reviewImages)
+        {
+            <a asp-controller="ReviewImages"
+               asp-action="ViewImage"
+               asp-route-id="@image.ReviewImageId"
+               target="_blank"
+               rel="noopener">
+
+                <img src="@Url.Action("ViewImage", "ReviewImages", new { id = image.ReviewImageId })"
+                     alt="Hình ảnh đánh giá dịch vụ"
+                     loading="lazy" />
+            </a>
+        }
+    </div>
+}
                 </article>
             }
         </div>
@@ -94,4 +124,5 @@
         
     </div>
 </section>
+
 
