@@ -1,0 +1,47 @@
+﻿@model Washup.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<section class="account-section">
+    <div class="account-card">
+        <img class="account-logo"
+             src="~/images/washup-logo-wordmark.png"
+             alt="WASHUP" />
+
+        <h1>Tạo tài khoản</h1>
+        <p>Bắt đầu trải nghiệm dịch vụ cùng WASHUP.</p>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="All"
+                 class="account-error"></div>
+
+            <label asp-for="FullName">Họ và tên</label>
+            <input asp-for="FullName" required maxlength="100" />
+
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" required />
+
+            <label asp-for="Password">Mật khẩu</label>
+            <input asp-for="Password" type="password"
+                   minlength="8" required />
+
+            <label asp-for="ConfirmPassword">Xác nhận mật khẩu</label>
+            <input asp-for="ConfirmPassword"
+                   type="password" required />
+
+            <button class="account-button" type="submit">
+                Đăng ký
+            </button>
+        </form>
+
+        <p class="account-bottom">
+            Đã có tài khoản?
+            <a asp-action="Login">Đăng nhập</a>
+        </p>
+    </div>
+</section>
