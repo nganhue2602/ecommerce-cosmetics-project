@@ -1,0 +1,58 @@
+﻿@model Washup.Web.Models.Review
+
+@{
+    ViewData["Title"] = "Chi tiết đánh giá";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+}
+
+<section class="moderation-page">
+    <div class="moderation-detail">
+        <h1>Chi tiết đánh giá #@Model.ReviewId</h1>
+
+        <p><strong>Khách hàng:</strong> @Model.User.FullName</p>
+        <p><strong>Dịch vụ:</strong> @Model.OrderItem.Service.ServiceName</p>
+        <p><strong>Cửa hàng:</strong> @Model.OrderItem.Service.Shop.ShopName</p>
+        <p><strong>Mã đơn hàng:</strong> @Model.OrderItem.OrderId</p>
+        <p><strong>Số sao:</strong> @Model.Rating / 5</p>
+        <p><strong>Trạng thái:</strong> @Model.Status</p>
+        <p><strong>Ngày gửi:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</p>
+
+        <h3>Nội dung nhận xét</h3>
+        <p>@Model.Comment</p>
+
+        <div class="moderation-actions">
+
+            @if (Model.Status == "Pending")
+            {
+                <form asp-action="Approve" method="post">
+                    <input type="hidden" name="id"
+                           value="@Model.ReviewId" />
+
+                    <button class="approve-btn">Duyệt</button>
+                </form>
+
+                <form asp-action="Reject" method="post">
+                    <input type="hidden" name="id"
+                           value="@Model.ReviewId" />
+
+                    <button class="reject-btn">Từ chối</button>
+                </form>
+            }
+
+            @if (Model.Status == "Approved")
+            {
+                <form asp-action="Hide" method="post">
+                    <input type="hidden" name="id"
+                           value="@Model.ReviewId" />
+
+                    <button class="hide-btn">Ẩn đánh giá</button>
+                </form>
+            }
+
+            <a asp-action="Index">Quay lại danh sách</a>
+        </div>
+    </div>
+</section>

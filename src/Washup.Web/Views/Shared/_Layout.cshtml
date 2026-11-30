@@ -52,7 +52,23 @@
                     Giới thiệu
                 </a>
 
-            </nav>
+            @if (User.Identity?.IsAuthenticated == true)
+{
+    <a class="account-nav"
+       asp-controller="Account"
+       asp-action="Profile">
+        Tài khoản
+    </a>
+}
+else
+{
+    <a class="account-nav"
+       asp-controller="Account"
+       asp-action="Login">
+        Đăng nhập
+    </a>
+}
+</nav>
 
             <a class="header-cta" href="/shops.html">
                 Tìm tiệm giặt

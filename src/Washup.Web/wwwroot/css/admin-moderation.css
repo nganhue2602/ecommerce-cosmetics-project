@@ -1,0 +1,159 @@
+﻿.moderation-page {
+    max-width: 1440px;
+    margin: auto;
+    padding: 40px 24px;
+    min-height: 70vh;
+}
+
+.moderation-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.moderation-kpi {
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid #dce6ed;
+}
+
+.moderation-kpi span,
+.moderation-kpi strong {
+    display: block;
+}
+
+.moderation-kpi strong {
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.pending {
+    background: #fff4d7;
+    color: #946200;
+}
+
+.approved {
+    background: #e5f5e9;
+    color: #18794e;
+}
+
+.rejected {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.hidden {
+    background: #edf0f3;
+    color: #555;
+}
+
+.moderation-filters,
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.moderation-filters {
+    margin: 24px 0;
+}
+
+.moderation-filters a {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #edf5fb;
+    color: #216eaa;
+    text-decoration: none;
+}
+
+.moderation-filters a.active {
+    background: #216eaa;
+    color: white;
+}
+
+.moderation-table-wrap {
+    overflow-x: auto;
+}
+
+.moderation-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.moderation-table th,
+.moderation-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #dce6ed;
+    vertical-align: top;
+}
+
+.moderation-table th {
+    background: #edf5fb;
+}
+
+.moderation-rating {
+    color: #b77900;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.moderation-actions button {
+    border: 0;
+    padding: 9px 13px;
+    border-radius: 7px;
+    color: white;
+    cursor: pointer;
+}
+
+.approve-btn {
+    background: #18794e;
+}
+
+.reject-btn {
+    background: #b42318;
+}
+
+.hide-btn {
+    background: #59636f;
+}
+
+.moderation-success,
+.moderation-error {
+    padding: 14px;
+    margin: 16px 0;
+    border-radius: 8px;
+}
+
+.moderation-success {
+    background: #e5f5e9;
+    color: #18794e;
+}
+
+.moderation-error {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.moderation-detail {
+    max-width: 760px;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #dce6ed;
+    border-radius: 16px;
+}
+
+@media (max-width: 768px) {
+    .moderation-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
