@@ -1,4 +1,4 @@
-
+﻿
 using Microsoft.AspNetCore.Mvc;
 
 namespace Washup.Web.Controllers
@@ -8,7 +8,7 @@ namespace Washup.Web.Controllers
         // Xem thử trang chi tiết dịch vụ và đánh giá
         public IActionResult Index()
         {
-            return View("~/Views/Services/Detail.cshtml");
+            return RedirectToAction("Detail", "Services");
         }
 
         // Xem thử Dashboard thống kê đánh giá
@@ -18,3 +18,4 @@ namespace Washup.Web.Controllers
         }
     }
 }
+
