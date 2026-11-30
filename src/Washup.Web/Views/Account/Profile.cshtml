@@ -31,10 +31,20 @@
             <p><a asp-action="CustomerCheck">Kiểm tra quyền Customer</a></p>
         }
 
-        <form asp-action="Logout" method="post">
+        @if (User.IsInRole("Customer"))
+{
+    <p>
+        <a asp-controller="Review" asp-action="MyOrders">
+            Đơn hàng của tôi
+        </a>
+    </p>
+}
+
+<form asp-action="Logout" method="post">
             <button class="account-button" type="submit">
                 Đăng xuất
             </button>
         </form>
     </div>
 </section>
+
