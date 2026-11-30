@@ -1,0 +1,16 @@
+﻿@model string
+@{
+    ViewData["Title"] = "Kiểm tra phân quyền";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<section class="account-section">
+    <div class="account-card">
+        <h1>Truy cập thành công</h1>
+        <p>Bạn có quyền truy cập với vai trò <strong>@Model</strong>.</p>
+        <a asp-action="Profile">Quay về tài khoản</a>
+    </div>
+</section>

@@ -1,0 +1,80 @@
+﻿@model List<Washup.Web.Models.OrderItem>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var reviewed = ViewBag.ReviewedItems as List<int>
+        ?? new List<int>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/review-order.css" />
+}
+
+<section class="review-order-page">
+    <h1>Đơn hàng của tôi</h1>
+    <p>Đánh giá các dịch vụ bạn đã sử dụng tại WASHUP.</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="review-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="review-error">@TempData["Error"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p>Bạn chưa có đơn hàng.</p>
+    }
+
+    <div class="review-table-wrap">
+        <table class="review-order-table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Mã chi tiết</th>
+                    <th>Dịch vụ</th>
+                    <th>Cửa hàng</th>
+                    <th>Trạng thái</th>
+                    <th>Đánh giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>#@item.OrderId</td>
+                        <td>@item.OrderItemId</td>
+                        <td>@item.Service.ServiceName</td>
+                        <td>@item.Service.Shop.ShopName</td>
+                        <td>@item.Order.Status</td>
+                        <td>
+                            @if (reviewed.Contains(item.OrderItemId))
+                            {
+                                <span class="review-badge">
+                                    Đã đánh giá
+                                </span>
+                            }
+                            else if (item.Order.Status == "Completed")
+                            {
+                                <a class="review-action"
+                                   asp-action="Create"
+                                   asp-route-orderItemId="@item.OrderItemId"
+                                   asp-route-serviceId="@item.ServiceId"
+                                   asp-route-shopId="@item.Service.ShopId">
+                                    Viết đánh giá
+                                </a>
+                            }
+                            else
+                            {
+                                <span>Chưa đủ điều kiện</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
