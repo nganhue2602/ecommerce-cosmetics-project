@@ -28,4 +28,4 @@ Thumbs.db
 # SQLite database
 *.db
 *.db-shm
-*.db-wal
+*.db-wal*.db-journal
