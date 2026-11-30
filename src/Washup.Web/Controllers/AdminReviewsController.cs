@@ -81,6 +81,10 @@ public class AdminReviewsController : Controller
         if (review == null)
             return NotFound();
 
+        ViewBag.AdminReply = await _db.AdminReplies
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ReviewId == id);
+
         return View(review);
     }
 
@@ -131,6 +135,7 @@ public class AdminReviewsController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+
 
 
 

@@ -178,6 +178,59 @@
         </span>
     }
 </div>
+@if (User.IsInRole("Customer") &&
+    User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)
+        ?.Value != review.AuthorId.ToString())
+{
+    <details class="report-form">
+        <summary>Báo cáo vi phạm</summary>
+
+        <form asp-controller="ReviewReports"
+              asp-action="Create"
+              method="post">
+
+            <input type="hidden"
+                   name="reviewId"
+                   value="@review.ReviewId" />
+
+            <label>Lý do báo cáo</label>
+
+            <select name="reason" required>
+                <option value="Spam">Spam</option>
+                <option value="Offensive">Nội dung xúc phạm</option>
+                <option value="FalseInformation">Thông tin sai lệch</option>
+                <option value="Irrelevant">Không liên quan</option>
+                <option value="Other">Lý do khác</option>
+            </select>
+
+            <textarea name="description"
+                      maxlength="500"
+                      placeholder="Mô tả bổ sung"></textarea>
+
+            <button type="submit">
+                Gửi báo cáo
+            </button>
+        </form>
+    </details>
+}
+@{
+    var publicReplies = ViewBag.PublicReplies
+        as List<Washup.Web.Models.AdminReply>
+        ?? new List<Washup.Web.Models.AdminReply>();
+
+    var adminReply = publicReplies
+        .FirstOrDefault(x => x.ReviewId == review.ReviewId);
+}
+
+@if (adminReply != null)
+{
+    <div class="public-admin-reply"
+         style="margin-top:16px;padding:16px;background:#eef5fc;border-left:4px solid #1764a0;border-radius:8px;">
+        <strong>Phản hồi từ WASHUP</strong>
+        <p>@adminReply.ReplyContent</p>
+    </div>
+}
 </article>
             }
         </div>
@@ -185,6 +238,8 @@
         
     </div>
 </section>
+
+
 
 
 

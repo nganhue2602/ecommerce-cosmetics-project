@@ -86,6 +86,15 @@ public class ServicesController : Controller
 
         ViewBag.MyHelpfulVotes = myVotes;
 
+        var replyReviewIds = reviews
+            .Select(x => x.ReviewId)
+            .ToList();
+
+        ViewBag.PublicReplies = await _db.AdminReplies
+            .AsNoTracking()
+            .Where(x => replyReviewIds.Contains(x.ReviewId))
+            .ToListAsync();
+
         var model = new ServiceDetailViewModel
         {
             Service = service,
@@ -122,5 +131,6 @@ public class ServicesController : Controller
         return View(model);
     }
 }
+
 
 
