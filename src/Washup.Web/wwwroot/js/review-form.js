@@ -1,4 +1,4 @@
-/* =========================================
+﻿/* =========================================
    WASHUP - CUSTOMER REVIEW FORM
    Task: CD26-08
    ========================================= */
@@ -145,16 +145,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    updateStars(Number(ratingInput.value));
+    charCount.textContent = comment.value.length;
+
     // 7. Xử lý khi nhấn nút gửi đánh giá
     form.addEventListener("submit", function (event) {
 
-        event.preventDefault();
+
 
         message.textContent = "";
         message.className = "review-message";
 
         // Kiểm tra dữ liệu
         if (!validateReview()) {
+            event.preventDefault();
 
             message.textContent =
                 "Vui lòng kiểm tra lại thông tin đánh giá.";
@@ -171,23 +175,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Chuẩn bị dữ liệu để tích hợp backend
-        const reviewData = new FormData(form);
+        comment.value = comment.value.trim();
 
-        reviewData.set("Comment", comment.value.trim());
-
-        // TODO: Tích hợp endpoint POST sau khi nhóm
-        // thống nhất Controller, OrderItemId,
-        // ServiceId và ShopId.
-
-        // Hiện tại chỉ kiểm tra dữ liệu phía trình duyệt.
-        // Chưa gửi hoặc lưu đánh giá vào cơ sở dữ liệu.
-
-        message.textContent =
-            "Dữ liệu đánh giá hợp lệ. " +
-            "Biểu mẫu đang ở chế độ demo, " +
-            "chưa kết nối chức năng lưu đánh giá.";
-
+        message.textContent = "Đang gửi đánh giá...";
     });
 
 });
+

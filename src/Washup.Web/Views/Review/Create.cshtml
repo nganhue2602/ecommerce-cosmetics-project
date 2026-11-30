@@ -4,54 +4,15 @@
     ViewData["Title"] = "Viết đánh giá";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/review-order.css" />
-}
+<section class="products-section">
+    <div class="container">
+        <a asp-controller="Review"
+           asp-action="MyOrders">
+            ← Quay lại đơn hàng của tôi
+        </a>
 
-<section class="review-order-page">
-    <div class="review-form-card">
-        <h1>Đánh giá dịch vụ</h1>
-        <p>Chia sẻ trải nghiệm của bạn cùng WASHUP.</p>
+        <p>Mã chi tiết đơn hàng: #@Model.OrderItemId</p>
 
-        <form asp-action="Create" method="post">
-
-            <div asp-validation-summary="All"
-                 class="review-error"></div>
-
-            <input asp-for="OrderItemId" type="hidden" />
-            <input asp-for="ServiceId" type="hidden" />
-            <input asp-for="ShopId" type="hidden" />
-
-            <label asp-for="Rating">Mức độ hài lòng</label>
-
-            <div class="rating-options">
-                @for (int i = 1; i <= 5; i++)
-                {
-                    <label>
-                        <input asp-for="Rating"
-                               type="radio"
-                               id="rating-@i"
-                               value="@i" />
-                        @i ★
-                    </label>
-                }
-            </div>
-
-            <label asp-for="Comment">Nội dung nhận xét</label>
-
-            <textarea asp-for="Comment"
-                      rows="6"
-                      maxlength="1000"
-                      placeholder="Chia sẻ trải nghiệm của bạn..."
-                      required></textarea>
-
-            <p>Đánh giá sẽ được kiểm duyệt trước khi công khai.</p>
-
-            <button type="submit" class="review-action">
-                Gửi đánh giá
-            </button>
-
-            <a asp-action="MyOrders">Quay lại</a>
-        </form>
+        @await Html.PartialAsync("_ReviewForm", Model)
     </div>
 </section>

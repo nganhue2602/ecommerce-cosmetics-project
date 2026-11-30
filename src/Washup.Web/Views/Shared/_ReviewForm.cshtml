@@ -1,3 +1,4 @@
+﻿@model Washup.Web.ViewModels.CreateReviewViewModel
 @* CD26-08 - Customer Review Form - WASHUP *@
 
 <link rel="stylesheet" href="~/css/review-form.css" />
@@ -10,12 +11,18 @@
         Hãy chia sẻ trải nghiệm của bạn khi sử dụng dịch vụ trên WASHUP.
     </p>
 
-    <form id="reviewForm"
+    <form id="reviewForm" asp-controller="Review" asp-action="Create" asp-antiforgery="false"
           method="post"
           enctype="multipart/form-data"
           novalidate>
 
         @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="review-error"></div>
+
+        <input asp-for="OrderItemId" type="hidden" />
+        <input asp-for="ServiceId" type="hidden" />
+        <input asp-for="ShopId" type="hidden" />
 
         <!-- Khu vực chấm sao -->
         <div class="review-field">
@@ -51,7 +58,7 @@
             <input type="hidden"
                    id="reviewRating"
                    name="Rating"
-                   value="0" />
+                   value="@Model.Rating" />
 
             <p id="ratingText" class="rating-text">
                 Vui lòng chọn số sao
@@ -75,7 +82,7 @@
                       rows="5"
                       maxlength="1000"
                       placeholder="Chia sẻ trải nghiệm của bạn về chất lượng dịch vụ..."
-                      required></textarea>
+                      required>@Model.Comment</textarea>
 
             <p class="character-count">
                 <span id="reviewCharCount">0</span>/1000 ký tự
@@ -92,7 +99,7 @@
 <div class="review-field review-upload-field">
 
     <label for="reviewImages">
-        Hình ảnh đính kèm (không bắt buộc)
+        Hình ảnh đính kèm (sẽ được tích hợp sau)
     </label>
 
     <p class="review-upload-description">
@@ -113,7 +120,7 @@
     </label>
 
     <input type="file"
-           id="reviewImages"
+           disabled id="reviewImages"
            name="Images"
            class="review-file-input"
            accept="image/jpeg,image/png,image/webp"
@@ -172,3 +179,4 @@
 </section>
 
 <script src="~/js/review-form.js" defer></script>
+

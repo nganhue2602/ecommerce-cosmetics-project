@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Chi tiết dịch vụ";
 }
 
@@ -34,9 +34,16 @@
 
 <!-- FORM GỬI ĐÁNH GIÁ - QUỲNH NHƯ: giữ nguyên partial của nhóm -->
 <div class="container">
-    @await Html.PartialAsync("_ReviewForm")
+    <div class="review-form-section">
+    <h2>Đánh giá dịch vụ</h2>
+    <p>Vui lòng chọn đơn hàng đã hoàn thành để gửi đánh giá.</p>
+    <a asp-controller="Review" asp-action="MyOrders">
+        Xem đơn hàng của tôi
+    </a>
+</div>
 </div>
 
 @section Scripts {
     <script src="~/js/review-list.js" asp-append-version="true" defer></script>
 }
+
