@@ -14,8 +14,9 @@ namespace Washup.Web.Controllers
         // Xem thử Dashboard thống kê đánh giá
         public IActionResult Analytics()
         {
-            return View("~/Views/AdminReviews/Analytics.cshtml");
+            return RedirectToAction("Index", "ReviewAnalytics");
         }
     }
 }
+
 

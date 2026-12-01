@@ -1,25 +1,6 @@
-/* CD28-38 - Dashboard giao diện. Toàn bộ bản ghi sau đây là dữ liệu giả lập. */
+﻿/* CD28-38 - Dashboard giao diện. Toàn bộ bản ghi sau đây là dữ liệu giả lập. */
 (function () {
     'use strict';
-    const services = [
-        {id:'giat-say-a',name:'Giặt sấy quần áo',shopId:'a',shopName:'Tiệm minh họa A'},
-        {id:'giat-hap-b',name:'Giặt hấp',shopId:'b',shopName:'Tiệm minh họa B'},
-        {id:'ve-sinh-giay-a',name:'Vệ sinh giày',shopId:'a',shopName:'Tiệm minh họa A'}
-    ];
-    const demo = [
-        ['A','giat-say-a',5,'Approved','2026-11-26'],
-        ['B','giat-say-a',4,'Approved','2026-11-25'],
-        ['C','giat-say-a',2,'Pending','2026-11-27'],
-        ['D','giat-hap-b',4,'Approved','2026-11-24'],
-        ['E','giat-hap-b',2,'Approved','2026-11-25'],
-        ['F','giat-hap-b',1,'Approved','2026-11-26'],
-        ['G','ve-sinh-giay-a',5,'Approved','2026-11-24'],
-        ['H','ve-sinh-giay-a',3,'Approved','2026-11-26'],
-        ['I','ve-sinh-giay-a',2,'Approved','2026-11-27'],
-        ['J','giat-hap-b',5,'Rejected','2026-11-27'],
-        ['K','ve-sinh-giay-a',1,'Hidden','2026-11-25'],
-        ['L','ve-sinh-giay-a',4,'Pending','2026-11-27']
-    ].map(([id,serviceId,rating,status,date])=>({...services.find(s=>s.id===serviceId),id,serviceId,rating,status,date}));
     const statuses = ['Approved','Pending','Rejected','Hidden'];
     const average = rows => rows.length ? rows.reduce((a,r)=>a+r.rating,0)/rows.length : null;
     const format = n => n === null ? '—' : new Intl.NumberFormat('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
@@ -48,7 +29,7 @@
     // Điểm nối dữ liệu: sau khi nhận hợp đồng API chính thức, thay nguồn demo
     // bằng dữ liệu đã chuẩn hóa theo {serviceId,shopId,name,shopName,rating,status,date}.
     // Không tự đặt URL API hoặc giả lập xác thực quyền Admin.
-    function mount(root, records=demo, catalog=services){
+    function mount(root, records, catalog){
         const $=id=>root.querySelector('#'+id);
         const set=(id,value)=>{$(id).textContent=value;};
         const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -76,6 +57,56 @@
         $('rv-reset').addEventListener('click',()=>{shop.value='';refreshServices();service.value='';from.value='';to.value='';render();});
         refreshServices();render();
     }
-    if(typeof module==='object'&&module.exports)module.exports={summarize,demo,services};
-    if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('review-analytics');if(root)mount(root);});
+    if (typeof module === 'object' && module.exports) {
+        module.exports = { summarize };
+    }
+
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', async () => {
+
+            const root =
+                document.getElementById('review-analytics');
+
+            if (!root) return;
+
+            const source =
+                document.getElementById('rv-source');
+
+            try {
+                const response = await fetch(
+                    '/ReviewAnalytics/Data',
+                    {
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                if (!response.ok)
+                    throw new Error('API unavailable');
+
+                const data = await response.json();
+
+                mount(root, data.records, data.services);
+
+                source.textContent =
+                    'WASHUP · DỮ LIỆU THỰC TỪ SQLITE';
+
+            } catch (error) {
+                source.textContent =
+                    'KHÔNG THỂ TẢI DỮ LIỆU';
+
+                const alert =
+                    document.getElementById('rv-alert');
+
+                alert.hidden = false;
+
+                alert.textContent =
+                    'Không thể kết nối dữ liệu thống kê. Vui lòng tải lại trang.';
+            }
+        });
+    }
 })();
