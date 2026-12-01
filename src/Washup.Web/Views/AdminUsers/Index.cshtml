@@ -1,0 +1,101 @@
+﻿@model List<Washup.Web.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    string currentRole = ViewBag.Role ?? "All";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin-moderation.css" />
+    <link rel="stylesheet"
+          href="~/css/admin-users.css" />
+}
+
+<section class="moderation-page">
+
+    <a asp-controller="AdminReviews" asp-action="Index">
+        ← Quản lý đánh giá
+    </a>
+
+    <h1>Quản lý người dùng</h1>
+
+    <p>Theo dõi tài khoản và vai trò trên WASHUP.</p>
+
+    <div class="user-kpis">
+        <div>Tổng người dùng<strong>@ViewBag.Total</strong></div>
+        <div>Admin<strong>@ViewBag.Admins</strong></div>
+        <div>Seller<strong>@ViewBag.Sellers</strong></div>
+        <div>Customer<strong>@ViewBag.Customers</strong></div>
+    </div>
+
+    <form method="get" class="user-search">
+
+        <input type="search"
+               name="search"
+               value="@ViewBag.Search"
+               placeholder="Tìm tên hoặc email..." />
+
+        <select name="role">
+            @foreach (var role in new[] {
+                "All", "Admin", "Seller", "Customer" })
+            {
+                <option value="@role"
+                        selected="@(role == currentRole)">
+                    @role
+                </option>
+            }
+        </select>
+
+        <button type="submit">Tìm kiếm</button>
+
+        <a asp-action="Index">Đặt lại</a>
+
+    </form>
+
+    <p>Hiển thị @Model.Count tài khoản.</p>
+
+    <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>#@user.UserId</td>
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>
+                            <span class="user-role @user.Role.ToLowerInvariant()">
+                                @user.Role
+                            </span>
+                        </td>
+                        <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@user.UserId">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p>Không tìm thấy người dùng phù hợp.</p>
+    }
+
+</section>
