@@ -21,7 +21,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<HelpfulVote> HelpfulVotes => Set<HelpfulVote>();
     public DbSet<ReviewReport> ReviewReports => Set<ReviewReport>();
     public DbSet<AdminReply> AdminReplies => Set<AdminReply>();
-
+    public DbSet<ShippingDetail> ShippingDetails => Set<ShippingDetail>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -36,7 +36,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<HelpfulVote>().ToTable("HelpfulVote");
         modelBuilder.Entity<ReviewReport>().ToTable("ReviewReport");
         modelBuilder.Entity<AdminReply>().ToTable("AdminReply");
-
+        modelBuilder.Entity<ShippingDetail>().ToTable("ShippingDetails");
+    
         modelBuilder.Entity<User>()
             .HasIndex(x => x.Email)
             .IsUnique();

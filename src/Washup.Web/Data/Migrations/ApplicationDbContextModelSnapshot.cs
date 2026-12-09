@@ -271,6 +271,54 @@ namespace Washup.Web.Data.Migrations
                     b.ToTable("Service", (string)null);
                 });
 
+            modelBuilder.Entity("Washup.Web.Models.ShippingDetail", b =>
+                {
+                    b.Property<int>("ShippingDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PickupDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PickupTimeSlot")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ServiceAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ShippingFee")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ShippingDetailId");
+
+                    b.ToTable("ShippingDetails", (string)null);
+                });
+
             modelBuilder.Entity("Washup.Web.Models.Shop", b =>
                 {
                     b.Property<int>("ShopId")
