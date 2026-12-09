@@ -1,0 +1,75 @@
+@model Washup.Web.Models.Voucher
+@{
+    var editing = Model.VoucherId != 0;
+    ViewData["Title"] = editing ? "Sửa voucher" : "Tạo voucher";
+}
+<link rel="stylesheet" href="~/css/vouchers.css" asp-append-version="true" />
+
+<main class="voucher-admin">
+    <a asp-action="Index">Về danh sách</a>
+    <h1>@ViewData["Title"]</h1>
+    <form class="voucher-panel voucher-form" asp-action="VoucherForm" asp-route-id="@(editing ? Model.VoucherId : (int?)null)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div>
+            <label asp-for="Code">Mã voucher</label>
+            <input asp-for="Code" />
+            <span asp-validation-for="Code"></span>
+        </div>
+        <div>
+            <label asp-for="Name">Tên voucher</label>
+            <input asp-for="Name" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div>
+            <label asp-for="Description">Mô tả và điều kiện</label>
+            <textarea asp-for="Description" rows="3"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div>
+            <label asp-for="PromotionId">Chương trình khuyến mãi</label>
+            <select asp-for="PromotionId" asp-items="ViewBag.PromotionOptions"><option value="">Voucher riêng</option></select>
+            <span asp-validation-for="PromotionId"></span>
+        </div>
+        <div>
+            <label asp-for="DiscountType">Loại giảm giá</label>
+            <select asp-for="DiscountType">
+                <option value="Percentage">Giảm theo phần trăm</option>
+                <option value="FixedAmount">Giảm số tiền cố định</option>
+                <option value="FreeShipping">Miễn phí giao nhận</option>
+            </select>
+            <span asp-validation-for="DiscountType"></span>
+        </div>
+        <div>
+            <label asp-for="DiscountValue">Giá trị giảm (% hoặc đồng)</label>
+            <input asp-for="DiscountValue" type="number" step="any" />
+            <span asp-validation-for="DiscountValue"></span>
+        </div>
+        <div>
+            <label asp-for="MinOrderAmount">Tiền dịch vụ tối thiểu (đ)</label>
+            <input asp-for="MinOrderAmount" type="number" step="any" />
+            <span asp-validation-for="MinOrderAmount"></span>
+        </div>
+        <div>
+            <label asp-for="MaxDiscountAmount">Mức giảm tối đa (đ)</label>
+            <input asp-for="MaxDiscountAmount" type="number" step="any" />
+            <span asp-validation-for="MaxDiscountAmount"></span>
+        </div>
+        <div>
+            <label asp-for="StartDate">Ngày bắt đầu</label>
+            <input asp-for="StartDate" type="date" />
+            <span asp-validation-for="StartDate"></span>
+        </div>
+        <div>
+            <label asp-for="EndDate">Ngày kết thúc</label>
+            <input asp-for="EndDate" type="date" />
+            <span asp-validation-for="EndDate"></span>
+        </div>
+        <div>
+            <label asp-for="UsageLimit">Giới hạn lượt dùng</label>
+            <input asp-for="UsageLimit" />
+            <span asp-validation-for="UsageLimit"></span>
+        </div>
+        <label class="voucher-checkbox"><input asp-for="IsActive" /> Kích hoạt</label>
+        <button class="voucher-button" type="submit">Lưu voucher</button>
+    </form>
+</main>

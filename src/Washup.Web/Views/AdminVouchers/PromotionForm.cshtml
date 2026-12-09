@@ -1,0 +1,41 @@
+@model Washup.Web.Models.Promotion
+@{
+    var editing = Model.PromotionId != 0;
+    ViewData["Title"] = editing ? "Sửa chương trình" : "Tạo chương trình";
+}
+<link rel="stylesheet" href="~/css/vouchers.css" asp-append-version="true" />
+
+<main class="voucher-admin">
+    <a asp-action="Index">Về danh sách</a>
+    <h1>@ViewData["Title"]</h1>
+    <form class="voucher-panel voucher-form" asp-action="PromotionForm" asp-route-id="@(editing ? Model.PromotionId : (int?)null)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div>
+            <label asp-for="PromotionName">Tên chương trình</label>
+            <input asp-for="PromotionName" />
+            <span asp-validation-for="PromotionName"></span>
+        </div>
+        <div>
+            <label asp-for="Description">Nội dung</label>
+            <textarea asp-for="Description" rows="3"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div>
+            <label asp-for="BannerUrl">Đường dẫn banner</label>
+            <input asp-for="BannerUrl" />
+            <span asp-validation-for="BannerUrl"></span>
+        </div>
+        <div>
+            <label asp-for="StartDate">Ngày bắt đầu</label>
+            <input asp-for="StartDate" type="date" />
+            <span asp-validation-for="StartDate"></span>
+        </div>
+        <div>
+            <label asp-for="EndDate">Ngày kết thúc</label>
+            <input asp-for="EndDate" type="date" />
+            <span asp-validation-for="EndDate"></span>
+        </div>
+        <label class="voucher-checkbox"><input asp-for="IsActive" /> Kích hoạt</label>
+        <button class="voucher-button" type="submit">Lưu chương trình</button>
+    </form>
+</main>
