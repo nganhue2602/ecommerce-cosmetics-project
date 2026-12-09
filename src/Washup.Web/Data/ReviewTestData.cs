@@ -47,7 +47,7 @@ public static class ReviewTestData
                 ServiceId = service.ServiceId,
                 Quantity = 1,
                 UnitPrice = service.Price,
-                Subtotal = service.Price
+                TotalPrice = service.Price
             });
 
             await db.SaveChangesAsync();
