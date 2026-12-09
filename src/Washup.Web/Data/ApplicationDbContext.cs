@@ -14,6 +14,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
     public DbSet<Service> Services => Set<Service>();
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Review> Reviews => Set<Review>();
@@ -30,6 +32,9 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Shop>().ToTable("Shop");
         modelBuilder.Entity<Service>().ToTable("Service");
         modelBuilder.Entity<Order>().ToTable("Order");
+        modelBuilder.Entity<Promotion>().ToTable("Promotion");
+        modelBuilder.Entity<Voucher>().ToTable("Voucher");
+        modelBuilder.Entity<Voucher>().HasIndex(x => x.Code).IsUnique();
         modelBuilder.Entity<OrderItem>().ToTable("OrderItem");
         modelBuilder.Entity<Review>().ToTable("Review");
         modelBuilder.Entity<ReviewImage>().ToTable("ReviewImage");

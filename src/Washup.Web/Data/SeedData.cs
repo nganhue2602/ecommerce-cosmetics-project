@@ -288,6 +288,40 @@ public static class SeedData
             });
         }
 
+        var today = DateTime.UtcNow.AddHours(7).Date;
+        var promotion = await db.Promotions.SingleOrDefaultAsync(x => x.PromotionName == "Ưu đãi trải nghiệm WashUp");
+        if (promotion is null)
+        {
+            promotion = new Promotion
+            {
+                PromotionName = "Ưu đãi trải nghiệm WashUp",
+                Description = "Chương trình dùng để chạy thử chức năng voucher.",
+                StartDate = today.AddDays(-1),
+                EndDate = today.AddDays(90)
+            };
+            db.Promotions.Add(promotion);
+        }
+
+        foreach (var voucher in new[]
+        {
+            new Voucher { Code = "GIAM10", Name = "Giảm 10%", Description = "Giảm tối đa 50.000đ.",
+                DiscountType = Voucher.Percentage, DiscountValue = 10m, MaxDiscountAmount = 50000m },
+            new Voucher { Code = "GIAM20K", Name = "Giảm 20.000đ", Description = "Đơn từ 150.000đ tiền dịch vụ.",
+                DiscountType = Voucher.FixedAmount, DiscountValue = 20000m, MinOrderAmount = 150000m },
+            new Voucher { Code = "FREESHIP", Name = "Miễn phí giao nhận", Description = "Đơn từ 200.000đ tiền dịch vụ.",
+                DiscountType = Voucher.FreeShipping, MinOrderAmount = 200000m }
+        })
+        {
+            if (await db.Vouchers.AnyAsync(x => x.Code == voucher.Code))
+                continue;
+
+            voucher.Promotion = promotion;
+            voucher.StartDate = today.AddDays(-1);
+            voucher.EndDate = today.AddDays(90);
+            voucher.UsageLimit = 100;
+            db.Vouchers.Add(voucher);
+        }
+
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
 
