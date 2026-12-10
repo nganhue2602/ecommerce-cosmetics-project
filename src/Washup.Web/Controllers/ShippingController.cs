@@ -12,9 +12,12 @@ namespace Washup.Web.Controllers
         private readonly ShippingService _shippingService = new();
         private readonly ApplicationDbContext _db;
 
-        public ShippingController(ApplicationDbContext db)
+        private readonly VoucherService _vouchers;
+
+        public ShippingController(ApplicationDbContext db, VoucherService vouchers)
         {
             _db = db;
+            _vouchers = vouchers;
         }
 
         private static readonly string[] TimeSlots =
@@ -156,7 +159,7 @@ namespace Washup.Web.Controllers
 
         // API tính phí giao nhận
         [HttpGet]
-        public IActionResult CalculateFee(decimal serviceAmount)
+        public async Task<IActionResult> CalculateFee(decimal serviceAmount, string? voucherCode, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid ||
                 serviceAmount <= 0 ||
@@ -168,18 +171,20 @@ namespace Washup.Web.Controllers
                 });
             }
 
+            if (voucherCode?.Length > VoucherService.CodeMaxLength)
+                return BadRequest(new { message = $"Mã voucher tối đa {VoucherService.CodeMaxLength} ký tự." });
+
+            var shippingFee = _shippingService.CalculateShippingFee(serviceAmount);
+            var quote = await _vouchers.QuoteAsync(voucherCode, serviceAmount, shippingFee, cancellationToken);
             return Json(new
             {
-                serviceAmount = serviceAmount,
-
-                shippingFee = _shippingService
-                    .CalculateShippingFee(serviceAmount),
-
-                totalAmount = _shippingService
-                    .CalculateTotalAmount(serviceAmount),
-
-                freeShipping = _shippingService
-                    .IsFreeShipping(serviceAmount)
+                serviceAmount,
+                quote.ShippingFee,
+                quote.Discount,
+                quote.TotalAmount,
+                freeShipping = quote.ShippingFee == 0,
+                voucherApplied = quote.VoucherId.HasValue,
+                voucherMessage = quote.Error
             });
         }
 
