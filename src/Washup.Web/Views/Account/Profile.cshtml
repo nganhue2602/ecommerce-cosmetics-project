@@ -69,3 +69,17 @@
 
 
 
+
+@if (User.IsInRole("Customer"))
+{
+    <div class="container"
+         style="margin:20px auto 40px;">
+
+        <a href="/Orders"
+           class="btn btn-primary">
+            Đơn hàng của tôi
+        </a>
+
+    </div>
+}
+

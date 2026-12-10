@@ -1,0 +1,184 @@
+﻿@model Washup.Web.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Đặt dịch vụ";
+    var slots = (string[])ViewBag.PickupTimeSlots;
+    var today = DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/checkout.css"
+          asp-append-version="true" />
+}
+
+<section class="container checkout-page">
+
+    <a href="/cart.html" class="checkout-back">
+        ← Quay lại giỏ hàng
+    </a>
+
+    <div class="checkout-heading">
+        <span class="section-kicker">
+            WASHUP · CHECKOUT
+        </span>
+
+        <h1>Thông tin đặt hàng</h1>
+
+        <p>Hoàn tất thông tin để đặt lịch giặt ủi.</p>
+    </div>
+
+    <form asp-controller="Checkout"
+          asp-action="PlaceOrder"
+          method="post"
+          class="checkout-layout">
+
+        <div class="checkout-card">
+
+            <h2>Thông tin giao nhận</h2>
+
+            <div asp-validation-summary="ModelOnly"
+                 class="checkout-error"></div>
+
+            <div class="checkout-field">
+                <label asp-for="FullName">Họ và tên</label>
+                <input asp-for="FullName"
+                       placeholder="Nhập họ và tên"
+                       required />
+                <span asp-validation-for="FullName"></span>
+            </div>
+
+            <div class="checkout-field">
+                <label asp-for="PhoneNumber">Số điện thoại</label>
+                <input asp-for="PhoneNumber"
+                       type="tel"
+                       placeholder="Nhập số điện thoại"
+                       required />
+                <span asp-validation-for="PhoneNumber"></span>
+            </div>
+
+            <div class="checkout-field">
+                <label asp-for="Address">Địa chỉ lấy đồ</label>
+                <textarea asp-for="Address"
+                          rows="3"
+                          placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
+                          required></textarea>
+                <span asp-validation-for="Address"></span>
+            </div>
+
+            <div class="checkout-field">
+                <label asp-for="PickupDate">Ngày lấy đồ</label>
+                <input asp-for="PickupDate"
+                       type="date"
+                       min="@today"
+                       required />
+                <span asp-validation-for="PickupDate"></span>
+            </div>
+
+            <div class="checkout-field">
+                <label asp-for="PickupTimeSlot">Khung giờ lấy đồ</label>
+
+                <select asp-for="PickupTimeSlot" required>
+                    <option value="">Chọn khung giờ</option>
+
+                    @foreach (var slot in slots)
+                    {
+                        <option value="@slot">@slot</option>
+                    }
+                </select>
+
+                <span asp-validation-for="PickupTimeSlot"></span>
+            </div>
+
+            <div class="checkout-field">
+                <label asp-for="Note">Ghi chú (không bắt buộc)</label>
+                <textarea asp-for="Note"
+                          rows="3"
+                          placeholder="Lưu ý dành cho tiệm giặt"></textarea>
+                <span asp-validation-for="Note"></span>
+            </div>
+
+        </div>
+
+        <aside class="checkout-card checkout-summary">
+
+            <h2>Đơn hàng của bạn</h2>
+
+            @foreach (var item in Model.Cart.Items)
+            {
+                <div class="checkout-item">
+                    <div>
+                        <strong>@item.ServiceName</strong>
+                        <small>@item.ShopName</small>
+                        <small>Số lượng: @item.Quantity</small>
+                    </div>
+
+                    <strong>
+                        @item.TotalPrice.ToString("N0") đ
+                    </strong>
+                </div>
+            }
+
+            <div class="checkout-row">
+                <span>Tiền dịch vụ</span>
+                <strong>@Model.Cart.Subtotal.ToString("N0") đ</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Phí giao nhận</span>
+                <strong>@Model.ShippingFee.ToString("N0") đ</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Tiền giảm giá</span>
+                <strong>@Model.Discount.ToString("N0") đ</strong>
+            </div>
+
+            <input asp-for="VoucherCode" type="hidden" />
+
+            @if (!string.IsNullOrEmpty(Model.VoucherCode))
+            {
+                <p class="checkout-voucher">
+                    Voucher: @Model.VoucherCode
+                </p>
+            }
+
+            @if (ViewBag.VoucherError != null)
+            {
+                <p class="checkout-error">
+                    @ViewBag.VoucherError
+                </p>
+            }
+
+            <div class="checkout-total">
+                <span>Tổng thanh toán</span>
+                <strong>@Model.TotalAmount.ToString("N0") đ</strong>
+            </div>
+
+            <h3>Phương thức thanh toán</h3>
+
+            <label class="checkout-payment">
+                <input asp-for="PaymentMethod"
+                       type="radio"
+                       value="COD" />
+
+                <span>Thanh toán khi nhận hàng (COD)</span>
+            </label>
+
+            <button type="submit"
+                    id="place-order-button"
+                    class="btn btn-primary checkout-submit"
+                    >
+                Xác nhận đặt hàng
+            </button>
+
+            <small>
+                Vui lòng kiểm tra thông tin trước khi xác nhận.
+            </small>
+
+        </aside>
+
+    </form>
+
+</section>
+

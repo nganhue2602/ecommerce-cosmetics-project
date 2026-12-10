@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -711,66 +711,7 @@
     }
 
    // LẤY GIỎ HÀNG TỪ LOCALSTORAGE
-function getCart() {
-  try {
-    return JSON.parse(localStorage.getItem("washupCart")) || [];
-  } catch (error) {
-    return [];
-  }
-}
-
-// LƯU GIỎ HÀNG
-function saveCart(cart) {
-  localStorage.setItem("washupCart", JSON.stringify(cart));
-}
-
-    // RENDER GIỎ HÀNG NỘI BỘ VÀ BADGE
-    function renderCart() {
-      const cart = getCart();
-      const cartItems = document.getElementById("cart-items");
-      const cartCount = document.getElementById("cart-count");
-      const cartBadge = document.getElementById("cart-badge");
-      const cartTotal = document.getElementById("cart-total");
-
-      const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0);
-      const totalPrice = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
-
-      if (cartCount) cartCount.textContent = totalQuantity;
-      if (cartBadge) cartBadge.textContent = totalQuantity;
-      if (cartTotal) cartTotal.textContent = formatMoney(totalPrice);
-
-      if (!cartItems) return;
-
-      if (cart.length === 0) {
-        cartItems.innerHTML = `<div class="cart-empty">Giỏ hàng hiện đang trống.</div>`;
-        return;
-      }
-
-      cartItems.innerHTML = cart.map((item, index) => {
-        const itemTotal = item.price * item.quantity;
-        return `
-          <div class="cart-item">
-            <div class="cart-item-info">
-              <h3>${item.name}</h3>
-              <p>${item.priceText || formatMoney(item.price)} × ${item.quantity}</p>
-            </div>
-            <strong class="cart-item-price">${formatMoney(itemTotal)}</strong>
-            <button class="cart-remove-btn" type="button" onclick="removeCartItem(${index})">Xóa</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // XÓA ITEM KHỎI GIỎ
-    function removeCartItem(index) {
-      const cart = getCart();
-      cart.splice(index, 1);
-      saveCart(cart);
-      renderCart();
-    }
-
-    // ĐÓNG MỞ DROPDOWN
-    const cartToggle = document.getElementById("cart-toggle");
+const cartToggle = document.getElementById("cart-toggle");
     const cartDropdown = document.getElementById("cart-dropdown");
 
     if (cartToggle && cartDropdown) {
@@ -817,33 +758,16 @@ function saveCart(cart) {
 
       // NÚT THÊM VÀO GIỎ
       const addToCartButton = document.getElementById("add-to-cart");
-      if (addToCartButton) {
-        addToCartButton.addEventListener("click", function () {
-          const cart = getCart();
-          const existingItem = cart.find(item => item.id === serviceId);
 
-          if (existingItem) {
-            existingItem.quantity += 1;
-          } else {
-            cart.push({
-              id: serviceId,
-              name: service.name,
-              price: getPriceNumber(service.price),
-              priceText: service.price,
-              image: service.image,
-              unit: service.unit,
-              quantity: 1
-            });
-          }
-
-          saveCart(cart);
-          renderCart();
-          alert("Đã thêm " + service.name + " vào giỏ hàng!");
-        });
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", renderCart);
-  </script>
+if (addToCartButton) {
+    addToCartButton.addEventListener("click", function () {
+        window.addToCart(serviceId);
+    });
+}
+}
+</script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
 </body>
 </html>
+
