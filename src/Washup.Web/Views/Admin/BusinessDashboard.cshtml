@@ -8,6 +8,10 @@
     var shopRevenueJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.PaidRevenue));
     var statusLabelsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Label));
     var statusCountsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Count));
+    var maxQty = Model.TopServices.Any() ? Model.TopServices.Max(s => s.TotalQuantity) : 1m;
+    if (maxQty <= 0) maxQty = 1m;
+    var maxShopOrders = Model.RevenueByShop.Any() ? Model.RevenueByShop.Max(s => s.TotalOrders) : 1;
+    if (maxShopOrders <= 0) maxShopOrders = 1;
 }
 
 @section Styles {
@@ -16,125 +20,165 @@
 }
 
 <section class="moderation-page">
-    <partial name="_AdminMenu" />
+    <div class="admin-shell">
+        <partial name="_AdminMenu" />
 
-    <h1>Business Dashboard – Thống kê kinh doanh WASHUP</h1>
-    <p>Số liệu truy vấn trực tiếp từ SQLite (doanh thu chỉ tính các đơn có thanh toán trạng thái <strong>Paid</strong>).</p>
+        <div class="admin-main">
+            <div class="admin-page-header">
+                <div>
+                    <h1>Business Dashboard – Thống kê kinh doanh</h1>
+                    <p>Số liệu truy vấn trực tiếp từ SQLite (doanh thu chỉ tính các đơn có thanh toán trạng thái <strong>Paid</strong>).</p>
+                </div>
+                <a asp-controller="AdminOrders" asp-action="Index" class="btn-sm btn-primary">
+                    Xem danh sách đơn hàng →
+                </a>
+            </div>
 
-    <div class="moderation-kpis">
-        <div class="moderation-kpi approved">
-            <span>Tổng doanh thu (Paid)</span>
-            <strong>@Model.TotalRevenue.ToString("N0") đ</strong>
-            <small>@Model.PaidOrders đơn đã thanh toán</small>
-        </div>
-        <div class="moderation-kpi hidden">
-            <span>Tổng số đơn hàng</span>
-            <strong>@Model.TotalOrders</strong>
-            <small>@Model.CompletedOrders hoàn thành · @Model.CancelledOrders đã hủy</small>
-        </div>
-        <div class="moderation-kpi pending">
-            <span>Đơn chờ giao / đang xử lý</span>
-            <strong>@Model.PendingDeliveryOrders</strong>
-            <small>Chưa hoàn tất &amp; chưa hủy</small>
-        </div>
-        <div class="moderation-kpi approved" style="background:#e8f2fb; color:#124570;">
-            <span>Số khách hàng</span>
-            <strong>@Model.TotalCustomers</strong>
-            <small>@Model.ActiveOrderingCustomers khách đã đặt đơn</small>
-        </div>
-    </div>
-
-    <div class="moderation-filters" aria-label="Phân bổ theo trạng thái đơn">
-        @foreach (var item in Model.StatusBreakdown)
-        {
-            <a asp-controller="AdminOrders"
-               asp-action="Index"
-               asp-route-status="@item.Status">
-                @item.Label: <strong>@item.Count</strong>
-            </a>
-        }
-    </div>
-
-    <div class="dashboard-charts-grid">
-        <div class="chart-card">
-            <h2>Doanh thu theo cửa hàng (VNĐ)</h2>
-            <canvas id="shopRevenueChart" height="220"></canvas>
-        </div>
-        <div class="chart-card">
-            <h2>Phân bố trạng thái đơn hàng</h2>
-            <canvas id="orderStatusChart" height="220"></canvas>
-        </div>
-    </div>
-
-    <div class="order-detail-grid" style="grid-template-columns: 1fr 1fr;">
-        <div class="detail-panel">
-            <h2>Dịch vụ bán chạy (Top Services)</h2>
-            @if (Model.TopServices.Any())
+            @if (Model.PaidOrders == 0 && Model.TotalOrders > 0)
             {
-                <div class="moderation-table-wrap">
-                    <table class="moderation-table">
-                        <thead>
-                            <tr>
-                                <th>Dịch vụ</th>
-                                <th>Cửa hàng</th>
-                                <th>Số đơn</th>
-                                <th>Số lượng</th>
-                                <th>Tổng tiền</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var svc in Model.TopServices)
-                            {
-                                <tr>
-                                    <td><strong>@svc.ServiceName</strong></td>
-                                    <td>@svc.ShopName</td>
-                                    <td>@svc.OrderCount</td>
-                                    <td>@svc.TotalQuantity</td>
-                                    <td><strong>@svc.TotalRevenue.ToString("N0") đ</strong></td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                <div class="info-banner">
+                    Lưu ý: Hệ thống đang có <strong>@Model.TotalOrders đơn hàng</strong> nhưng chưa có giao dịch thanh toán trạng thái <strong>Paid</strong> trong bảng <code>Payment</code> nên doanh thu Paid đang là 0 đ. Khi khách hàng thanh toán thành công qua VNPay/Payment, biểu đồ doanh thu sẽ tự động cập nhật.
                 </div>
             }
-            else
-            {
-                <p>Chưa có dữ liệu dịch vụ được đặt.</p>
-            }
-        </div>
 
-        <div class="detail-panel">
-            <h2>Doanh thu theo cửa hàng</h2>
-            @if (Model.RevenueByShop.Any())
-            {
-                <div class="moderation-table-wrap">
-                    <table class="moderation-table">
-                        <thead>
-                            <tr>
-                                <th>Cửa hàng</th>
-                                <th>Tổng đơn</th>
-                                <th>Đơn Paid</th>
-                                <th>Doanh thu (Paid)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var shop in Model.RevenueByShop)
-                            {
-                                <tr>
-                                    <td><strong>@shop.ShopName</strong></td>
-                                    <td>@shop.TotalOrders</td>
-                                    <td>@shop.PaidOrders</td>
-                                    <td><strong>@shop.PaidRevenue.ToString("N0") đ</strong></td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+            <div class="kpi-grid-4">
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-card-top">
+                        <span>Tổng doanh thu (Paid)</span>
+                        <span class="kpi-icon">₫</span>
+                    </div>
+                    <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
+                    <span class="kpi-sub">@Model.PaidOrders đơn đã thanh toán</span>
                 </div>
-            }
-            else
-            {
-                <p>Chưa có cửa hàng nào trong hệ thống.</p>
-            }
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-card-top">
+                        <span>Tổng số đơn hàng</span>
+                        <span class="kpi-icon">📦</span>
+                    </div>
+                    <strong class="kpi-value">@Model.TotalOrders</strong>
+                    <span class="kpi-sub">@Model.CompletedOrders hoàn thành · @Model.CancelledOrders đã hủy</span>
+                </div>
+                <div class="kpi-card kpi-amber">
+                    <div class="kpi-card-top">
+                        <span>Đơn chờ giao / xử lý</span>
+                        <span class="kpi-icon">🚚</span>
+                    </div>
+                    <strong class="kpi-value">@Model.PendingDeliveryOrders</strong>
+                    <span class="kpi-sub">Chưa hoàn tất &amp; chưa hủy</span>
+                </div>
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-card-top">
+                        <span>Số khách hàng</span>
+                        <span class="kpi-icon">👤</span>
+                    </div>
+                    <strong class="kpi-value">@Model.TotalCustomers</strong>
+                    <span class="kpi-sub">@Model.ActiveOrderingCustomers khách đã đặt đơn</span>
+                </div>
+            </div>
+
+            <div class="moderation-filters" aria-label="Phân bổ theo trạng thái đơn">
+                @foreach (var item in Model.StatusBreakdown)
+                {
+                    <a asp-controller="AdminOrders"
+                       asp-action="Index"
+                       asp-route-status="@item.Status">
+                        @item.Label: <strong>@item.Count</strong>
+                    </a>
+                }
+            </div>
+
+            <div class="dashboard-charts-grid">
+                <div class="chart-card">
+                    <h2>Doanh thu Paid theo cửa hàng (VNĐ)</h2>
+                    <canvas id="shopRevenueChart" height="220"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h2>Phân bố trạng thái đơn hàng</h2>
+                    <canvas id="orderStatusChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="order-detail-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="detail-panel">
+                    <h2>Dịch vụ bán chạy (Top Services)</h2>
+                    @if (Model.TopServices.Any())
+                    {
+                        <div class="moderation-table-wrap">
+                            <table class="moderation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Dịch vụ</th>
+                                        <th>Cửa hàng</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var svc in Model.TopServices)
+                                    {
+                                        var pct = (int)Math.Round((double)(svc.TotalQuantity / maxQty) * 100);
+                                        <tr>
+                                            <td>
+                                                <strong>@svc.ServiceName</strong>
+                                                <div class="mini-bar-track">
+                                                    <div class="mini-bar-fill" style="width:@(pct)%;"></div>
+                                                </div>
+                                            </td>
+                                            <td>@svc.ShopName</td>
+                                            <td>@svc.TotalQuantity (@svc.OrderCount đơn)</td>
+                                            <td><strong>@svc.TotalRevenue.ToString("N0") đ</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chưa có dữ liệu dịch vụ được đặt.</p>
+                    }
+                </div>
+
+                <div class="detail-panel">
+                    <h2>Hiệu suất &amp; Doanh thu theo cửa hàng</h2>
+                    @if (Model.RevenueByShop.Any())
+                    {
+                        <div class="moderation-table-wrap">
+                            <table class="moderation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Cửa hàng</th>
+                                        <th>Tổng đơn</th>
+                                        <th>Đơn Paid</th>
+                                        <th>Doanh thu (Paid)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var shop in Model.RevenueByShop)
+                                    {
+                                        var pct = (int)Math.Round((double)shop.TotalOrders / maxShopOrders * 100);
+                                        <tr>
+                                            <td>
+                                                <strong>@shop.ShopName</strong>
+                                                <div class="mini-bar-track">
+                                                    <div class="mini-bar-fill" style="width:@(pct)%; background:#16a34a;"></div>
+                                                </div>
+                                            </td>
+                                            <td>@shop.TotalOrders</td>
+                                            <td>@shop.PaidOrders</td>
+                                            <td><strong>@shop.PaidRevenue.ToString("N0") đ</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chưa có cửa hàng nào trong hệ thống.</p>
+                    }
+                </div>
+            </div>
         </div>
     </div>
 </section>

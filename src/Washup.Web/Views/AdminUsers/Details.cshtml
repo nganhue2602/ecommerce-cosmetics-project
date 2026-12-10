@@ -14,8 +14,9 @@
 }
 
 <section class="moderation-page">
-
-    <partial name="_AdminMenu" />
+    <div class="admin-shell">
+        <partial name="_AdminMenu" />
+        <div class="admin-main">
 
     <a asp-action="Index">
         ← Danh sách người dùng
@@ -74,4 +75,6 @@
         <div>Cửa hàng<strong>@ViewBag.ShopCount</strong></div>
     </div>
 
+        </div>
+    </div>
 </section>

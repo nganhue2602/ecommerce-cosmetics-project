@@ -11,6 +11,10 @@
 }
 
 <section class="moderation-page">
-    <partial name="_AdminMenu" />
-    <partial name="_OrderDetailsPartial" model="Model" />
+    <div class="admin-shell">
+        <partial name="_AdminMenu" />
+        <div class="admin-main">
+            <partial name="_OrderDetailsPartial" model="Model" />
+        </div>
+    </div>
 </section>

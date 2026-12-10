@@ -33,6 +33,33 @@
     </div>
 </div>
 
+@{
+    var flowSteps = new[] { "Pending", "Confirmed", "PickedUp", "Processing", "Delivering", "Completed" };
+    var currentIdx = Array.FindIndex(flowSteps, s => string.Equals(s, Model.Status, StringComparison.OrdinalIgnoreCase));
+    var isCancelled = string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="order-stepper" aria-label="Tiến độ xử lý đơn hàng">
+    @for (var i = 0; i < flowSteps.Length; i++)
+    {
+        var st = flowSteps[i];
+        var cls = isCancelled
+            ? ""
+            : (i < currentIdx ? "done" : (i == currentIdx ? "current" : ""));
+        <div class="step-node @cls">
+            <span class="step-dot">@(i < currentIdx && !isCancelled ? "✓" : (i + 1).ToString())</span>
+            <span>@OrderStatusHelper.GetLabel(st)</span>
+        </div>
+    }
+    @if (isCancelled)
+    {
+        <div class="step-node cancelled">
+            <span class="step-dot">✕</span>
+            <span>Đã hủy</span>
+        </div>
+    }
+</div>
+
 <div class="order-detail-grid">
     <div>
         <div class="detail-panel">
