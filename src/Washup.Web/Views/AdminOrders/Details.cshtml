@@ -1,0 +1,16 @@
+@model Washup.Web.Models.Order
+
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.OrderId} (Admin)";
+    ViewData["OrderController"] = "AdminOrders";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+    <link rel="stylesheet" href="~/css/admin-hub.css" />
+}
+
+<section class="moderation-page">
+    <partial name="_AdminMenu" />
+    <partial name="_OrderDetailsPartial" model="Model" />
+</section>

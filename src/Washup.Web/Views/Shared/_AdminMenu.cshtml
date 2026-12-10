@@ -1,0 +1,47 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<nav class="admin-nav-bar" aria-label="Menu quản trị">
+    <a asp-controller="Admin" asp-action="Index"
+       class="admin-nav-link @(controller == "Admin" && action == "Index" ? "active" : "")">
+        Tổng quan Admin
+    </a>
+    <a asp-controller="Admin" asp-action="BusinessDashboard"
+       class="admin-nav-link @(controller == "Admin" && action == "BusinessDashboard" ? "active" : "")">
+        Business Dashboard
+    </a>
+    <a asp-controller="AdminOrders" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminOrders" ? "active" : "")">
+        Quản lý đơn hàng
+    </a>
+    <a asp-controller="AdminUsers" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminUsers" ? "active" : "")">
+        Quản lý người dùng
+    </a>
+    <a asp-controller="AdminShops" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminShops" ? "active" : "")">
+        Quản lý cửa hàng
+    </a>
+    <a asp-controller="AdminServices" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminServices" ? "active" : "")">
+        Quản lý dịch vụ
+    </a>
+    <a asp-controller="AdminServiceCategories" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminServiceCategories" ? "active" : "")">
+        Danh mục dịch vụ
+    </a>
+    <a asp-controller="AdminVouchers" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminVouchers" ? "active" : "")">
+        Voucher &amp; Khuyến mãi
+    </a>
+    <a asp-controller="AdminReviews" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminReviews" ? "active" : "")">
+        Quản lý đánh giá
+    </a>
+    <a asp-controller="AdminReports" asp-action="Index"
+       class="admin-nav-link @(controller == "AdminReports" ? "active" : "")">
+        Báo cáo vi phạm
+    </a>
+</nav>

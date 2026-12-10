@@ -1,0 +1,203 @@
+@model Washup.Web.ViewModels.BusinessDashboardViewModel
+@using System.Text.Json
+@using Washup.Web.Services
+
+@{
+    ViewData["Title"] = "Business Dashboard";
+    var shopLabelsJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.ShopName));
+    var shopRevenueJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.PaidRevenue));
+    var statusLabelsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Label));
+    var statusCountsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Count));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+    <link rel="stylesheet" href="~/css/admin-hub.css" />
+}
+
+<section class="moderation-page">
+    <partial name="_AdminMenu" />
+
+    <h1>Business Dashboard – Thống kê kinh doanh WASHUP</h1>
+    <p>Số liệu truy vấn trực tiếp từ SQLite (doanh thu chỉ tính các đơn có thanh toán trạng thái <strong>Paid</strong>).</p>
+
+    <div class="moderation-kpis">
+        <div class="moderation-kpi approved">
+            <span>Tổng doanh thu (Paid)</span>
+            <strong>@Model.TotalRevenue.ToString("N0") đ</strong>
+            <small>@Model.PaidOrders đơn đã thanh toán</small>
+        </div>
+        <div class="moderation-kpi hidden">
+            <span>Tổng số đơn hàng</span>
+            <strong>@Model.TotalOrders</strong>
+            <small>@Model.CompletedOrders hoàn thành · @Model.CancelledOrders đã hủy</small>
+        </div>
+        <div class="moderation-kpi pending">
+            <span>Đơn chờ giao / đang xử lý</span>
+            <strong>@Model.PendingDeliveryOrders</strong>
+            <small>Chưa hoàn tất &amp; chưa hủy</small>
+        </div>
+        <div class="moderation-kpi approved" style="background:#e8f2fb; color:#124570;">
+            <span>Số khách hàng</span>
+            <strong>@Model.TotalCustomers</strong>
+            <small>@Model.ActiveOrderingCustomers khách đã đặt đơn</small>
+        </div>
+    </div>
+
+    <div class="moderation-filters" aria-label="Phân bổ theo trạng thái đơn">
+        @foreach (var item in Model.StatusBreakdown)
+        {
+            <a asp-controller="AdminOrders"
+               asp-action="Index"
+               asp-route-status="@item.Status">
+                @item.Label: <strong>@item.Count</strong>
+            </a>
+        }
+    </div>
+
+    <div class="dashboard-charts-grid">
+        <div class="chart-card">
+            <h2>Doanh thu theo cửa hàng (VNĐ)</h2>
+            <canvas id="shopRevenueChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+            <h2>Phân bố trạng thái đơn hàng</h2>
+            <canvas id="orderStatusChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <div class="order-detail-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="detail-panel">
+            <h2>Dịch vụ bán chạy (Top Services)</h2>
+            @if (Model.TopServices.Any())
+            {
+                <div class="moderation-table-wrap">
+                    <table class="moderation-table">
+                        <thead>
+                            <tr>
+                                <th>Dịch vụ</th>
+                                <th>Cửa hàng</th>
+                                <th>Số đơn</th>
+                                <th>Số lượng</th>
+                                <th>Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var svc in Model.TopServices)
+                            {
+                                <tr>
+                                    <td><strong>@svc.ServiceName</strong></td>
+                                    <td>@svc.ShopName</td>
+                                    <td>@svc.OrderCount</td>
+                                    <td>@svc.TotalQuantity</td>
+                                    <td><strong>@svc.TotalRevenue.ToString("N0") đ</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p>Chưa có dữ liệu dịch vụ được đặt.</p>
+            }
+        </div>
+
+        <div class="detail-panel">
+            <h2>Doanh thu theo cửa hàng</h2>
+            @if (Model.RevenueByShop.Any())
+            {
+                <div class="moderation-table-wrap">
+                    <table class="moderation-table">
+                        <thead>
+                            <tr>
+                                <th>Cửa hàng</th>
+                                <th>Tổng đơn</th>
+                                <th>Đơn Paid</th>
+                                <th>Doanh thu (Paid)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var shop in Model.RevenueByShop)
+                            {
+                                <tr>
+                                    <td><strong>@shop.ShopName</strong></td>
+                                    <td>@shop.TotalOrders</td>
+                                    <td>@shop.PaidOrders</td>
+                                    <td><strong>@shop.PaidRevenue.ToString("N0") đ</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p>Chưa có cửa hàng nào trong hệ thống.</p>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (typeof Chart === 'undefined') return;
+
+            const shopLabels = @Html.Raw(shopLabelsJson);
+            const shopRevenues = @Html.Raw(shopRevenueJson);
+            const statusLabels = @Html.Raw(statusLabelsJson);
+            const statusCounts = @Html.Raw(statusCountsJson);
+
+            const shopCtx = document.getElementById('shopRevenueChart');
+            if (shopCtx) {
+                new Chart(shopCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: shopLabels,
+                        datasets: [{
+                            label: 'Doanh thu Paid (đ)',
+                            data: shopRevenues,
+                            backgroundColor: '#216eaa',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            const statusCtx = document.getElementById('orderStatusChart');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusLabels,
+                        datasets: [{
+                            data: statusCounts,
+                            backgroundColor: [
+                                '#f59e0b',
+                                '#0ea5e9',
+                                '#8b5cf6',
+                                '#d97706',
+                                '#2563eb',
+                                '#16a34a',
+                                '#dc2626'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}

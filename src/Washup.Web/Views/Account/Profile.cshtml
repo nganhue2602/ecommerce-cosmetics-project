@@ -25,6 +25,11 @@
         @if (User.IsInRole("Seller"))
         {
             <p><a asp-action="SellerCheck">Kiểm tra quyền Seller</a></p>
+            <p>
+                <a asp-controller="SellerOrders" asp-action="Index">
+                    Quản lý đơn hàng cửa hàng (Seller)
+                </a>
+            </p>
         }
 
         @if (User.IsInRole("Customer"))
@@ -43,6 +48,24 @@
 
         @if (User.IsInRole("Admin"))
         {
+            <p>
+                <a asp-controller="Admin" asp-action="Index">
+                    <strong>Trang quản trị tổng hợp (Admin Hub)</strong>
+                </a>
+            </p>
+
+            <p>
+                <a asp-controller="Admin" asp-action="BusinessDashboard">
+                    <strong>Business Dashboard (Doanh thu &amp; KPI)</strong>
+                </a>
+            </p>
+
+            <p>
+                <a asp-controller="AdminOrders" asp-action="Index">
+                    <strong>Quản lý đơn hàng</strong>
+                </a>
+            </p>
+
             <p>
                 <a asp-controller="AdminReviews" asp-action="Index">
                     Quản lý đánh giá

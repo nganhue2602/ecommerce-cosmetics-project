@@ -1,0 +1,110 @@
+@model Washup.Web.ViewModels.AdminHubViewModel
+
+@{
+    ViewData["Title"] = "Trang quản trị tổng hợp";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+    <link rel="stylesheet" href="~/css/admin-hub.css" />
+}
+
+<section class="moderation-page">
+    <partial name="_AdminMenu" />
+
+    <h1>Trang quản trị tổng hợp WASHUP</h1>
+    <p>Trung tâm điều phối cửa hàng, dịch vụ, đơn hàng, người dùng và số liệu kinh doanh.</p>
+
+    <div class="moderation-kpis">
+        <div class="moderation-kpi approved">
+            <span>Doanh thu đã thanh toán</span>
+            <strong>@Model.TotalRevenue.ToString("N0") đ</strong>
+        </div>
+        <div class="moderation-kpi pending">
+            <span>Đơn hàng đang xử lý</span>
+            <strong>@Model.PendingOrders / @Model.TotalOrders</strong>
+        </div>
+        <div class="moderation-kpi hidden">
+            <span>Người dùng / Cửa hàng</span>
+            <strong>@Model.TotalUsers / @Model.TotalShops</strong>
+        </div>
+        <div class="moderation-kpi rejected">
+            <span>Đánh giá / Báo cáo chờ duyệt</span>
+            <strong>@Model.PendingReviews / @Model.OpenReports</strong>
+        </div>
+    </div>
+
+    <div class="admin-hub-grid">
+        <a asp-controller="Admin" asp-action="BusinessDashboard" class="admin-hub-card">
+            <div>
+                <h2>Business Dashboard</h2>
+                <p>Theo dõi tổng doanh thu (Paid), đơn chờ giao, dịch vụ bán chạy và doanh thu theo từng cửa hàng.</p>
+            </div>
+            <span class="admin-hub-cta">Mở Dashboard →</span>
+        </a>
+
+        <a asp-controller="AdminOrders" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý đơn hàng</h2>
+                <p>Xem toàn bộ đơn hàng, kiểm tra chi tiết giao nhận &amp; thanh toán, cập nhật trạng thái đơn.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý đơn hàng →</span>
+        </a>
+
+        <a asp-controller="AdminUsers" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý người dùng</h2>
+                <p>Lọc tài khoản Admin, Seller, Customer; xem thống kê và khóa/mở khóa quyền đăng nhập.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý người dùng →</span>
+        </a>
+
+        <a asp-controller="AdminShops" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý cửa hàng</h2>
+                <p>Quản lý danh sách tiệm giặt đối tác, chủ sở hữu (Seller) và trạng thái hoạt động.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý cửa hàng →</span>
+        </a>
+
+        <a asp-controller="AdminServices" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý dịch vụ</h2>
+                <p>Thêm, sửa giá và trạng thái các dịch vụ giặt ủi tại các cửa hàng.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý dịch vụ →</span>
+        </a>
+
+        <a asp-controller="AdminServiceCategories" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Danh mục dịch vụ</h2>
+                <p>Quản lý nhóm danh mục phân loại dịch vụ trên toàn hệ thống.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý danh mục →</span>
+        </a>
+
+        <a asp-controller="AdminVouchers" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Voucher &amp; Khuyến mãi</h2>
+                <p>Quản lý chương trình khuyến mãi, mã giảm giá và lượt sử dụng.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý voucher →</span>
+        </a>
+
+        <a asp-controller="AdminReviews" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý đánh giá</h2>
+                <p>Kiểm duyệt nhận xét của khách hàng và mở Review Analytics Dashboard.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý đánh giá →</span>
+        </a>
+
+        <a asp-controller="AdminReports" asp-action="Index" class="admin-hub-card">
+            <div>
+                <h2>Quản lý báo cáo</h2>
+                <p>Xử lý các báo cáo vi phạm đánh giá từ người dùng.</p>
+            </div>
+            <span class="admin-hub-cta">Quản lý báo cáo →</span>
+        </a>
+    </div>
+</section>
