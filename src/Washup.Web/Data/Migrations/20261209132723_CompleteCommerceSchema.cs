@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -88,12 +89,13 @@ namespace Washup.Web.Data.Migrations
                 type: "TEXT",
                 nullable: true);
 
+            // Cho phép NULL để giữ lại các ShippingDetails cũ
+            // chưa được liên kết với đơn hàng.
             migrationBuilder.AddColumn<int>(
                 name: "OrderId",
                 table: "ShippingDetails",
                 type: "INTEGER",
-                nullable: false,
-                defaultValue: 0);
+                nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "PickedUpAt",
@@ -161,6 +163,27 @@ namespace Washup.Web.Data.Migrations
                 type: "INTEGER",
                 nullable: false,
                 defaultValue: 0);
+
+            // Backfill ShopId cho đơn hàng cũ thông qua OrderItem -> Service -> Shop.
+            // Chỉ cập nhật khi toàn bộ dịch vụ trong đơn thuộc cùng một cửa hàng.
+            migrationBuilder.Sql(
+                """
+                UPDATE "Order"
+                SET "ShopId" = (
+                    SELECT MIN(s."ShopId")
+                    FROM "OrderItem" AS oi
+                    INNER JOIN "Service" AS s
+                        ON s."ServiceId" = oi."ServiceId"
+                    WHERE oi."OrderId" = "Order"."OrderId"
+                )
+                WHERE (
+                    SELECT COUNT(DISTINCT s."ShopId")
+                    FROM "OrderItem" AS oi
+                    INNER JOIN "Service" AS s
+                        ON s."ServiceId" = oi."ServiceId"
+                    WHERE oi."OrderId" = "Order"."OrderId"
+                ) = 1;
+                """);
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Subtotal",

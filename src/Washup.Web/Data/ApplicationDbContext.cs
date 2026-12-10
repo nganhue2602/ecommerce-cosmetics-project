@@ -100,11 +100,12 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(x => x.OrderId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Order - ShippingDetails: 1-1
+        // Order - ShippingDetails: 1-1 (optional)
         modelBuilder.Entity<ShippingDetail>()
             .HasOne(x => x.Order)
             .WithOne(x => x.ShippingDetail)
             .HasForeignKey<ShippingDetail>(x => x.OrderId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Promotion - Voucher: 1-N
