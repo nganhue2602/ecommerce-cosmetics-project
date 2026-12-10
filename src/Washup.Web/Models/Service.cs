@@ -26,6 +26,16 @@ public class Service
     [StringLength(1000, ErrorMessage = "Mô tả không được vượt quá 1000 ký tự.")]
     public string Description { get; set; } = "";
 
+    // Thông tin hiển thị dịch vụ
+    [StringLength(500)]
+    public string? ImageUrl { get; set; }
+
+    [StringLength(30)]
+    public string? Unit { get; set; }
+
+    [StringLength(100)]
+    public string? ProcessingTime { get; set; }
+
     [Range(0.01, 100000000, ErrorMessage = "Giá dịch vụ phải lớn hơn 0.")]
     public decimal Price { get; set; }
 

@@ -30,6 +30,7 @@ public class AdminServicesController : Controller
         if (!string.IsNullOrWhiteSpace(search))
         {
             search = search.Trim();
+
             query = query.Where(x =>
                 x.ServiceName.Contains(search) ||
                 x.Shop.ShopName.Contains(search) ||
@@ -62,14 +63,16 @@ public class AdminServicesController : Controller
                 .Where(x => x.IsActive)
                 .OrderBy(x => x.ShopName)
                 .ToListAsync(),
-            "ShopId", "ShopName");
+            "ShopId",
+            "ShopName");
 
         ViewBag.Categories = new SelectList(
             await _db.ServiceCategories.AsNoTracking()
                 .Where(x => x.IsActive)
                 .OrderBy(x => x.CategoryName)
                 .ToListAsync(),
-            "ServiceCategoryId", "CategoryName");
+            "ServiceCategoryId",
+            "CategoryName");
     }
 
     [HttpGet]
@@ -84,14 +87,21 @@ public class AdminServicesController : Controller
     public async Task<IActionResult> Create(Service model)
     {
         model.ServiceName = model.ServiceName?.Trim() ?? "";
+        model.ImageUrl = model.ImageUrl?.Trim();
+        model.Unit = model.Unit?.Trim();
+        model.ProcessingTime = model.ProcessingTime?.Trim();
+
         ModelState.Remove(nameof(model.Shop));
         ModelState.Remove(nameof(model.ServiceCategory));
 
         var shop = await _db.Shops.FindAsync(model.ShopId);
 
         if (shop == null || !shop.IsActive)
-            ModelState.AddModelError(nameof(model.ShopId),
+        {
+            ModelState.AddModelError(
+                nameof(model.ShopId),
                 "Vui lòng chọn cửa hàng đang hoạt động.");
+        }
 
         if (model.ServiceCategoryId.HasValue)
         {
@@ -99,8 +109,11 @@ public class AdminServicesController : Controller
                 .FindAsync(model.ServiceCategoryId.Value);
 
             if (category == null || !category.IsActive)
-                ModelState.AddModelError(nameof(model.ServiceCategoryId),
+            {
+                ModelState.AddModelError(
+                    nameof(model.ServiceCategoryId),
                     "Danh mục không hợp lệ hoặc đã ngừng hoạt động.");
+            }
         }
 
         if (!ModelState.IsValid)
@@ -144,14 +157,21 @@ public class AdminServicesController : Controller
             return NotFound();
 
         model.ServiceName = model.ServiceName?.Trim() ?? "";
+        model.ImageUrl = model.ImageUrl?.Trim();
+        model.Unit = model.Unit?.Trim();
+        model.ProcessingTime = model.ProcessingTime?.Trim();
+
         ModelState.Remove(nameof(model.Shop));
         ModelState.Remove(nameof(model.ServiceCategory));
 
         var shop = await _db.Shops.FindAsync(model.ShopId);
 
         if (shop == null || !shop.IsActive)
-            ModelState.AddModelError(nameof(model.ShopId),
+        {
+            ModelState.AddModelError(
+                nameof(model.ShopId),
                 "Vui lòng chọn cửa hàng đang hoạt động.");
+        }
 
         if (model.ServiceCategoryId.HasValue)
         {
@@ -159,8 +179,11 @@ public class AdminServicesController : Controller
                 .FindAsync(model.ServiceCategoryId.Value);
 
             if (category == null)
-                ModelState.AddModelError(nameof(model.ServiceCategoryId),
+            {
+                ModelState.AddModelError(
+                    nameof(model.ServiceCategoryId),
                     "Danh mục không hợp lệ.");
+            }
         }
 
         if (!ModelState.IsValid)
@@ -172,6 +195,9 @@ public class AdminServicesController : Controller
         service.ServiceName = model.ServiceName;
         service.Description = model.Description;
         service.Price = model.Price;
+        service.ImageUrl = model.ImageUrl;
+        service.Unit = model.Unit;
+        service.ProcessingTime = model.ProcessingTime;
         service.ShopId = model.ShopId;
         service.ServiceCategoryId = model.ServiceCategoryId;
         service.UpdatedAt = DateTime.UtcNow;
@@ -221,6 +247,7 @@ public class AdminServicesController : Controller
         {
             TempData["Error"] =
                 "Không thể xóa dịch vụ vì đã phát sinh đơn hàng. Bạn có thể ngừng hoạt động dịch vụ này.";
+
             return RedirectToAction(nameof(Index));
         }
 
