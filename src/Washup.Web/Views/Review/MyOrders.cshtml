@@ -1,18 +1,28 @@
-﻿@model List<Washup.Web.Models.OrderItem>
+﻿
+@model List<Washup.Web.Models.OrderItem>
 
 @{
     ViewData["Title"] = "Đơn hàng của tôi";
+
     var reviewed = ViewBag.ReviewedItems as List<int>
         ?? new List<int>();
+
+    var orders = Model.GroupBy(x => x.OrderId).ToList();
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/review-order.css" />
+    <link rel="stylesheet" href="/css/review-order.css" />
+    <link rel="stylesheet" href="/css/order-tracking.css" />
 }
 
-<section class="review-order-page">
-    <h1>Đơn hàng của tôi</h1>
-    <p>Đánh giá các dịch vụ bạn đã sử dụng tại WASHUP.</p>
+<section class="tracking-page">
+
+    <div class="tracking-banner">
+        <span class="tracking-tag">WASHUP DELIVERY</span>
+        <h1>Đơn hàng của tôi</h1>
+        <p>Theo dõi trạng thái đơn hàng và trải nghiệm
+            dịch vụ giặt ủi cùng WASHUP.</p>
+    </div>
 
     @if (TempData["Success"] != null)
     {
@@ -24,42 +34,174 @@
         <div class="review-error">@TempData["Error"]</div>
     }
 
-    @if (Model.Count == 0)
+    <div class="tracking-summary">
+
+        <div class="tracking-stat">
+            <span>Tổng đơn hàng</span>
+            <strong>@orders.Count</strong>
+        </div>
+
+        <div class="tracking-stat">
+            <span>Chờ xử lý</span>
+            <strong>
+                @orders.Count(x => x.First().Order.Status == "Pending")
+            </strong>
+        </div>
+
+        <div class="tracking-stat">
+            <span>Đã hoàn thành</span>
+            <strong>
+                @orders.Count(x => x.First().Order.Status == "Completed")
+            </strong>
+        </div>
+
+    </div>
+
+    @if (orders.Count == 0)
     {
-        <p>Bạn chưa có đơn hàng.</p>
+        <div class="tracking-empty">
+            <h2>Bạn chưa có đơn hàng</h2>
+            <p>Hãy khám phá các dịch vụ giặt ủi tại WASHUP.</p>
+            <a href="/services.html">Khám phá dịch vụ</a>
+        </div>
     }
 
-    <div class="review-table-wrap">
-        <table class="review-order-table">
-            <thead>
-                <tr>
-                    <th>Mã đơn</th>
-                    <th>Mã chi tiết</th>
-                    <th>Dịch vụ</th>
-                    <th>Cửa hàng</th>
-                    <th>Trạng thái</th>
-                    <th>Đánh giá</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
+    @foreach (var group in orders)
+    {
+        var order = group.First().Order;
+        var status = order.Status;
+
+        var statusText = status switch
+        {
+            "Pending" => "Chờ xử lý",
+            "Completed" => "Đã hoàn thành",
+            "Cancelled" => "Đã hủy",
+            _ => status
+        };
+
+        var statusClass = status switch
+        {
+            "Pending" => "pending",
+            "Completed" => "completed",
+            "Cancelled" => "cancelled",
+            _ => "processing"
+        };
+
+        <article class="tracking-card">
+
+            <div class="tracking-card-header">
+
+                <div>
+                    <span class="tracking-small">
+                        MÃ ĐƠN HÀNG
+                    </span>
+
+                    <h2>#@order.OrderId</h2>
+
+                    <p>
+                        Ngày đặt:
+                        @order.OrderDate.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                    </p>
+                </div>
+
+                <span class="tracking-status @statusClass">
+                    @statusText
+                </span>
+
+            </div>
+
+            <div class="tracking-progress">
+
+                <h3>Tiến trình đơn hàng</h3>
+
+                @if (status == "Cancelled")
                 {
-                    <tr>
-                        <td>#@item.OrderId</td>
-                        <td>@item.OrderItemId</td>
-                        <td>@item.Service.ServiceName</td>
-                        <td>@item.Service.Shop.ShopName</td>
-                        <td>@item.Order.Status</td>
-                        <td>
+                    <div class="tracking-cancelled">
+                        Đơn hàng đã được hủy.
+                    </div>
+                }
+                else if (status == "Pending" || status == "Completed")
+                {
+                    <div class="tracking-steps">
+
+                        <div class="tracking-step active">
+                            <div class="tracking-dot">✓</div>
+                            <strong>Đã đặt đơn</strong>
+                            <small>Đã ghi nhận</small>
+                        </div>
+
+                        <div class="tracking-step @(status == "Completed" ? "active" : "current")">
+                            <div class="tracking-dot">
+                                @(status == "Completed" ? "✓" : "2")
+                            </div>
+                            <strong>Xử lý đơn hàng</strong>
+                            <small>
+                                @(status == "Completed"
+                                    ? "Đã xử lý"
+                                    : "Chờ xử lý")
+                            </small>
+                        </div>
+
+                        <div class="tracking-step @(status == "Completed" ? "active" : "")">
+                            <div class="tracking-dot">
+                                @(status == "Completed" ? "✓" : "3")
+                            </div>
+                            <strong>Hoàn thành</strong>
+                            <small>
+                                @(status == "Completed"
+                                    ? "Đã hoàn thành"
+                                    : "Chưa hoàn thành")
+                            </small>
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <p>Trạng thái hiện tại: @statusText</p>
+                }
+
+            </div>
+
+            <div class="tracking-services">
+
+                <h3>Thông tin dịch vụ</h3>
+
+                @foreach (var item in group)
+                {
+                    <div class="tracking-service-row">
+
+                        <div class="tracking-service-icon">
+                            W
+                        </div>
+
+                        <div class="tracking-service-info">
+
+                            <strong>
+                                @item.Service.ServiceName
+                            </strong>
+
+                            <span>
+                                @item.Service.Shop.ShopName
+                            </span>
+
+                            <small>
+                                Mã chi tiết: #@item.OrderItemId
+                            </small>
+
+                        </div>
+
+                        <div class="tracking-review">
+
                             @if (reviewed.Contains(item.OrderItemId))
                             {
-                                <span class="review-badge">
-                                    Đã đánh giá
+                                <span class="tracking-reviewed">
+                                    ✓ Đã đánh giá
                                 </span>
                             }
-                            else if (item.Order.Status == "Completed")
+                            else if (status == "Completed")
                             {
-                                <a class="review-action"
+                                <a class="tracking-review-button"
                                    asp-action="Create"
                                    asp-route-orderItemId="@item.OrderItemId"
                                    asp-route-serviceId="@item.ServiceId"
@@ -69,12 +211,30 @@
                             }
                             else
                             {
-                                <span>Chưa đủ điều kiện</span>
+                                <span class="tracking-muted">
+                                    Chưa đủ điều kiện đánh giá
+                                </span>
                             }
-                        </td>
-                    </tr>
+
+                        </div>
+
+                    </div>
                 }
-            </tbody>
-        </table>
-    </div>
+
+            </div>
+
+            <div class="tracking-card-footer">
+
+                <span>Tổng giá trị đơn hàng</span>
+
+                <strong>
+                    @order.TotalAmount.ToString("N0",
+                        System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ
+                </strong>
+
+            </div>
+
+        </article>
+    }
+
 </section>

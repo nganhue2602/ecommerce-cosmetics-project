@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
 
 namespace Washup.Web.ViewModels;
 
@@ -19,4 +20,6 @@ public class CreateReviewViewModel
     [Required(ErrorMessage = "Vui lòng nhập nhận xét.")]
     [StringLength(1000)]
     public string Comment { get; set; } = "";
+    public List<IFormFile> Images { get; set; } = new();
 }
+

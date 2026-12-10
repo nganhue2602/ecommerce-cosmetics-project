@@ -13,6 +13,8 @@ public static class SeedData
 
         var hasher = new PasswordHasher<User>();
 
+        // 1. USER
+
         async Task<User> GetUser(
             string name, string email, string role)
         {
@@ -26,7 +28,8 @@ public static class SeedData
             {
                 FullName = name,
                 Email = email,
-                Role = role
+                Role = role,
+                IsActive = true
             };
 
             user.PasswordHash =
@@ -34,6 +37,7 @@ public static class SeedData
 
             db.Users.Add(user);
             await db.SaveChangesAsync();
+
             return user;
         }
 
@@ -61,6 +65,8 @@ public static class SeedData
             "Khách hàng C",
             "customerc@washup.test", "Customer");
 
+        // 2. SHOP
+
         async Task<Shop> GetShop(
             User owner, string name, string address)
         {
@@ -76,11 +82,13 @@ public static class SeedData
                 OwnerId = owner.UserId,
                 ShopName = name,
                 Address = address,
-                Phone = "0900000000"
+                Phone = "0900000000",
+                IsActive = true
             };
 
             db.Shops.Add(shop);
             await db.SaveChangesAsync();
+
             return shop;
         }
 
@@ -89,6 +97,8 @@ public static class SeedData
 
         var shop2 = await GetShop(
             seller2, "WASHUP Demo 2", "Quận 10, TP.HCM");
+
+        // 3. SERVICE
 
         async Task<Service> GetService(
             Shop shop, string name, decimal price)
@@ -110,21 +120,127 @@ public static class SeedData
 
             db.Services.Add(service);
             await db.SaveChangesAsync();
+
             return service;
         }
 
         var laundry = await GetService(
-            shop1, "Giặt sấy quần áo", 50000);
+            shop1, "Giặt sấy quần áo", 50000m);
 
         var dryClean = await GetService(
-            shop1, "Giặt hấp", 80000);
+            shop1, "Giặt hấp", 80000m);
 
         var shoes = await GetService(
-            shop2, "Vệ sinh giày", 100000);
+            shop2, "Vệ sinh giày", 100000m);
+
+        // 4. PROMOTION
+
+        var promotion = await db.Promotions
+            .FirstOrDefaultAsync(
+                x => x.PromotionName == "Khuyến mãi WASHUP");
+
+        if (promotion == null)
+        {
+            promotion = new Promotion
+            {
+                PromotionName = "Khuyến mãi WASHUP",
+                Description = "Chương trình ưu đãi dành cho khách hàng WASHUP.",
+                StartDate = new DateTime(2026, 1, 1),
+                EndDate = new DateTime(2027, 12, 31),
+                IsActive = true
+            };
+
+            db.Promotions.Add(promotion);
+            await db.SaveChangesAsync();
+        }
+
+        // 5. VOUCHER
+
+        async Task<Voucher> GetVoucher(
+            string code,
+            string name,
+            string description,
+            string discountType,
+            decimal discountValue,
+            decimal minOrderAmount,
+            decimal? maxDiscountAmount)
+        {
+            var voucher = await db.Vouchers
+                .FirstOrDefaultAsync(x => x.Code == code);
+
+            if (voucher != null)
+                return voucher;
+
+            voucher = new Voucher
+            {
+                PromotionId = promotion.PromotionId,
+                Code = code,
+                Name = name,
+                Description = description,
+                DiscountType = discountType,
+                DiscountValue = discountValue,
+                MinOrderAmount = minOrderAmount,
+                MaxDiscountAmount = maxDiscountAmount,
+                StartDate = new DateTime(2026, 1, 1),
+                EndDate = new DateTime(2027, 12, 31),
+                UsageLimit = 100,
+                UsedCount = 0,
+                IsActive = true
+            };
+
+            db.Vouchers.Add(voucher);
+            await db.SaveChangesAsync();
+
+            return voucher;
+        }
+
+        await GetVoucher(
+            "GIAM10",
+            "Giảm 10%",
+            "Giảm 10% giá trị đơn hàng.",
+            "Percentage",
+            10m,
+            0m,
+            50000m);
+
+        await GetVoucher(
+            "GIAM20K",
+            "Giảm 20.000đ",
+            "Giảm trực tiếp 20.000đ cho đơn hàng đủ điều kiện.",
+            "FixedAmount",
+            20000m,
+            150000m,
+            null);
+
+        await GetVoucher(
+            "FREESHIP",
+            "Miễn phí giao nhận",
+            "Miễn phí giao nhận cho đơn hàng đủ điều kiện.",
+            "FreeShipping",
+            0m,
+            200000m,
+            null);
+
+        // 6. SHIPPING FEE
+
+        decimal CalculateShippingFee(decimal amount)
+        {
+            if (amount < 100000m)
+                return 30000m;
+
+            if (amount < 300000m)
+                return 20000m;
+
+            return 0m;
+        }
+
+        // 7. ORDER AND ORDER ITEM
 
         async Task<OrderItem> GetOrderItem(
-            User user, Service service,
-            string status, int marker)
+            User user,
+            Service service,
+            string status,
+            int marker)
         {
             var date = new DateTime(
                 2026, 11, 20, 8, 0, 0, DateTimeKind.Utc)
@@ -140,12 +256,20 @@ public static class SeedData
             if (existing != null)
                 return existing;
 
+            var subtotal = service.Price;
+            var shippingFee = CalculateShippingFee(subtotal);
+            var discount = 0m;
+
             var order = new Order
             {
                 UserId = user.UserId,
+                ShopId = service.ShopId,
                 OrderDate = date,
                 Status = status,
-                TotalAmount = service.Price
+                Subtotal = subtotal,
+                ShippingFee = shippingFee,
+                Discount = discount,
+                TotalAmount = subtotal + shippingFee - discount
             };
 
             db.Orders.Add(order);
@@ -155,20 +279,27 @@ public static class SeedData
             {
                 OrderId = order.OrderId,
                 ServiceId = service.ServiceId,
-                Quantity = 1,
+                Quantity = 1m,
                 UnitPrice = service.Price,
-                Subtotal = service.Price
+                TotalPrice = service.Price
             };
 
             db.OrderItems.Add(item);
             await db.SaveChangesAsync();
+
             return item;
         }
 
+        // 8. REVIEW
+
         async Task<Review> GetReview(
-            User user, Service service,
-            int rating, string comment,
-            string status, int day, int marker)
+            User user,
+            Service service,
+            int rating,
+            string comment,
+            string status,
+            int day,
+            int marker)
         {
             var item = await GetOrderItem(
                 user, service, "Completed", marker);
@@ -194,6 +325,7 @@ public static class SeedData
 
             db.Reviews.Add(review);
             await db.SaveChangesAsync();
+
             return review;
         }
 
@@ -242,12 +374,14 @@ public static class SeedData
             "Nội dung mẫu đã được ẩn.",
             "Hidden", 27, 11);
 
-        // Don hang dung de kiem tra dieu kien review.
+        // Đơn hàng dùng để kiểm tra điều kiện review.
         await GetOrderItem(customer, laundry, "Completed", 101);
         await GetOrderItem(customer, dryClean, "Processing", 102);
         await GetOrderItem(customer, shoes, "Cancelled", 103);
         await GetOrderItem(customerB, laundry, "Completed", 104);
         await GetOrderItem(customer, shoes, "Completed", 105);
+
+        // 9. HELPFUL VOTES
 
         foreach (var voter in new[] { customerB, customerC })
         {
@@ -263,6 +397,8 @@ public static class SeedData
             }
         }
 
+        // 10. REVIEW REPORT
+
         if (!await db.ReviewReports.AnyAsync(x =>
             x.ReviewId == reviewA.ReviewId &&
             x.UserId == customerC.UserId))
@@ -277,7 +413,8 @@ public static class SeedData
             });
         }
 
-        if (!await db.AdminReplies.AnyAsync(
+        // 11. ADMIN REPLY
+           if (!await db.AdminReplies.AnyAsync(
             x => x.ReviewId == reviewA.ReviewId))
         {
             db.AdminReplies.Add(new AdminReply

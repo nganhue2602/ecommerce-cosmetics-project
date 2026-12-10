@@ -1,0 +1,44 @@
+﻿@model Washup.Web.Models.User
+
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin-moderation.css" />
+    <link rel="stylesheet"
+          href="~/css/admin-users.css" />
+}
+
+<section class="moderation-page">
+
+    <a asp-action="Index">
+        ← Danh sách người dùng
+    </a>
+
+    <h1>Chi tiết người dùng #@Model.UserId</h1>
+
+    <div class="user-profile-card">
+        <h2>@Model.FullName</h2>
+
+        <p>Email: @Model.Email</p>
+
+        <p>Vai trò: @Model.Role</p>
+
+        <p>Ngày tạo:
+            @Model.CreatedAt.ToString("dd/MM/yyyy")
+        </p>
+    </div>
+
+    <h2>Thống kê hoạt động</h2>
+
+    <div class="user-kpis">
+        <div>Đơn hàng<strong>@ViewBag.OrderCount</strong></div>
+        <div>Đánh giá<strong>@ViewBag.ReviewCount</strong></div>
+        <div>Bình chọn<strong>@ViewBag.VoteCount</strong></div>
+        <div>Báo cáo<strong>@ViewBag.ReportCount</strong></div>
+        <div>Cửa hàng<strong>@ViewBag.ShopCount</strong></div>
+    </div>
+
+</section>

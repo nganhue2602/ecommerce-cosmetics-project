@@ -56,3 +56,75 @@
         </div>
     </div>
 </section>
+
+<section class="container" style="margin:24px auto;">
+    <h2>Hình ảnh đính kèm</h2>
+
+    @{
+        var images = ViewBag.ReviewImages
+            as List<Washup.Web.Models.ReviewImage>
+            ?? new List<Washup.Web.Models.ReviewImage>();
+    }
+
+    @if (images.Count == 0)
+    {
+        <p>Không có hình ảnh đính kèm.</p>
+    }
+    else
+    {
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            @foreach (var image in images)
+            {
+                <a asp-controller="ReviewImages"
+                   asp-action="ViewImage"
+                   asp-route-id="@image.ReviewImageId"
+                   target="_blank"
+                   rel="noopener">
+
+                    <img src="@Url.Action("ViewImage", "ReviewImages", new { id = image.ReviewImageId })"
+                         alt="Ảnh đánh giá"
+                         style="width:150px;height:150px;object-fit:cover;border-radius:8px;" />
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<link rel="stylesheet" href="~/css/admin-reports.css" />
+
+<section class="container" style="margin:24px auto;">
+
+    <h2>Phản hồi của quản trị viên</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <p style="color:green;">@TempData["Success"]</p>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <p style="color:red;">@TempData["Error"]</p>
+    }
+
+    @{
+        var currentReply = ViewBag.AdminReply
+            as Washup.Web.Models.AdminReply;
+    }
+
+    <form asp-controller="AdminReports"
+          asp-action="Reply"
+          method="post"
+          class="admin-reply-form">
+
+        <input type="hidden"
+               name="reviewId"
+               value="@Model.ReviewId" />
+
+        <textarea name="replyContent"
+                  rows="4"
+                  maxlength="1000"
+                  required>@(currentReply?.ReplyContent)</textarea>
+
+        <button type="submit">Lưu phản hồi</button>
+    </form>
+</section>

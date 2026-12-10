@@ -1,0 +1,245 @@
+﻿@model List<Washup.Web.Models.Review>
+
+@{
+    var approvedReviews = Model
+        .Where(r => r.Status == "Approved")
+        .Select(r => new
+        {
+            ReviewId = r.ReviewId,
+            AuthorId = r.UserId,
+            Name = r.User.FullName,
+            Rating = r.Rating,
+            Status = r.Status,
+            Date = r.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss"),
+            DateLabel = r.CreatedAt.ToString("dd/MM/yyyy"),
+            Verified = r.OrderItem.Order.Status == "Completed"
+                && r.OrderItem.Order.UserId == r.UserId,
+            Comment = r.Comment
+        })
+        .ToArray();
+
+    var count = approvedReviews.Length;
+    var average = count > 0
+        ? approvedReviews.Average(r => r.Rating)
+        : 0.0;
+
+    var displayAverage = average.ToString(
+        "0.0",
+        System.Globalization.CultureInfo.InvariantCulture);
+
+    var starWidth = (average / 5 * 100).ToString(
+        "0.##",
+        System.Globalization.CultureInfo.InvariantCulture) + "%";
+}
+
+<section class="products-section" id="service-reviews">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">WASHUP REVIEWS</span>
+                <h2>Đánh giá từ khách hàng</h2>
+            </div>
+            <p>Tham khảo trải nghiệm sử dụng dịch vụ.</p>
+        </div>
+
+        <div class="review-summary">
+            <h3>Điểm đánh giá trung bình</h3>
+            <div class="review-score" id="review-average">@(count > 0 ? displayAverage + " / 5" : "Chưa có đánh giá")</div>
+            <div class="review-stars-average" role="img" aria-label="@(count > 0 ? "Điểm trung bình " + displayAverage + " trên 5 sao" : "Chưa có đánh giá")">
+                <span class="stars-base" aria-hidden="true">★★★★★</span>
+                <span class="stars-fill" style="width:@starWidth" aria-hidden="true">★★★★★</span>
+            </div>
+            <p id="review-count">@count lượt đánh giá</p>
+        </div>
+
+        <h3>Nhận xét khách hàng</h3>
+        <div class="washup-review-controls">
+            <div class="washup-review-control">
+                <label for="rating-filter">Lọc theo số sao</label>
+                <select id="rating-filter" class="catalog-select">
+                    <option value="all">Tất cả đánh giá</option>
+                    <option value="5">5 sao ★★★★★</option>
+                    <option value="4">4 sao ★★★★☆</option>
+                    <option value="3">3 sao ★★★☆☆</option>
+                    <option value="2">2 sao ★★☆☆☆</option>
+                    <option value="1">1 sao ★☆☆☆☆</option>
+                </select>
+            </div>
+            <div class="washup-review-control">
+                <label for="review-sort">Sắp xếp nhận xét</label>
+                <select id="review-sort" class="catalog-select">
+                    <option value="newest">Mới nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="highest">Số sao cao nhất</option>
+                    <option value="lowest">Số sao thấp nhất</option>
+                </select>
+            </div>
+        </div>
+        <div class="review-list" id="public-review-list">
+            @foreach (var review in approvedReviews)
+            {
+                <article class="review-card" data-rating="@review.Rating" data-status="@review.Status" data-date="@review.Date">
+                    <div class="washup-review-heading">
+                        <strong>@review.Name</strong>
+                        <time datetime="@review.Date">@review.DateLabel</time>
+                    </div>
+                    @if (review.Verified)
+                    {
+                        <span class="washup-review-verified">✓ Đã sử dụng dịch vụ</span>
+                    }
+                    <p class="review-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating) + new string('☆', 5 - review.Rating))</p>
+                    <p>@review.Comment</p>
+
+@{
+    var allImages = ViewBag.PublicReviewImages
+        as List<Washup.Web.Models.ReviewImage>
+        ?? new List<Washup.Web.Models.ReviewImage>();
+
+    var reviewImages = allImages
+        .Where(x => x.ReviewId == review.ReviewId)
+        .ToList();
+}
+
+@if (reviewImages.Count > 0)
+{
+    <div class="public-review-images">
+        @foreach (var image in reviewImages)
+        {
+            <a asp-controller="ReviewImages"
+               asp-action="ViewImage"
+               asp-route-id="@image.ReviewImageId"
+               target="_blank"
+               rel="noopener">
+
+                <img src="@Url.Action("ViewImage", "ReviewImages", new { id = image.ReviewImageId })"
+                     alt="Hình ảnh đánh giá dịch vụ"
+                     loading="lazy" />
+            </a>
+        }
+    </div>
+}
+                <div class="helpful-actions">
+    @{
+        var helpfulCounts = ViewBag.HelpfulCounts
+            as Dictionary<int, int>
+            ?? new Dictionary<int, int>();
+
+        var myVotes = ViewBag.MyHelpfulVotes
+            as List<int> ?? new List<int>();
+
+        var helpfulCount = helpfulCounts
+            .GetValueOrDefault(review.ReviewId);
+
+        var voted = myVotes.Contains(review.ReviewId);
+
+        var isOwnReview = User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)
+            ?.Value == review.AuthorId.ToString();
+    }
+
+    @if (User.IsInRole("Customer") && !isOwnReview)
+    {
+        <form class="helpful-form"
+              asp-controller="HelpfulVotes"
+              asp-action="Toggle"
+              method="post">
+
+            <input type="hidden"
+                   name="reviewId"
+                   value="@review.ReviewId" />
+
+            <button type="submit"
+                    class="helpful-button @(voted ? "is-voted" : "")"
+                    aria-pressed="@(voted ? "true" : "false")">
+
+                <span>👍 Hữu ích</span>
+
+                <span class="helpful-count">
+                    @helpfulCount
+                </span>
+            </button>
+
+            <span class="helpful-message"
+                  role="status"></span>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="helpful-button">
+            👍 Hữu ích (@helpfulCount)
+        </a>
+    }
+    else
+    {
+        <span class="helpful-button">
+            👍 Hữu ích (@helpfulCount)
+        </span>
+    }
+</div>
+@if (User.IsInRole("Customer") &&
+    User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)
+        ?.Value != review.AuthorId.ToString())
+{
+    <details class="report-form">
+        <summary>Báo cáo vi phạm</summary>
+
+        <form asp-controller="ReviewReports"
+              asp-action="Create"
+              method="post">
+
+            <input type="hidden"
+                   name="reviewId"
+                   value="@review.ReviewId" />
+
+            <label>Lý do báo cáo</label>
+
+            <select name="reason" required>
+                <option value="Spam">Spam</option>
+                <option value="Offensive">Nội dung xúc phạm</option>
+                <option value="FalseInformation">Thông tin sai lệch</option>
+                <option value="Irrelevant">Không liên quan</option>
+                <option value="Other">Lý do khác</option>
+            </select>
+
+            <textarea name="description"
+                      maxlength="500"
+                      placeholder="Mô tả bổ sung"></textarea>
+
+            <button type="submit">
+                Gửi báo cáo
+            </button>
+        </form>
+    </details>
+}
+@{
+    var publicReplies = ViewBag.PublicReplies
+        as List<Washup.Web.Models.AdminReply>
+        ?? new List<Washup.Web.Models.AdminReply>();
+
+    var adminReply = publicReplies
+        .FirstOrDefault(x => x.ReviewId == review.ReviewId);
+}
+
+@if (adminReply != null)
+{
+    <div class="public-admin-reply"
+         style="margin-top:16px;padding:16px;background:#eef5fc;border-left:4px solid #1764a0;border-radius:8px;">
+        <strong>Phản hồi từ WASHUP</strong>
+        <p>@adminReply.ReplyContent</p>
+    </div>
+}
+</article>
+            }
+        </div>
+        <p id="review-empty" class="products-note" role="status" hidden="@(count > 0 ? "hidden" : null)">Không có đánh giá phù hợp.</p>
+        
+    </div>
+</section>
+
+
+
+
+

@@ -11,33 +11,32 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/admin-moderation.css" />
+    <link rel="stylesheet" href="~/css/admin-reviews.css" />
 }
 
 <section class="moderation-page">
     <h1>Quản lý đánh giá</h1>
     <p>Kiểm duyệt nhận xét của khách hàng trên WASHUP.</p>
 
-    <div class="moderation-kpis">
-        <div class="moderation-kpi pending">
-            <span>Chờ duyệt</span>
-            <strong>@ViewBag.Pending</strong>
-        </div>
+    <partial name="_StatusKpiCards" />
 
-        <div class="moderation-kpi approved">
-            <span>Đã duyệt</span>
-            <strong>@ViewBag.Approved</strong>
-        </div>
+<p>
+    <a asp-controller="ReviewAnalytics" asp-action="Index">
+        Analytics Dashboard - Phân tích đánh giá
+    </a>
+</p>
 
-        <div class="moderation-kpi rejected">
-            <span>Từ chối</span>
-            <strong>@ViewBag.Rejected</strong>
-        </div>
+<p>
+    <a asp-controller="AdminUsers" asp-action="Index">
+        Quản lý người dùng
+    </a>
+</p>
 
-        <div class="moderation-kpi hidden">
-            <span>Đã ẩn</span>
-            <strong>@ViewBag.Hidden</strong>
-        </div>
-    </div>
+<p>
+    <a asp-controller="AdminReports" asp-action="Index">
+        Quản lý báo cáo vi phạm
+    </a>
+</p>
 
     @if (TempData["Success"] != null)
     {
@@ -64,7 +63,20 @@
         }
     </div>
 
-    <div class="moderation-table-wrap">
+    <div class="admin-search-bar">
+    <input type="search"
+           id="adminReviewSearch"
+           placeholder="Tìm khách hàng, dịch vụ, cửa hàng..."
+           aria-label="Tìm kiếm đánh giá" />
+
+    <span id="adminReviewCount"></span>
+</div>
+
+<p id="adminNoResults" hidden>
+    Không tìm thấy đánh giá phù hợp.
+</p>
+
+<div class="moderation-table-wrap">
         <table class="moderation-table">
             <thead>
                 <tr>
@@ -157,3 +169,9 @@
         }
     </div>
 </section>
+
+<script src="~/js/admin-reviews.js" defer></script>
+
+
+
+

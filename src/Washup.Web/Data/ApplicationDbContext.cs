@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Washup.Web.Models;
 
 namespace Washup.Web.Data;
@@ -11,11 +12,24 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    // User and store
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
     public DbSet<Service> Services => Set<Service>();
+
+    // Order
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    // Shipping
+    public DbSet<ShippingDetail> ShippingDetails => Set<ShippingDetail>();
+
+    // Promotion and payment
+    public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
+    public DbSet<Payment> Payments => Set<Payment>();
+
+    // Review
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<ReviewImage> ReviewImages => Set<ReviewImage>();
     public DbSet<HelpfulVote> HelpfulVotes => Set<HelpfulVote>();
@@ -26,41 +40,123 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Table names
         modelBuilder.Entity<User>().ToTable("User");
         modelBuilder.Entity<Shop>().ToTable("Shop");
         modelBuilder.Entity<Service>().ToTable("Service");
         modelBuilder.Entity<Order>().ToTable("Order");
         modelBuilder.Entity<OrderItem>().ToTable("OrderItem");
+        modelBuilder.Entity<ShippingDetail>().ToTable("ShippingDetails");
+        modelBuilder.Entity<Promotion>().ToTable("Promotion");
+        modelBuilder.Entity<Voucher>().ToTable("Voucher");
+        modelBuilder.Entity<Payment>().ToTable("Payment");
         modelBuilder.Entity<Review>().ToTable("Review");
         modelBuilder.Entity<ReviewImage>().ToTable("ReviewImage");
         modelBuilder.Entity<HelpfulVote>().ToTable("HelpfulVote");
         modelBuilder.Entity<ReviewReport>().ToTable("ReviewReport");
         modelBuilder.Entity<AdminReply>().ToTable("AdminReply");
 
+        // Default values
+        modelBuilder.Entity<User>()
+            .Property(x => x.IsActive)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<Shop>()
+            .Property(x => x.IsActive)
+            .HasDefaultValue(true);
+
+        // User - Shop: 1-N
+        modelBuilder.Entity<Shop>()
+            .HasOne(x => x.Owner)
+            .WithMany()
+            .HasForeignKey(x => x.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - User: N-1
+        modelBuilder.Entity<Order>()
+            .HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - Shop: N-1
+        modelBuilder.Entity<Order>()
+            .HasOne(x => x.Shop)
+            .WithMany()
+            .HasForeignKey(x => x.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - Voucher: N-1
+        modelBuilder.Entity<Order>()
+            .HasOne(x => x.Voucher)
+            .WithMany(x => x.Orders)
+            .HasForeignKey(x => x.VoucherId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - OrderItem: 1-N
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(x => x.Order)
+            .WithMany(x => x.OrderItems)
+            .HasForeignKey(x => x.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - ShippingDetails: 1-1
+        modelBuilder.Entity<ShippingDetail>()
+            .HasOne(x => x.Order)
+            .WithOne(x => x.ShippingDetail)
+            .HasForeignKey<ShippingDetail>(x => x.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Promotion - Voucher: 1-N
+        modelBuilder.Entity<Voucher>()
+            .HasOne(x => x.Promotion)
+            .WithMany(x => x.Vouchers)
+            .HasForeignKey(x => x.PromotionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Order - Payment: 1-N
+        modelBuilder.Entity<Payment>()
+            .HasOne(x => x.Order)
+            .WithMany(x => x.Payments)
+            .HasForeignKey(x => x.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Unique indexes
         modelBuilder.Entity<User>()
             .HasIndex(x => x.Email)
             .IsUnique();
 
+        modelBuilder.Entity<Voucher>()
+            .HasIndex(x => x.Code)
+            .IsUnique();
+
+        // Review - OrderItem: 1-1
         modelBuilder.Entity<Review>()
             .HasOne(x => x.OrderItem)
             .WithOne()
-            .HasForeignKey<Review>(x => x.OrderItemId);
+            .HasForeignKey<Review>(x => x.OrderItemId)
+            .OnDelete(DeleteBehavior.Restrict);
 
+        // HelpfulVote unique index
         modelBuilder.Entity<HelpfulVote>()
             .HasIndex(x => new { x.ReviewId, x.UserId })
             .IsUnique();
 
+        // AdminReply - Review: 1-1
         modelBuilder.Entity<AdminReply>()
             .HasOne(x => x.Review)
             .WithOne()
-            .HasForeignKey<AdminReply>(x => x.ReviewId);
+            .HasForeignKey<AdminReply>(x => x.ReviewId)
+            .OnDelete(DeleteBehavior.Restrict);
 
+        // ReviewReport - Processor
         modelBuilder.Entity<ReviewReport>()
             .HasOne(x => x.Processor)
             .WithMany()
             .HasForeignKey(x => x.ProcessedBy)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Review constraints
         modelBuilder.Entity<Review>()
             .ToTable(t =>
             {
@@ -73,12 +169,12 @@ public class ApplicationDbContext : DbContext
                     "Status IN ('Pending','Approved','Rejected','Hidden')");
             });
 
-        foreach (var entity in modelBuilder.Model.GetEntityTypes())
+        // Ensure all foreign keys use Restrict
+        foreach (var foreignKey in modelBuilder.Model
+                     .GetEntityTypes()
+                     .SelectMany(x => x.GetForeignKeys()))
         {
-            foreach (var foreignKey in entity.GetForeignKeys())
-            {
-                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
-            }
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
         }
     }
 }

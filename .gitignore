@@ -31,6 +31,5 @@ Thumbs.db
 *.db-wal
 *.db-journal
 
-# Local review images
 src/Washup.Web/App_Data/ReviewImages/
 

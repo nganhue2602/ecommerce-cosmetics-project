@@ -49,6 +49,16 @@
     </p>
 }
 
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-controller="AdminUsers" asp-action="Index">
+            Quản lý người dùng
+        </a>
+    </p>
+    <p><a asp-controller="AdminVouchers" asp-action="Index">Quản lý voucher và khuyến mãi</a></p>
+}
+
 <form asp-action="Logout" method="post">
             <button class="account-button" type="submit">
                 Đăng xuất
@@ -56,5 +66,6 @@
         </form>
     </div>
 </section>
+
 
 

@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Demo đánh giá dịch vụ";
 }
 
@@ -20,6 +20,13 @@
         <p><strong>Trạng thái giả định:</strong> Đã hoàn thành</p>
     </div>
 
-    @await Html.PartialAsync("_ReviewForm")
+    <div class="review-form-section">
+    <h2>Đánh giá dịch vụ</h2>
+    <p>Vui lòng chọn đơn hàng đã hoàn thành để gửi đánh giá.</p>
+    <a asp-controller="Review" asp-action="MyOrders">
+        Xem đơn hàng của tôi
+    </a>
+</div>
 
 </div>
+

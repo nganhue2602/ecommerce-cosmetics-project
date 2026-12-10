@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<Washup.Web.Services.VoucherService>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(
@@ -50,6 +51,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
@@ -63,7 +65,20 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 
+if (app.Environment.IsDevelopment() &&
+    args.Contains("--seed-review-tests"))
+{
+    using var testScope = app.Services.CreateScope();
+
+    var testDb = testScope.ServiceProvider
+        .GetRequiredService<Washup.Web.Data.ApplicationDbContext>();
+
+    await Washup.Web.Data.ReviewTestData
+        .InitializeAsync(testDb);
+}
+
 app.Run();
+
 
 
 

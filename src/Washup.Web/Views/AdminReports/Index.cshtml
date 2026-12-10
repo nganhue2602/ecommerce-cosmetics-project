@@ -1,0 +1,110 @@
+﻿@model List<Washup.Web.Models.ReviewReport>
+
+@{
+    ViewData["Title"] = "Quản lý báo cáo";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin-moderation.css" />
+    <link rel="stylesheet"
+          href="~/css/admin-reports.css" />
+}
+
+<section class="moderation-page">
+
+    <a asp-controller="AdminReviews" asp-action="Index">
+        ← Quản lý đánh giá
+    </a>
+
+    <h1>Quản lý báo cáo vi phạm</h1>
+
+    <div class="report-kpis">
+        <div>Chờ xử lý <strong>@ViewBag.Pending</strong></div>
+        <div>Đã xử lý <strong>@ViewBag.Resolved</strong></div>
+        <div>Đã bác bỏ <strong>@ViewBag.Dismissed</strong></div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <p class="moderation-success">@TempData["Success"]</p>
+    }
+
+    <div class="moderation-filters">
+        <a asp-action="Index" asp-route-status="All">Tất cả</a>
+        <a asp-action="Index" asp-route-status="Pending">Pending</a>
+        <a asp-action="Index" asp-route-status="Resolved">Resolved</a>
+        <a asp-action="Index" asp-route-status="Dismissed">Dismissed</a>
+    </div>
+
+    <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Người báo cáo</th>
+                    <th>Đánh giá</th>
+                    <th>Lý do</th>
+                    <th>Mô tả</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var report in Model)
+                {
+                    <tr>
+                        <td>#@report.ReportId</td>
+                        <td>@report.User.FullName</td>
+                        <td>
+                            <a asp-controller="AdminReviews"
+                               asp-action="Details"
+                               asp-route-id="@report.ReviewId">
+                                #@report.ReviewId
+                            </a>
+                            <p>@report.Review.Comment</p>
+                        </td>
+                        <td>@report.Reason</td>
+                        <td>@report.Description</td>
+                        <td>@report.Status</td>
+                        <td>
+                            @if (report.Status == "Pending" ||
+                                 report.Status == "Open")
+                            {
+                                <form asp-action="Process"
+                                      method="post"
+                                      onsubmit="return confirm('Xác nhận xử lý báo cáo?')">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@report.ReportId" />
+
+                                    <button name="decision"
+                                            value="Resolved"
+                                            class="reject-btn">
+                                        Xử lý và ẩn
+                                    </button>
+
+                                    <button name="decision"
+                                            value="Dismissed"
+                                            class="approve-btn">
+                                        Bác bỏ
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span>Đã hoàn tất</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p>Không có báo cáo phù hợp.</p>
+    }
+</section>
