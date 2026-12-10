@@ -1,273 +1,294 @@
-
-/* WASHUP - Buoi 3 / Buoc 3
- * Tim kiem theo ten, loc theo danh muc, sap xep gia.
- * Su dung mang products tu products.js va ham renderProducts tu catalog.js.
- * Khong thay doi mang products goc.
- */
+/* WASHUP - TN04, TN05, TN06: Search, Filter, Sorting */
 
 (function () {
-  'use strict';
+    'use strict';
 
-  // Chuan hoa chuoi de ho tro tim kiem khong dau
-  function normalizeText(value) {
-    return String(value ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .toLocaleLowerCase('vi')
-      .trim();
-  }
-
-  // Tim kiem dich vu theo ten
-  function searchByName(list, keyword) {
-    const normalizedKeyword = normalizeText(keyword);
-
-    if (!normalizedKeyword) {
-      return [...list];
+    function normalizeText(value) {
+        return String(value ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .toLocaleLowerCase('vi')
+            .trim();
     }
 
-    return list.filter(function (product) {
-      return normalizeText(product.name).includes(normalizedKeyword);
-    });
-  }
+    function createControl(tag, id, labelText) {
+        const field = document.createElement('div');
+        field.className = 'catalog-field';
 
-  // Loc dich vu theo danh muc
-  function filterByCategory(list, category) {
-    if (!category || category === 'all') {
-      return [...list];
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = labelText;
+
+        const control = document.createElement(tag);
+        control.id = id;
+        control.className =
+            tag === 'select' ? 'catalog-select' : 'catalog-input';
+
+        field.append(label, control);
+
+        return { field, control };
     }
 
-    return list.filter(function (product) {
-      return product.category === category;
-    });
-  }
-
-  // Sap xep dich vu theo gia tang dan hoac giam dan.
-// Tao ban sao cua danh sach truoc khi sort
-// de khong thay doi mang products goc.
-  function sortByPrice(list, order) {
-    const result = [...list];
-
-    if (order === 'asc') {
-      return result.sort(function (a, b) {
-        return a.price - b.price;
-      });
+    function addOption(select, value, label) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        select.appendChild(option);
     }
 
-    if (order === 'desc') {
-      return result.sort(function (a, b) {
-        return b.price - a.price;
-      });
+    function initCatalogFilters() {
+        const grid = document.getElementById('products-list');
+
+        if (!grid || document.getElementById('catalog-toolbar')) {
+            return;
+        }
+
+        const products = window.catalogServices || [];
+
+        const toolbar = document.createElement('div');
+        toolbar.id = 'catalog-toolbar';
+        toolbar.className = 'catalog-toolbar';
+
+        // Tìm kiếm
+        const search = createControl(
+            'input', 'catalog-search', 'Tìm kiếm dịch vụ'
+        );
+
+        search.control.type = 'search';
+        search.control.placeholder = 'Ví dụ: giặt, ủi, giày...';
+
+        // Bộ lọc 1: Danh mục
+        const category = createControl(
+            'select', 'catalog-category', 'Danh mục'
+        );
+
+        addOption(category.control, '', 'Tất cả danh mục');
+
+        [...new Set(products.map(p => p.category))]
+            .sort((a, b) => a.localeCompare(b, 'vi'))
+            .forEach(value => {
+                addOption(category.control, value, value);
+            });
+
+        // Bộ lọc 2: Khoảng giá
+        const price = createControl(
+            'select', 'catalog-price', 'Khoảng giá'
+        );
+
+        [
+            ['', 'Tất cả mức giá'],
+            ['under50', 'Dưới 50.000đ'],
+            ['50to100', '50.000đ – dưới 100.000đ'],
+            ['100plus', 'Từ 100.000đ']
+        ].forEach(([value, label]) => {
+            addOption(price.control, value, label);
+        });
+
+        // Bộ lọc 3: Cửa hàng
+        const shop = createControl(
+            'select', 'catalog-shop', 'Tiệm giặt'
+        );
+
+        addOption(shop.control, '', 'Tất cả tiệm');
+
+        const shops = new Map(
+            products.map(p => [String(p.shopId), p.shopName])
+        );
+
+        shops.forEach((name, id) => {
+            addOption(shop.control, id, name);
+        });
+
+        // Bộ lọc 4: Thời gian xử lý
+        const processing = createControl(
+            'select', 'catalog-processing', 'Thời gian xử lý'
+        );
+
+        addOption(processing.control, '', 'Tất cả thời gian');
+        addOption(processing.control, '24', 'Trong vòng 24 giờ');
+        addOption(processing.control, '48', 'Trong vòng 48 giờ');
+        addOption(processing.control, '72', 'Trong vòng 72 giờ');
+
+        const hasProcessingTime = products.some(
+            p => p.processingTime != null &&
+                 Number.isFinite(Number(p.processingTime))
+        );
+
+        if (!hasProcessingTime) {
+            processing.control.disabled = true;
+            processing.control.options[0].textContent =
+                'Chờ cập nhật dữ liệu';
+        }
+
+        // Bộ lọc 5: Điểm đánh giá
+        const rating = createControl(
+            'select', 'catalog-rating', 'Điểm đánh giá'
+        );
+
+        [
+            ['', 'Tất cả đánh giá'],
+            ['5', 'Từ 5 sao'],
+            ['4', 'Từ 4 sao'],
+            ['3', 'Từ 3 sao'],
+            ['2', 'Từ 2 sao'],
+            ['1', 'Từ 1 sao']
+        ].forEach(([value, label]) => {
+            addOption(rating.control, value, label);
+        });
+
+        // Sắp xếp
+        const sort = createControl(
+            'select', 'catalog-sort', 'Sắp xếp'
+        );
+
+        [
+            ['', 'Thứ tự mặc định'],
+            ['asc', 'Giá thấp đến cao'],
+            ['desc', 'Giá cao đến thấp'],
+            ['rating', 'Điểm đánh giá cao nhất'],
+            ['reviews', 'Nhiều đánh giá nhất'],
+            ['name', 'Tên dịch vụ A–Z']
+        ].forEach(([value, label]) => {
+            addOption(sort.control, value, label);
+        });
+
+        const resetWrap = document.createElement('div');
+        resetWrap.className = 'catalog-reset-wrap';
+
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'catalog-reset';
+        reset.textContent = 'Xóa bộ lọc';
+
+        resetWrap.appendChild(reset);
+
+        toolbar.append(
+            search.field,
+            category.field,
+            price.field,
+            shop.field,
+            processing.field,
+            rating.field,
+            sort.field,
+            resetWrap
+        );
+
+        grid.before(toolbar);
+
+        const summary = document.createElement('p');
+        summary.className = 'catalog-result-count';
+        summary.setAttribute('role', 'status');
+        summary.setAttribute('aria-live', 'polite');
+
+        grid.before(summary);
+
+        function applyFilters() {
+            const keyword = normalizeText(search.control.value);
+            const selectedPrice = price.control.value;
+
+            let result = products.filter(product => {
+                const matchesSearch =
+                    normalizeText(product.name).includes(keyword) ||
+                    normalizeText(product.description).includes(keyword);
+
+                const matchesCategory =
+                    !category.control.value ||
+                    product.category === category.control.value;
+
+                const matchesShop =
+                    !shop.control.value ||
+                    String(product.shopId) === shop.control.value;
+
+                let matchesPrice = true;
+
+                if (selectedPrice === 'under50') {
+                    matchesPrice = product.price < 50000;
+                } else if (selectedPrice === '50to100') {
+                    matchesPrice =
+                        product.price >= 50000 &&
+                        product.price < 100000;
+                } else if (selectedPrice === '100plus') {
+                    matchesPrice = product.price >= 100000;
+                }
+
+                const matchesRating =
+                    !rating.control.value ||
+                    (product.rating !== null &&
+                     product.rating >= Number(rating.control.value));
+
+                const matchesProcessing =
+                    !processing.control.value ||
+                    (product.processingTime != null &&
+                     Number(product.processingTime) <=
+                        Number(processing.control.value));
+
+                return matchesSearch &&
+                    matchesCategory &&
+                    matchesShop &&
+                    matchesPrice &&
+                    matchesRating &&
+                    matchesProcessing;
+            });
+
+            switch (sort.control.value) {
+                case 'asc':
+                    result.sort((a, b) => a.price - b.price);
+                    break;
+
+                case 'desc':
+                    result.sort((a, b) => b.price - a.price);
+                    break;
+
+                case 'rating':
+                    result.sort((a, b) =>
+                        (b.rating ?? -1) - (a.rating ?? -1));
+                    break;
+
+                case 'reviews':
+                    result.sort((a, b) =>
+                        b.reviewCount - a.reviewCount);
+                    break;
+
+                case 'name':
+                    result.sort((a, b) =>
+                        a.name.localeCompare(b.name, 'vi'));
+                    break;
+            }
+
+            renderProducts(result);
+
+            summary.textContent =
+                'Hiển thị ' + result.length +
+                ' / ' + products.length + ' dịch vụ';
+        }
+
+        search.control.addEventListener('input', applyFilters);
+
+        [
+            category, price, shop, processing, rating, sort
+        ].forEach(item => {
+            item.control.addEventListener('change', applyFilters);
+        });
+
+        reset.addEventListener('click', function () {
+            [
+                search, category, price, shop,
+                processing, rating, sort
+            ].forEach(item => {
+                item.control.value = '';
+            });
+
+            applyFilters();
+            search.control.focus();
+        });
+
+        applyFilters();
     }
 
-    return result;
-  }
-
-  // Ket hop tim kiem, loc va sap xep
-  function getFilteredProducts(list, keyword, category, order) {
-    const searched = searchByName(list, keyword);
-    const filtered = filterByCategory(searched, category);
-
-    return sortByPrice(filtered, order);
-  }
-
-  // Tao truong nhap lieu va nhan
-  function createControl(tag, id, labelText, className) {
-    const field = document.createElement('div');
-    field.className = 'catalog-field';
-
-    const label = document.createElement('label');
-    label.htmlFor = id;
-    label.textContent = labelText;
-
-    const control = document.createElement(tag);
-    control.id = id;
-    control.className = className;
-
-    field.append(label, control);
-
-    return {
-      field: field,
-      control: control
-    };
-  }
-
-  // Khoi tao cac bo loc tren trang
-  function initCatalogFilters() {
-    const listElement = document.getElementById('products-list');
-
-    if (!listElement || document.getElementById('catalog-toolbar')) {
-      return;
-    }
-
-    if (
-      typeof products === 'undefined' ||
-      !Array.isArray(products) ||
-      typeof renderProducts !== 'function'
-    ) {
-      console.error(
-        'WASHUP: Can tai products.js va catalog.js truoc catalog-filters.js.'
-      );
-      return;
-    }
-
-    // Tao khu vuc tim kiem va loc
-    const toolbar = document.createElement('div');
-    toolbar.id = 'catalog-toolbar';
-    toolbar.className = 'catalog-toolbar';
-    toolbar.setAttribute('role', 'search');
-    toolbar.setAttribute(
-      'aria-label',
-      'Tim kiem va loc dich vu giat ui'
-    );
-
-    // O tim kiem
-    const search = createControl(
-      'input',
-      'catalog-search',
-      'Tim theo ten dich vu',
-      'catalog-input'
-    );
-
-    search.control.type = 'search';
-    search.control.placeholder = 'Vi du: giat, ui, giay...';
-    search.control.autocomplete = 'off';
-
-    // Danh muc dich vu
-    const category = createControl(
-      'select',
-      'catalog-category',
-      'Danh muc dich vu',
-      'catalog-select'
-    );
-
-    const allOption = document.createElement('option');
-    allOption.value = 'all';
-    allOption.textContent = 'Tat ca danh muc';
-
-    category.control.appendChild(allOption);
-
-    const categories = [
-      ...new Set(products.map(function (product) {
-        return product.category;
-      }))
-    ].sort(function (a, b) {
-      return a.localeCompare(b, 'vi');
-    });
-
-    categories.forEach(function (value) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = value;
-
-      category.control.appendChild(option);
-    });
-
-    // Sap xep theo gia
-    const sort = createControl(
-      'select',
-      'catalog-sort',
-      'Sap xep theo gia',
-      'catalog-select'
-    );
-
-    const sortOptions = [
-      ['', 'Thu tu mac dinh'],
-      ['asc', 'Gia: thap den cao'],
-      ['desc', 'Gia: cao xuong thap']
-    ];
-
-    sortOptions.forEach(function (item) {
-      const option = document.createElement('option');
-      option.value = item[0];
-      option.textContent = item[1];
-
-      sort.control.appendChild(option);
-    });
-
-    // Nut xoa bo loc
-    const action = document.createElement('div');
-    action.className = 'catalog-reset-wrap';
-
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.id = 'catalog-reset';
-    reset.className = 'catalog-reset';
-    reset.textContent = 'Xoa bo loc';
-
-    action.appendChild(reset);
-
-    // Dua cac truong vao thanh cong cu
-    toolbar.append(
-      search.field,
-      category.field,
-      sort.field,
-      action
-    );
-
-    listElement.parentNode.insertBefore(toolbar, listElement);
-
-    // Khu vuc hien thi so luong ket qua
-    const summary = document.createElement('p');
-    summary.id = 'catalog-result-count';
-    summary.className = 'catalog-result-count';
-    summary.setAttribute('role', 'status');
-    summary.setAttribute('aria-live', 'polite');
-
-    listElement.parentNode.insertBefore(summary, listElement);
-
-    // Ap dung cac dieu kien tim kiem, loc va sap xep
-    function applyFilters() {
-      const result = getFilteredProducts(
-        products,
-        search.control.value,
-        category.control.value,
-        sort.control.value
-      );
-
-      renderProducts(result);
-
-      summary.textContent =
-        'Hien thi ' + result.length + ' / ' +
-        products.length + ' dich vu';
-    }
-
-    // Lang nghe cac thao tac cua nguoi dung
-    search.control.addEventListener('input', applyFilters);
-    category.control.addEventListener('change', applyFilters);
-    sort.control.addEventListener('change', applyFilters);
-
-    // Dat lai cac bo loc
-    reset.addEventListener('click', function () {
-      search.control.value = '';
-      category.control.value = 'all';
-      sort.control.value = '';
-
-      applyFilters();
-      search.control.focus();
-    });
-
-    // Hien thi danh sach dich vu ban dau
-    applyFilters();
-  }
-
-  // Cong khai cac ham de phuc vu kiem thu
-  window.WashupCatalogFilters = {
-    normalizeText: normalizeText,
-    searchByName: searchByName,
-    filterByCategory: filterByCategory,
-    sortByPrice: sortByPrice,
-    getFilteredProducts: getFilteredProducts
-  };
-
-  // Khoi tao sau khi HTML duoc tai
-  if (document.readyState === 'loading') {
     document.addEventListener(
-      'DOMContentLoaded',
-      initCatalogFilters
+        'washup:catalog-ready',
+        initCatalogFilters
     );
-  } else {
-    initCatalogFilters();
-  }
 })();
