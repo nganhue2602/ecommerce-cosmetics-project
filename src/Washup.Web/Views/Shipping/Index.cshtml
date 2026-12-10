@@ -159,6 +159,19 @@
                         </strong>
                     </div>
 
+                    <div class="shipping-field">
+                        <label for="voucherPreview">Mã giảm giá</label>
+                        <input id="voucherPreview" type="text" maxlength="@Washup.Web.Services.VoucherService.CodeMaxLength" autocomplete="off" />
+                        <button id="applyVoucherPreview" type="button" class="shipping-submit">Áp dụng thử</button>
+                        <small>Xem trước ưu đãi. Lượt dùng được ghi nhận khi đặt đơn.</small>
+                        <span id="voucherMessage" aria-live="polite"></span>
+                    </div>
+
+                    <div class="shipping-price-row">
+                        <span>Tiền giảm</span>
+                        <strong id="voucherDiscount">0 đ</strong>
+                    </div>
+
                     <hr />
 
                     <div class="shipping-price-row shipping-total">

@@ -28,6 +28,7 @@ Thumbs.db
 # SQLite database
 *.db
 *.db-shm
-*.db-wal*.db-journal
+*.db-wal
+*.db-journal
 
 src/Washup.Web/App_Data/ReviewImages/
