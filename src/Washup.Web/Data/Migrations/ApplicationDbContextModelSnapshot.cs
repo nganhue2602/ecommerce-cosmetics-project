@@ -429,7 +429,7 @@ namespace Washup.Web.Data.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("OrderId")
+                    b.Property<int?>("OrderId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("PhoneNumber")
@@ -809,8 +809,7 @@ namespace Washup.Web.Data.Migrations
                     b.HasOne("Washup.Web.Models.Order", "Order")
                         .WithOne("ShippingDetail")
                         .HasForeignKey("Washup.Web.Models.ShippingDetail", "OrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Order");
                 });
