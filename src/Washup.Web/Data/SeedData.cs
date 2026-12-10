@@ -200,7 +200,7 @@ public static class SeedData
             "Giảm 10% giá trị đơn hàng.",
             "Percentage",
             10m,
-            50000m,
+            0m,
             50000m);
 
         await GetVoucher(
@@ -209,7 +209,7 @@ public static class SeedData
             "Giảm trực tiếp 20.000đ cho đơn hàng đủ điều kiện.",
             "FixedAmount",
             20000m,
-            100000m,
+            150000m,
             null);
 
         await GetVoucher(
@@ -218,7 +218,7 @@ public static class SeedData
             "Miễn phí giao nhận cho đơn hàng đủ điều kiện.",
             "FreeShipping",
             0m,
-            100000m,
+            200000m,
             null);
 
         // 6. SHIPPING FEE
