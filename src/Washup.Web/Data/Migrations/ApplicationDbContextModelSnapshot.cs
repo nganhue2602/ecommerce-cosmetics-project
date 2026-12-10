@@ -385,23 +385,69 @@ namespace Washup.Web.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
 
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ServiceCategoryId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ServiceName")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ShopId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("ServiceId");
+
+                    b.HasIndex("ServiceCategoryId");
 
                     b.HasIndex("ShopId");
 
                     b.ToTable("Service", (string)null);
+                });
+
+            modelBuilder.Entity("Washup.Web.Models.ServiceCategory", b =>
+                {
+                    b.Property<int>("ServiceCategoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CategoryName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ServiceCategoryId");
+
+                    b.ToTable("ServiceCategory", (string)null);
                 });
 
             modelBuilder.Entity("Washup.Web.Models.ShippingDetail", b =>
@@ -795,11 +841,18 @@ namespace Washup.Web.Data.Migrations
 
             modelBuilder.Entity("Washup.Web.Models.Service", b =>
                 {
+                    b.HasOne("Washup.Web.Models.ServiceCategory", "ServiceCategory")
+                        .WithMany("Services")
+                        .HasForeignKey("ServiceCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Washup.Web.Models.Shop", "Shop")
                         .WithMany()
                         .HasForeignKey("ShopId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ServiceCategory");
 
                     b.Navigation("Shop");
                 });
@@ -847,6 +900,11 @@ namespace Washup.Web.Data.Migrations
             modelBuilder.Entity("Washup.Web.Models.Promotion", b =>
                 {
                     b.Navigation("Vouchers");
+                });
+
+            modelBuilder.Entity("Washup.Web.Models.ServiceCategory", b =>
+                {
+                    b.Navigation("Services");
                 });
 
             modelBuilder.Entity("Washup.Web.Models.Voucher", b =>
