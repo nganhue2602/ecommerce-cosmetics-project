@@ -5,6 +5,9 @@
 }
 
 @section Styles {
+    <link rel="stylesheet"
+      href="~/css/service-detail-dynamic.css"
+      asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-reports.css" />
     <link rel="stylesheet"
           href="~/css/helpful-vote.css"
@@ -14,59 +17,126 @@
           asp-append-version="true" />
 }
 
-<section class="products-section">
+<section class="products-section washup-detail">
     <div class="container">
 
         <a href="/products.html" class="product-link">
             ← Quay lại danh sách dịch vụ
         </a>
 
-        <div class="section-heading">
-            <div>
+        <div class="detail-layout">
+
+            <div class="detail-image-wrap">
+                <img id="detail-service-image"
+                     src="/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
+                     alt="@Model.Service.ServiceName" />
+
+                <span class="detail-image-label">
+                    Hình ảnh minh họa
+                </span>
+            </div>
+
+            <div class="detail-content">
+
                 <span class="section-kicker">
                     WASHUP · CHI TIẾT DỊCH VỤ
                 </span>
 
                 <h1>@Model.Service.ServiceName</h1>
-            </div>
-        </div>
 
-        <article class="product-card">
-            <div class="product-info">
-
-                <h2>@Model.Service.ServiceName</h2>
-
-                <p class="product-shop">
-                    <strong>Tiệm cung cấp:</strong>
-                    @Model.Service.Shop.ShopName
+                <p class="detail-shop">
+                    Tiệm cung cấp:
+                    <strong>@Model.Service.Shop.ShopName</strong>
                 </p>
 
-                <p class="product-description">
+                <p class="detail-description">
                     @Model.Service.Description
                 </p>
 
-                <p class="product-price">
-                    @Model.Service.Price.ToString("N0") đ
-                </p>
-            </div>
-        </article>
+                <div class="detail-price-box">
+                    <span>Giá dịch vụ</span>
 
-        <h3>Khám phá dịch vụ khác</h3>
+                    <strong class="detail-price">
+                        @Model.Service.Price.ToString("N0",
+                            System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ
+                    </strong>
 
-        <div style="display:flex;flex-wrap:wrap;gap:16px;">
-            @foreach (var service in Model.Services)
-            {
-                <a asp-controller="Services"
-                   asp-action="Detail"
-                   asp-route-id="@service.ServiceId"
-                   class="product-link">
-                    @service.ServiceName
+                    <p>Đơn vị tính: Chưa cập nhật</p>
+                    <p>Thời gian xử lý: Chưa cập nhật</p>
+                </div>
+
+                <button type="button"
+                        class="detail-cart-button"
+                        data-service-id="@Model.Service.ServiceId"
+                        id="detail-add-cart">
+                    + Thêm vào giỏ hàng
+                </button>
+
+                <a href="#service-reviews"
+                   class="detail-review-link">
+                    Xem đánh giá khách hàng ↓
                 </a>
-            }
+
+            </div>
         </div>
+
+        <div class="detail-related">
+            <span class="section-kicker">
+                EXPLORE MORE
+            </span>
+
+            <h2>Khám phá dịch vụ khác</h2>
+
+            <div class="detail-related-grid">
+
+                @foreach (var service in Model.Services
+                    .Where(s => s.ServiceId != Model.Service.ServiceId
+                        && s.IsActive && s.Shop.IsActive)
+                    .Take(4))
+                {
+                    <a asp-controller="Services"
+                       asp-action="Detail"
+                       asp-route-id="@service.ServiceId"
+                       class="detail-related-card">
+
+                        <strong>@service.ServiceName</strong>
+
+                        <span>@service.Shop.ShopName</span>
+
+                        <b>@service.Price.ToString("N0",
+                            System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ</b>
+
+                        <span>Xem chi tiết →</span>
+                    </a>
+                }
+
+            </div>
+        </div>
+
+        <div id="recently-viewed-section"
+             class="detail-related"
+             hidden>
+
+            <span class="section-kicker">
+                RECENTLY VIEWED
+            </span>
+
+            <h2>Dịch vụ đã xem gần đây</h2>
+
+            <div id="recently-viewed-list"
+                 class="detail-related-grid">
+            </div>
+        </div>
+
+        <div id="current-service-data"
+             data-id="@Model.Service.ServiceId"
+             hidden>
+        </div>
+
     </div>
 </section>
 
+<div id="service-reviews"></div>
 <div class="container">
     @if (TempData["ReportSuccess"] != null)
     {
@@ -133,9 +203,12 @@
     <script src="~/js/helpful-vote.js"
             asp-append-version="true"
             defer></script>
+
     <script src="~/js/review-list.js"
             asp-append-version="true"
             defer></script>
+
+    <script src="~/js/service-detail-dynamic.js"
+            asp-append-version="true"
+            defer></script>
 }
-
-
