@@ -1,4 +1,4 @@
-
+﻿
 # Local environment and editor settings
 .env
 .env.*
@@ -32,3 +32,4 @@ Thumbs.db
 *.db-journal
 
 src/Washup.Web/App_Data/ReviewImages/
+
