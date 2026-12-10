@@ -1,0 +1,86 @@
+﻿@model List<Washup.Web.Models.Order>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/checkout.css" />
+}
+
+<section class="container checkout-page">
+
+    <div class="checkout-heading">
+        <span class="section-kicker">
+            WASHUP · MY ORDERS
+        </span>
+
+        <h1>Đơn hàng của tôi</h1>
+
+        <p>Theo dõi các dịch vụ bạn đã đặt.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="checkout-card">
+            <p>Bạn chưa có đơn hàng nào.</p>
+
+            <a href="/products.html"
+               class="btn btn-primary">
+                Khám phá dịch vụ
+            </a>
+        </div>
+    }
+
+    @foreach (var order in Model)
+    {
+        <article class="checkout-card"
+                 style="margin-bottom:20px;">
+
+            <div class="checkout-row">
+                <h3>Đơn hàng #@order.OrderId</h3>
+
+                <strong style="color:#0645ad;">
+                    @order.Status
+                </strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Tiệm cung cấp</span>
+                <strong>@order.Shop.ShopName</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Ngày đặt</span>
+
+                <span>
+                    @order.OrderDate.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                </span>
+            </div>
+
+            <div class="checkout-row">
+                <span>Thanh toán</span>
+
+                <strong>
+                    @(order.Payments.OrderByDescending(x => x.PaymentId)
+                        .FirstOrDefault()?.PaymentStatus ?? "Unpaid")
+                </strong>
+            </div>
+
+            <div class="checkout-total">
+                <span>Tổng tiền</span>
+                <strong>
+                    @order.TotalAmount.ToString("N0") đ
+                </strong>
+            </div>
+
+            <a asp-action="Details"
+               asp-route-id="@order.OrderId"
+               class="btn btn-primary">
+                Xem chi tiết
+            </a>
+
+        </article>
+    }
+
+</section>
