@@ -10,6 +10,26 @@ public class AdminHubViewModel
     public int PendingReviews { get; set; }
     public int OpenReports { get; set; }
     public decimal TotalRevenue { get; set; }
+    public int TotalCustomers { get; set; }
+    public List<RecentOrderSummary> RecentOrders { get; set; } = new();
+    public List<RecentCustomerSummary> RecentCustomers { get; set; } = new();
+}
+
+public class RecentOrderSummary
+{
+    public int OrderId { get; set; }
+    public string CustomerName { get; set; } = "";
+    public string ShopName { get; set; } = "";
+    public string Status { get; set; } = "";
+    public decimal TotalAmount { get; set; }
+}
+
+public class RecentCustomerSummary
+{
+    public int UserId { get; set; }
+    public string FullName { get; set; } = "";
+    public string Email { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
 }
 
 public class BusinessDashboardViewModel

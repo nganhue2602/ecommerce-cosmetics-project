@@ -1,25 +1,10 @@
 ﻿@model List<Washup.Web.Models.User>
 
 @{
+    Layout = "_AdminLayout";
     ViewData["Title"] = "Quản lý người dùng";
     string currentRole = ViewBag.Role ?? "All";
 }
-
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/admin-moderation.css" />
-    <link rel="stylesheet"
-          href="~/css/admin-users.css" />
-    <link rel="stylesheet"
-          href="~/css/admin-hub.css" />
-}
-
-<section class="moderation-page">
-    <div class="admin-shell">
-        <partial name="_AdminMenu" />
-        <div class="admin-main">
-
-    <h1>Quản lý người dùng</h1>
 
     <p>Theo dõi tài khoản, vai trò và trạng thái hoạt động trên WASHUP.</p>
 
@@ -125,7 +110,3 @@
     {
         <p>Không tìm thấy người dùng phù hợp.</p>
     }
-
-        </div>
-    </div>
-</section>

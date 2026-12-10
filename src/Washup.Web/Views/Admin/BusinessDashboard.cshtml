@@ -3,7 +3,8 @@
 @using Washup.Web.Services
 
 @{
-    ViewData["Title"] = "Business Dashboard";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Business KPI";
     var shopLabelsJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.ShopName));
     var shopRevenueJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.PaidRevenue));
     var statusLabelsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Label));
@@ -14,65 +15,41 @@
     if (maxShopOrders <= 0) maxShopOrders = 1;
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/admin-moderation.css" />
-    <link rel="stylesheet" href="~/css/admin-hub.css" />
-}
-
-<section class="moderation-page">
-    <div class="admin-shell">
-        <partial name="_AdminMenu" />
-
-        <div class="admin-main">
-            <div class="admin-page-header">
-                <div>
-                    <h1>Business Dashboard – Thống kê kinh doanh</h1>
-                    <p>Số liệu truy vấn trực tiếp từ SQLite (doanh thu chỉ tính các đơn có thanh toán trạng thái <strong>Paid</strong>).</p>
-                </div>
-                <a asp-controller="AdminOrders" asp-action="Index" class="btn-sm btn-primary">
-                    Xem danh sách đơn hàng →
-                </a>
-            </div>
-
             @if (Model.PaidOrders == 0 && Model.TotalOrders > 0)
             {
                 <div class="info-banner">
-                    Lưu ý: Hệ thống đang có <strong>@Model.TotalOrders đơn hàng</strong> nhưng chưa có giao dịch thanh toán trạng thái <strong>Paid</strong> trong bảng <code>Payment</code> nên doanh thu Paid đang là 0 đ. Khi khách hàng thanh toán thành công qua VNPay/Payment, biểu đồ doanh thu sẽ tự động cập nhật.
+                    Lưu ý: Hệ thống đang có <strong>@Model.TotalOrders đơn hàng</strong> nhưng chưa có giao dịch thanh toán trạng thái <strong>Paid</strong> trong bảng <code>Payment</code> nên doanh thu Paid đang là 0 đ.
                 </div>
             }
 
             <div class="kpi-grid-4">
-                <div class="kpi-card kpi-green">
-                    <div class="kpi-card-top">
-                        <span>Tổng doanh thu (Paid)</span>
-                        <span class="kpi-icon">₫</span>
+                <div class="kpi-card">
+                    <div>
+                        <strong class="kpi-value">@Model.TotalOrders</strong>
+                        <span class="kpi-label">Tổng đơn (@Model.CompletedOrders hoàn thành)</span>
                     </div>
-                    <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
-                    <span class="kpi-sub">@Model.PaidOrders đơn đã thanh toán</span>
+                    <span class="kpi-icon-lg">📦</span>
                 </div>
-                <div class="kpi-card kpi-blue">
-                    <div class="kpi-card-top">
-                        <span>Tổng số đơn hàng</span>
-                        <span class="kpi-icon">📦</span>
+                <div class="kpi-card">
+                    <div>
+                        <strong class="kpi-value">@Model.PendingDeliveryOrders</strong>
+                        <span class="kpi-label">Đơn chờ giao / xử lý</span>
                     </div>
-                    <strong class="kpi-value">@Model.TotalOrders</strong>
-                    <span class="kpi-sub">@Model.CompletedOrders hoàn thành · @Model.CancelledOrders đã hủy</span>
+                    <span class="kpi-icon-lg">🚚</span>
                 </div>
-                <div class="kpi-card kpi-amber">
-                    <div class="kpi-card-top">
-                        <span>Đơn chờ giao / xử lý</span>
-                        <span class="kpi-icon">🚚</span>
+                <div class="kpi-card">
+                    <div>
+                        <strong class="kpi-value">@Model.TotalCustomers</strong>
+                        <span class="kpi-label">Khách hàng (@Model.ActiveOrderingCustomers đã đặt)</span>
                     </div>
-                    <strong class="kpi-value">@Model.PendingDeliveryOrders</strong>
-                    <span class="kpi-sub">Chưa hoàn tất &amp; chưa hủy</span>
+                    <span class="kpi-icon-lg">👤</span>
                 </div>
-                <div class="kpi-card kpi-blue">
-                    <div class="kpi-card-top">
-                        <span>Số khách hàng</span>
-                        <span class="kpi-icon">👤</span>
+                <div class="kpi-card kpi-highlight">
+                    <div>
+                        <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
+                        <span class="kpi-label">Doanh thu Paid (@Model.PaidOrders đơn)</span>
                     </div>
-                    <strong class="kpi-value">@Model.TotalCustomers</strong>
-                    <span class="kpi-sub">@Model.ActiveOrderingCustomers khách đã đặt đơn</span>
+                    <span class="kpi-icon-lg">₫</span>
                 </div>
             </div>
 
@@ -179,9 +156,6 @@
                     }
                 </div>
             </div>
-        </div>
-    </div>
-</section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

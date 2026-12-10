@@ -1,167 +1,130 @@
 @model Washup.Web.ViewModels.AdminHubViewModel
+@using Washup.Web.Services
 
 @{
-    ViewData["Title"] = "Trang quản trị tổng hợp";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/admin-moderation.css" />
-    <link rel="stylesheet" href="~/css/admin-hub.css" />
-}
+<div class="kpi-grid-4">
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalCustomers</strong>
+            <span class="kpi-label">Khách hàng</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+    </div>
 
-<section class="moderation-page">
-    <div class="admin-shell">
-        <partial name="_AdminMenu" />
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalShops</strong>
+            <span class="kpi-label">Cửa hàng (@Model.TotalServices dịch vụ)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg>
+        </span>
+    </div>
 
-        <div class="admin-main">
-            <div class="admin-page-header">
-                <div>
-                    <h1>Trang quản trị tổng hợp WASHUP</h1>
-                    <p>Trung tâm điều phối cửa hàng, dịch vụ, đơn hàng, người dùng và số liệu kinh doanh.</p>
-                </div>
-                <a asp-controller="Admin" asp-action="BusinessDashboard" class="btn-sm btn-primary">
-                    Xem Business Dashboard →
-                </a>
-            </div>
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalOrders</strong>
+            <span class="kpi-label">Đơn hàng (@Model.PendingOrders đang xử lý)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </span>
+    </div>
 
-            <div class="kpi-grid-4">
-                <div class="kpi-card kpi-green">
-                    <div class="kpi-card-top">
-                        <span>Doanh thu (Paid)</span>
-                        <span class="kpi-icon">₫</span>
-                    </div>
-                    <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
-                    <span class="kpi-sub">Tính từ các đơn đã thanh toán</span>
-                </div>
+    <div class="kpi-card kpi-highlight">
+        <div>
+            <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
+            <span class="kpi-label">Doanh thu (Paid)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+    </div>
+</div>
 
-                <div class="kpi-card kpi-amber">
-                    <div class="kpi-card-top">
-                        <span>Đơn hàng đang xử lý</span>
-                        <span class="kpi-icon">⏱</span>
-                    </div>
-                    <strong class="kpi-value">@Model.PendingOrders / @Model.TotalOrders</strong>
-                    <span class="kpi-sub">Đơn chưa hoàn thành / tổng đơn</span>
-                </div>
+<div class="dashboard-split-grid">
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2>Đơn hàng gần đây</h2>
+            <a asp-controller="AdminOrders" asp-action="Index" class="see-all-btn">
+                Xem tất cả →
+            </a>
+        </div>
 
-                <div class="kpi-card kpi-blue">
-                    <div class="kpi-card-top">
-                        <span>Người dùng / Cửa hàng</span>
-                        <span class="kpi-icon">🏪</span>
-                    </div>
-                    <strong class="kpi-value">@Model.TotalUsers / @Model.TotalShops</strong>
-                    <span class="kpi-sub">@Model.TotalServices dịch vụ đang hoạt động</span>
-                </div>
-
-                <div class="kpi-card kpi-red">
-                    <div class="kpi-card-top">
-                        <span>Chờ kiểm duyệt</span>
-                        <span class="kpi-icon">★</span>
-                    </div>
-                    <strong class="kpi-value">@Model.PendingReviews / @Model.OpenReports</strong>
-                    <span class="kpi-sub">Đánh giá chờ / Báo cáo vi phạm</span>
-                </div>
-            </div>
-
-            <div class="admin-hub-grid">
-                <a asp-controller="Admin" asp-action="BusinessDashboard" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">📊</span>
-                            <h2>Business Dashboard</h2>
-                        </div>
-                        <p>Theo dõi tổng doanh thu (Paid), đơn chờ giao, dịch vụ bán chạy và doanh thu theo từng cửa hàng.</p>
-                    </div>
-                    <span class="admin-hub-cta">Mở Dashboard →</span>
-                </a>
-
-                <a asp-controller="AdminOrders" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">📦</span>
-                            <h2>Quản lý đơn hàng</h2>
-                        </div>
-                        <p>Xem toàn bộ đơn hàng, kiểm tra chi tiết giao nhận &amp; thanh toán, cập nhật trạng thái đơn.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý đơn hàng →</span>
-                </a>
-
-                <a asp-controller="AdminUsers" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">👥</span>
-                            <h2>Quản lý người dùng</h2>
-                        </div>
-                        <p>Lọc tài khoản Admin, Seller, Customer; xem thống kê và khóa/mở khóa quyền đăng nhập.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý người dùng →</span>
-                </a>
-
-                <a asp-controller="AdminShops" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">🏪</span>
-                            <h2>Quản lý cửa hàng</h2>
-                        </div>
-                        <p>Quản lý danh sách tiệm giặt đối tác, chủ sở hữu (Seller) và trạng thái hoạt động.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý cửa hàng →</span>
-                </a>
-
-                <a asp-controller="AdminServices" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">🧺</span>
-                            <h2>Quản lý dịch vụ</h2>
-                        </div>
-                        <p>Thêm, sửa giá và trạng thái các dịch vụ giặt ủi tại các cửa hàng.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý dịch vụ →</span>
-                </a>
-
-                <a asp-controller="AdminServiceCategories" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">🗂</span>
-                            <h2>Danh mục dịch vụ</h2>
-                        </div>
-                        <p>Quản lý nhóm danh mục phân loại dịch vụ trên toàn hệ thống.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý danh mục →</span>
-                </a>
-
-                <a asp-controller="AdminVouchers" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">🎟</span>
-                            <h2>Voucher &amp; Khuyến mãi</h2>
-                        </div>
-                        <p>Quản lý chương trình khuyến mãi, mã giảm giá và lượt sử dụng.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý voucher →</span>
-                </a>
-
-                <a asp-controller="AdminReviews" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">⭐</span>
-                            <h2>Quản lý đánh giá</h2>
-                        </div>
-                        <p>Kiểm duyệt nhận xét của khách hàng và mở Review Analytics Dashboard.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý đánh giá →</span>
-                </a>
-
-                <a asp-controller="AdminReports" asp-action="Index" class="admin-hub-card">
-                    <div>
-                        <div class="admin-hub-card-head">
-                            <span class="admin-hub-icon">🚩</span>
-                            <h2>Quản lý báo cáo</h2>
-                        </div>
-                        <p>Xử lý các báo cáo vi phạm đánh giá từ người dùng.</p>
-                    </div>
-                    <span class="admin-hub-cta">Quản lý báo cáo →</span>
-                </a>
-            </div>
+        <div class="moderation-table-wrap">
+            <table class="moderation-table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Cửa hàng</th>
+                        <th>Trạng thái</th>
+                        <th>Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        var dotClass = "dot-" + (order.Status ?? "pending").ToLowerInvariant();
+                        <tr>
+                            <td>
+                                <a asp-controller="AdminOrders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.OrderId"
+                                   style="font-weight:700; color:#1764a0; text-decoration:none;">
+                                    #@order.OrderId
+                                </a>
+                            </td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.ShopName</td>
+                            <td>
+                                <span class="status-dot-wrap">
+                                    <span class="status-dot @dotClass"></span>
+                                    <span>@OrderStatusHelper.GetLabel(order.Status)</span>
+                                </span>
+                            </td>
+                            <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
-</section>
+
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2>Khách hàng mới</h2>
+            <a asp-controller="AdminUsers" asp-action="Index" class="see-all-btn">
+                Xem tất cả →
+            </a>
+        </div>
+
+        @foreach (var cust in Model.RecentCustomers)
+        {
+            var initial = string.IsNullOrWhiteSpace(cust.FullName)
+                ? "U"
+                : cust.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+            <div class="customer-list-item">
+                <div class="customer-info-left">
+                    <span class="customer-avatar">@initial</span>
+                    <div>
+                        <strong>@cust.FullName</strong>
+                        <small>@cust.Email</small>
+                    </div>
+                </div>
+                <a asp-controller="AdminUsers"
+                   asp-action="Details"
+                   asp-route-id="@cust.UserId"
+                   class="btn-sm">
+                    Chi tiết
+                </a>
+            </div>
+        }
+    </div>
+</div>

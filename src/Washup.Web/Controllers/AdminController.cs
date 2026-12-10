@@ -26,9 +26,39 @@ public class AdminController : Controller
             .Select(o => o.TotalAmount)
             .ToListAsync();
 
+        var recentOrders = await _db.Orders
+            .AsNoTracking()
+            .OrderByDescending(o => o.CreatedAt)
+            .ThenByDescending(o => o.OrderId)
+            .Take(6)
+            .Select(o => new RecentOrderSummary
+            {
+                OrderId = o.OrderId,
+                CustomerName = o.User.FullName,
+                ShopName = o.Shop.ShopName,
+                Status = o.Status,
+                TotalAmount = o.TotalAmount
+            })
+            .ToListAsync();
+
+        var recentCustomers = await _db.Users
+            .AsNoTracking()
+            .Where(u => u.Role == "Customer")
+            .OrderByDescending(u => u.CreatedAt)
+            .Take(5)
+            .Select(u => new RecentCustomerSummary
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                CreatedAt = u.CreatedAt
+            })
+            .ToListAsync();
+
         var model = new AdminHubViewModel
         {
             TotalUsers = await _db.Users.CountAsync(),
+            TotalCustomers = await _db.Users.CountAsync(u => u.Role == "Customer"),
             TotalShops = await _db.Shops.CountAsync(),
             TotalServices = await _db.Services.CountAsync(),
             TotalOrders = await _db.Orders.CountAsync(),
@@ -36,7 +66,9 @@ public class AdminController : Controller
                 o.Status != "Completed" && o.Status != "Cancelled"),
             PendingReviews = await _db.Reviews.CountAsync(r => r.Status == "Pending"),
             OpenReports = await _db.ReviewReports.CountAsync(r => r.Status == "Pending"),
-            TotalRevenue = paidAmounts.Sum()
+            TotalRevenue = paidAmounts.Sum(),
+            RecentOrders = recentOrders,
+            RecentCustomers = recentCustomers
         };
 
         return View(model);

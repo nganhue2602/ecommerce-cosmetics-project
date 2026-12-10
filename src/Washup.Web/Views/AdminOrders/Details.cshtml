@@ -1,20 +1,9 @@
 @model Washup.Web.Models.Order
 
 @{
-    ViewData["Title"] = $"Đơn hàng #{Model.OrderId} (Admin)";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Đơn hàng #{Model.OrderId}";
     ViewData["OrderController"] = "AdminOrders";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/admin-moderation.css" />
-    <link rel="stylesheet" href="~/css/admin-hub.css" />
-}
-
-<section class="moderation-page">
-    <div class="admin-shell">
-        <partial name="_AdminMenu" />
-        <div class="admin-main">
-            <partial name="_OrderDetailsPartial" model="Model" />
-        </div>
-    </div>
-</section>
+<partial name="_OrderDetailsPartial" model="Model" />

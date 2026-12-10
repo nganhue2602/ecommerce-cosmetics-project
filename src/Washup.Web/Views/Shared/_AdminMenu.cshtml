@@ -4,57 +4,61 @@
 }
 
 <aside class="admin-sidebar" aria-label="Menu quản trị">
-    <div class="admin-sidebar-title">WASHUP Admin</div>
+    <a asp-controller="Admin" asp-action="Index" class="admin-sidebar-brand">
+        <span class="admin-brand-mark">W</span>
+        <span>WASHUP</span>
+    </a>
+
     <nav class="admin-nav-bar">
         <a asp-controller="Admin" asp-action="Index"
            class="admin-nav-link @(controller == "Admin" && action == "Index" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            <span>Tổng quan Admin</span>
+            <span>Dashboard</span>
         </a>
         <a asp-controller="Admin" asp-action="BusinessDashboard"
            class="admin-nav-link @(controller == "Admin" && action == "BusinessDashboard" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-            <span>Business Dashboard</span>
+            <span>Business KPI</span>
         </a>
         <a asp-controller="AdminOrders" asp-action="Index"
            class="admin-nav-link @(controller == "AdminOrders" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span>Quản lý đơn hàng</span>
+            <span>Đơn hàng</span>
         </a>
         <a asp-controller="AdminUsers" asp-action="Index"
            class="admin-nav-link @(controller == "AdminUsers" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Quản lý người dùng</span>
+            <span>Người dùng</span>
         </a>
         <a asp-controller="AdminShops" asp-action="Index"
            class="admin-nav-link @(controller == "AdminShops" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
-            <span>Quản lý cửa hàng</span>
+            <span>Cửa hàng</span>
         </a>
         <a asp-controller="AdminServices" asp-action="Index"
            class="admin-nav-link @(controller == "AdminServices" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
-            <span>Quản lý dịch vụ</span>
+            <span>Dịch vụ</span>
         </a>
         <a asp-controller="AdminServiceCategories" asp-action="Index"
            class="admin-nav-link @(controller == "AdminServiceCategories" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-            <span>Danh mục dịch vụ</span>
+            <span>Danh mục</span>
         </a>
         <a asp-controller="AdminVouchers" asp-action="Index"
            class="admin-nav-link @(controller == "AdminVouchers" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-            <span>Voucher &amp; Khuyến mãi</span>
+            <span>Voucher</span>
         </a>
         <a asp-controller="AdminReviews" asp-action="Index"
            class="admin-nav-link @(controller == "AdminReviews" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>Quản lý đánh giá</span>
+            <span>Đánh giá</span>
         </a>
         <a asp-controller="AdminReports" asp-action="Index"
            class="admin-nav-link @(controller == "AdminReports" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
-            <span>Báo cáo vi phạm</span>
+            <span>Báo cáo</span>
         </a>
     </nav>
 </aside>

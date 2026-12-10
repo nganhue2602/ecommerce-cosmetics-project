@@ -1,22 +1,9 @@
 ﻿@model Washup.Web.Models.User
 
 @{
-    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Người dùng #{Model.UserId}";
 }
-
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/admin-moderation.css" />
-    <link rel="stylesheet"
-          href="~/css/admin-users.css" />
-    <link rel="stylesheet"
-          href="~/css/admin-hub.css" />
-}
-
-<section class="moderation-page">
-    <div class="admin-shell">
-        <partial name="_AdminMenu" />
-        <div class="admin-main">
 
     <a asp-action="Index">
         ← Danh sách người dùng
@@ -74,7 +61,3 @@
         <div>Báo cáo<strong>@ViewBag.ReportCount</strong></div>
         <div>Cửa hàng<strong>@ViewBag.ShopCount</strong></div>
     </div>
-
-        </div>
-    </div>
-</section>
