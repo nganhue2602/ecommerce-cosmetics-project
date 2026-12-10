@@ -127,6 +127,12 @@ public class AccountController : Controller
                 IsPersistent = model.RememberMe
             });
 
+        if (string.Equals(user.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction("Index", "Admin");
+
+        if (string.Equals(user.Role, "Seller", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction("Index", "SellerOrders");
+
         return RedirectToAction(nameof(Profile));
     }
 
