@@ -1,4 +1,5 @@
-﻿@using System.Security.Claims
+﻿
+@using System.Security.Claims
 @{
     ViewData["Title"] = "Tài khoản";
 }
@@ -32,34 +33,54 @@
         }
 
         @if (User.IsInRole("Customer"))
-{
-    <p>
-        <a asp-controller="Review" asp-action="MyOrders">
-            Đơn hàng của tôi
-        </a>
-    </p>
-}
+        {
+            <p>
+                <a asp-controller="Review" asp-action="MyOrders">
+                    Đơn hàng của tôi
+                </a>
+            </p>
+        }
 
-@if (User.IsInRole("Admin"))
-{
-    <p>
-        <a asp-controller="AdminReviews" asp-action="Index">
-            Quản lý đánh giá
-        </a>
-    </p>
-}
+        @if (User.IsInRole("Admin"))
+        {
+            <p>
+                <a asp-controller="AdminReviews" asp-action="Index">
+                    Quản lý đánh giá
+                </a>
+            </p>
 
-@if (User.IsInRole("Admin"))
-{
-    <p>
-        <a asp-controller="AdminUsers" asp-action="Index">
-            Quản lý người dùng
-        </a>
-    </p>
-    <p><a asp-controller="AdminVouchers" asp-action="Index">Quản lý voucher và khuyến mãi</a></p>
-}
+            <p>
+                <a asp-controller="AdminUsers" asp-action="Index">
+                    Quản lý người dùng
+                </a>
+            </p>
 
-<form asp-action="Logout" method="post">
+            <p>
+                <a asp-controller="AdminVouchers" asp-action="Index">
+                    Quản lý voucher và khuyến mãi
+                </a>
+            </p>
+
+            <p>
+                <a asp-controller="AdminServiceCategories" asp-action="Index">
+                    Quản lý danh mục dịch vụ
+                </a>
+            </p>
+
+            <p>
+                <a asp-controller="AdminServices" asp-action="Index">
+                    Quản lý dịch vụ
+                </a>
+            </p>
+
+            <p>
+                <a asp-controller="AdminShops" asp-action="Index">
+                    Quản lý cửa hàng
+                </a>
+            </p>
+        }
+
+        <form asp-action="Logout" method="post">
             <button class="account-button" type="submit">
                 Đăng xuất
             </button>
@@ -82,4 +103,5 @@
 
     </div>
 }
+
 
