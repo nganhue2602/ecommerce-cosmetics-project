@@ -1,3 +1,4 @@
+
 using System;
 using System.ComponentModel.DataAnnotations;
 
@@ -7,6 +8,8 @@ public class ShippingDetail
 {
     [Key]
     public int ShippingDetailId { get; set; }
+
+    public int OrderId { get; set; }
 
     [Required]
     [StringLength(100)]
@@ -33,6 +36,13 @@ public class ShippingDetail
 
     public decimal TotalAmount { get; set; }
 
-    public DateTime CreatedAt { get; set; }
-        = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public DateTime? PickedUpAt { get; set; }
+
+    public DateTime? DeliveredAt { get; set; }
+
+    public Order Order { get; set; } = null!;
 }
