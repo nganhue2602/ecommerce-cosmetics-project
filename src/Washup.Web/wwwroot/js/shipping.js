@@ -14,7 +14,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const formatter = new Intl.NumberFormat("vi-VN");
 
+    const voucherInput = document.getElementById("voucherPreview");
+    const voucherButton = document.getElementById("applyVoucherPreview");
+    const voucherMessage = document.getElementById("voucherMessage");
+    const voucherDiscount = document.getElementById("voucherDiscount");
+
     let activeRequest;
+    let appliedCode = "";
 
     function formatMoney(amount) {
         return formatter.format(amount) + " đ";
@@ -24,6 +30,8 @@ document.addEventListener("DOMContentLoaded", function () {
         servicePrice.textContent = "—";
         shippingFee.textContent = "—";
         totalAmount.textContent = "—";
+        voucherDiscount.textContent = "—";
+        voucherMessage.textContent = "";
 
         promotion.classList.remove("is-free");
         promotion.textContent = message;
@@ -56,9 +64,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
+            const query = new URLSearchParams({ serviceAmount: amount });
+            if (appliedCode) query.set("voucherCode", appliedCode);
+
             const response = await fetch(
-                "/Shipping/CalculateFee?serviceAmount=" +
-                encodeURIComponent(amount),
+                "/Shipping/CalculateFee?" + query,
                 { signal: request.signal }
             );
 
@@ -80,6 +90,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             totalAmount.textContent =
                 formatMoney(data.totalAmount);
+
+            voucherDiscount.textContent = formatMoney(data.discount);
+            voucherMessage.textContent = data.voucherMessage ||
+                (data.voucherApplied ? "Đã áp dụng mã " + appliedCode.toUpperCase() + "." : "");
 
             if (data.freeShipping) {
 
@@ -111,6 +125,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Tự động cập nhật phí khi thay đổi giá trị dịch vụ
     amountInput.addEventListener("input", calculateShipping);
+
+    voucherButton.addEventListener("click", () => {
+        appliedCode = voucherInput.value.trim();
+        calculateShipping();
+    });
+
+    voucherInput.addEventListener("input", () => {
+        if (!appliedCode) return;
+        appliedCode = "";
+        calculateShipping();
+    });
+
+    voucherInput.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        voucherButton.click();
+    });
 
     // Không cho chọn ngày trong quá khứ
     if (pickupDate) {
