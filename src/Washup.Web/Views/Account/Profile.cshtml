@@ -40,6 +40,7 @@
     </p>
 }
 
+
 @if (User.IsInRole("Admin"))
 {
     <p>
@@ -47,16 +48,32 @@
             Quản lý đánh giá
         </a>
     </p>
-}
 
-@if (User.IsInRole("Admin"))
-{
     <p>
         <a asp-controller="AdminUsers" asp-action="Index">
             Quản lý người dùng
         </a>
     </p>
+
+    <p>
+        <a asp-controller="AdminServiceCategories" asp-action="Index">
+            Quản lý danh mục dịch vụ
+        </a>
+    </p>
+
+    <p>
+        <a asp-controller="AdminServices" asp-action="Index">
+            Quản lý dịch vụ
+        </a>
+    </p>
+
+    <p>
+        <a asp-controller="AdminShops" asp-action="Index">
+            Quản lý cửa hàng
+        </a>
+    </p>
 }
+
 
 <form asp-action="Logout" method="post">
             <button class="account-button" type="submit">

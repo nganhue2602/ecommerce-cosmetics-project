@@ -1,0 +1,73 @@
+@model Washup.Web.Models.Service
+
+@{
+    ViewData["Title"] = "Chỉnh sửa dịch vụ";
+}
+
+<div class="washup-form-page">
+    <a asp-action="Index" class="washup-breadcrumb">
+        <span>←</span> Danh sách dịch vụ
+    </a>
+
+    <h1 class="washup-page-title">Chỉnh sửa dịch vụ</h1>
+    <p class="washup-page-subtitle">Cập nhật thông tin dịch vụ trên hệ thống WASHUP.</p>
+
+    <div class="washup-meta-strip">
+        <span class="washup-meta-chip">Mã dịch vụ: #@Model.ServiceId</span>
+    </div>
+
+    <div class="washup-form-card">
+        <form asp-action="Edit" asp-route-id="@Model.ServiceId" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="ServiceId" />
+
+            <div asp-validation-summary="ModelOnly" class="washup-validation-summary"></div>
+
+            <div class="washup-field">
+                <label asp-for="ServiceName" class="washup-label">Tên dịch vụ</label>
+                <input asp-for="ServiceName" class="washup-input" />
+                <span asp-validation-for="ServiceName" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-row-2col">
+                <div class="washup-field">
+                    <label asp-for="ShopId" class="washup-label">Cửa hàng cung cấp</label>
+                    <select asp-for="ShopId" asp-items="ViewBag.Shops" class="washup-select">
+                        <option value="">-- Chọn cửa hàng --</option>
+                    </select>
+                    <span asp-validation-for="ShopId" class="washup-field-error"></span>
+                </div>
+
+                <div class="washup-field">
+                    <label asp-for="ServiceCategoryId" class="washup-label">Danh mục dịch vụ</label>
+                    <select asp-for="ServiceCategoryId" asp-items="ViewBag.Categories" class="washup-select">
+                        <option value="">-- Chọn danh mục (không bắt buộc) --</option>
+                    </select>
+                    <span asp-validation-for="ServiceCategoryId" class="washup-field-error"></span>
+                </div>
+            </div>
+
+            <div class="washup-field">
+                <label asp-for="Price" class="washup-label">Giá dịch vụ (VNĐ)</label>
+                <input asp-for="Price" type="number" min="0.01" step="0.01" class="washup-input" />
+                <span asp-validation-for="Price" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-field">
+                <label asp-for="Description" class="washup-label">Mô tả</label>
+                <textarea asp-for="Description" class="washup-textarea" rows="4"></textarea>
+                <span asp-validation-for="Description" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-form-actions">
+                <button type="submit" class="btn-washup-submit">Lưu thay đổi</button>
+                <a asp-action="Index" class="btn-washup-cancel">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

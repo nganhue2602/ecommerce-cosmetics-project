@@ -16,6 +16,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
     public DbSet<Service> Services => Set<Service>();
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
 
     // Order
     public DbSet<Order> Orders => Set<Order>();
@@ -44,6 +45,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>().ToTable("User");
         modelBuilder.Entity<Shop>().ToTable("Shop");
         modelBuilder.Entity<Service>().ToTable("Service");
+        modelBuilder.Entity<ServiceCategory>().ToTable("ServiceCategory");
         modelBuilder.Entity<Order>().ToTable("Order");
         modelBuilder.Entity<OrderItem>().ToTable("OrderItem");
         modelBuilder.Entity<ShippingDetail>().ToTable("ShippingDetails");
@@ -64,6 +66,13 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Shop>()
             .Property(x => x.IsActive)
             .HasDefaultValue(true);
+        modelBuilder.Entity<ServiceCategory>()
+            .Property(x => x.IsActive)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<Service>()
+            .Property(x => x.IsActive)
+            .HasDefaultValue(true);
 
         // User - Shop: 1-N
         modelBuilder.Entity<Shop>()
@@ -71,7 +80,12 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(x => x.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
-
+        // ServiceCategory - Service: 1-N
+        modelBuilder.Entity<Service>()
+            .HasOne(x => x.ServiceCategory)
+            .WithMany(x => x.Services)
+            .HasForeignKey(x => x.ServiceCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
         // Order - User: N-1
         modelBuilder.Entity<Order>()
             .HasOne(x => x.User)

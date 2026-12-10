@@ -44,6 +44,9 @@ public static class SeedData
         var admin = await GetUser(
             "Quản trị viên WASHUP",
             "admin@washup.test", "Admin");
+        admin.PasswordHash = hasher.HashPassword(admin, "WashupDemo@2026");
+        admin.IsActive = true;
+        await db.SaveChangesAsync();
 
         var seller1 = await GetUser(
             "Chủ cửa hàng 1",
