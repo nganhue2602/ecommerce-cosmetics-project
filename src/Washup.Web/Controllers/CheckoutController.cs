@@ -40,7 +40,7 @@ public class CheckoutController : Controller
             .AsNoTracking()
             .Include(x => x.Shop)
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync();
 
         var model = new CartViewModel();
@@ -353,4 +353,5 @@ public class CheckoutController : Controller
         return View(order);
     }
 }
+
 

@@ -54,7 +54,7 @@ public class CartQuoteController : Controller
         var services = await _db.Services
             .AsNoTracking()
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync(cancellationToken);
 
         if (services.Count != ids.Distinct().Count())
@@ -111,3 +111,4 @@ public class CartQuoteController : Controller
         });
     }
 }
+
