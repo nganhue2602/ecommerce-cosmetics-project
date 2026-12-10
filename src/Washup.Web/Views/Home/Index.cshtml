@@ -2,6 +2,12 @@
     ViewData["Title"] = "Trang chủ";
 }
 
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/home-dynamic.css"
+          asp-append-version="true" />
+}
+
 <!-- BANNER -->
 <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-grid">
@@ -157,113 +163,181 @@
         <div class="section-heading">
 
             <div>
-                <span class="section-kicker">WASHUP PICKS</span>
+                <span class="section-kicker">
+                    WASHUP PICKS
+                </span>
 
                 <h2 id="home-featured-title">
                     Dịch vụ nổi bật
                 </h2>
             </div>
 
+            <a class="home-view-all" href="/products.html">
+                Xem tất cả dịch vụ →
+            </a>
+
+        </div>
+
+        <p id="home-featured-status"
+           class="home-data-status"
+           role="status"
+           aria-live="polite">
+            Đang tải danh sách dịch vụ...
+        </p>
+
+        <div class="products-grid home-dynamic-grid"
+             id="home-featured-list">
+        </div>
+
+    </div>
+
+</section>
+
+<!-- KHAM PHA UU DAI -->
+<section class="home-promotion">
+
+    <div class="container">
+
+        <div class="home-promotion-banner">
+
+            <div class="home-promotion-copy">
+
+                <span class="home-promotion-label">
+                    WASHUP SAVINGS
+                </span>
+
+                <h2>
+                    Giặt sạch mỗi ngày,<br />
+                    tiết kiệm hơn mỗi lần.
+                </h2>
+
+                <p>
+                    Khám phá các dịch vụ và combo phù hợp
+                    với nhu cầu giặt ủi của bạn.
+                </p>
+
+                <a class="home-promotion-button"
+                   href="/products.html#combos">
+                    Khám phá combo →
+                </a>
+
+            </div>
+
+            <div class="home-promotion-visual">
+
+                <img src="~/images/washup-logo-full.png"
+                     alt="Thương hiệu WASHUP"
+                     loading="lazy" />
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- DICH VU DUOC DANH GIA CAO -->
+<section class="products-section home-top-rated"
+         aria-labelledby="home-rated-title">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-kicker">
+                    CUSTOMER FAVORITES
+                </span>
+
+                <h2 id="home-rated-title">
+                    Dịch vụ được đánh giá cao
+                </h2>
+
+            </div>
+
             <p>
-                Khám phá những dịch vụ giặt ủi
-                phù hợp với nhu cầu hằng ngày.
+                Tham khảo điểm đánh giá từ khách hàng
+                đã trải nghiệm dịch vụ.
             </p>
 
         </div>
 
-        <div class="products-grid home-featured-grid">
+        <p id="home-rated-status"
+           class="home-data-status"
+           role="status"
+           aria-live="polite">
+            Đang tải dữ liệu đánh giá...
+        </p>
 
-            <!-- DICH VU 1 -->
-            <article class="product-card">
+        <div class="products-grid home-dynamic-grid"
+             id="home-rated-list">
+        </div>
 
-                <a class="product-image-link"
-                   href="/service-detail.html?id=giat-say">
+    </div>
 
-                    <img src="~/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
-                         alt="Hình minh họa giặt sấy quần áo"
-                         loading="lazy" />
+</section>
 
-                </a>
+<!-- LOI ICH WASHUP -->
+<section class="home-benefits">
 
-                <div class="product-info">
+    <div class="container">
 
-                    <span class="product-category">
-                        Giặt thường
-                    </span>
+        <div class="section-heading">
 
-                    <h3>Giặt sấy quần áo</h3>
+            <div>
 
-                    <p class="product-shop">
-                        <strong>Tiệm cung cấp:</strong>
-                        Tiệm minh họa A
-                    </p>
+                <span class="section-kicker">
+                    WHY WASHUP?
+                </span>
 
-                    <p class="product-description">
-                        Giặt sấy quần áo hằng ngày,
-                        thuận tiện cho lịch trình bận rộn.
-                    </p>
+                <h2>
+                    Giặt ủi thuận tiện hơn cùng WASHUP
+                </h2>
 
-                    <div class="product-bottom">
+            </div>
 
-                        <p class="product-price">
-                            15.000đ <span>/ kg</span>
-                        </p>
+        </div>
 
-                        <a class="product-link"
-                           href="/service-detail.html?id=giat-say">
-                            Xem chi tiết →
-                        </a>
+        <div class="home-benefits-grid">
 
-                    </div>
+            <article class="home-benefit-card">
 
-                </div>
+                <span class="home-benefit-icon">⌂</span>
+
+                <h3>Đa dạng tiệm giặt</h3>
+
+                <p>
+                    Khám phá nhiều cửa hàng cung cấp
+                    dịch vụ trên cùng một nền tảng.
+                </p>
 
             </article>
 
-            <!-- DICH VU 2 -->
-            <article class="product-card">
+            <article class="home-benefit-card">
 
-                <a class="product-image-link"
-                   href="/service-detail.html?id=chan-men">
+                <span class="home-benefit-icon">✓</span>
 
-                    <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&amp;fit=crop&amp;w=700&amp;q=80"
-                         alt="Hình minh họa giặt chăn mền"
-                         loading="lazy" />
+                <h3>Thông tin minh bạch</h3>
 
-                </a>
+                <p>
+                    Tham khảo giá và thông tin dịch vụ
+                    trước khi đưa ra lựa chọn.
+                </p>
 
-                <div class="product-info">
+            </article>
 
-                    <span class="product-category">
-                        Đồ gia dụng
-                    </span>
+            <article class="home-benefit-card">
 
-                    <h3>Giặt chăn mền</h3>
+                <span class="home-benefit-icon">★</span>
 
-                    <p class="product-shop">
-                        <strong>Tiệm cung cấp:</strong>
-                        Tiệm minh họa C
-                    </p>
+                <h3>Đánh giá khách hàng</h3>
 
-                    <p class="product-description">
-                        Dịch vụ làm sạch chăn mền
-                        và đồ dùng giường ngủ.
-                    </p>
-
-                    <div class="product-bottom">
-
-                        <p class="product-price">
-                            60.000đ <span>/ món</span>
-                        </p>
-
-                        <a class="product-link"
-                           href="/service-detail.html?id=chan-men">
-                            Xem chi tiết →
-                        </a>
-
-                    </div>
-
-                </div>
+                <p>
+                    Tham khảo những nhận xét đã được
+                    kiểm duyệt để lựa chọn dịch vụ.
+                </p>
 
             </article>
 
@@ -272,3 +346,41 @@
     </div>
 
 </section>
+
+<!-- CTA CUOI TRANG -->
+<section class="products-cta">
+
+    <div class="container products-cta-inner">
+
+        <div>
+
+            <span class="section-kicker">
+                READY TO REFRESH?
+            </span>
+
+            <h2>
+                Sẵn sàng cho trải nghiệm giặt ủi mới?
+            </h2>
+
+            <p>
+                Tìm dịch vụ phù hợp với nhu cầu của bạn
+                ngay trên WASHUP.
+            </p>
+
+        </div>
+
+        <a class="btn" href="/products.html">
+            Khám phá dịch vụ →
+        </a>
+
+    </div>
+
+</section>
+
+@section Scripts {
+
+    <script src="~/js/home-dynamic.js"
+            asp-append-version="true"
+            defer></script>
+
+}
