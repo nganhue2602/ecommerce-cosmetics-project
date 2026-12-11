@@ -36,6 +36,23 @@ public class CatalogApiController : ControllerBase
             })
             .ToListAsync();
 
+        // Thong ke so luong dich vu trong don hang da hoan thanh
+var completedItems = await _db.OrderItems
+    .AsNoTracking()
+    .Where(i => i.Order.Status == "Completed")
+    .Select(i => new
+    {
+        i.ServiceId,
+        i.Quantity
+    })
+    .ToListAsync();
+
+var soldByService = completedItems
+    .GroupBy(i => i.ServiceId)
+    .ToDictionary(
+        g => g.Key,
+        g => g.Sum(i => i.Quantity)
+    );
         var result = services.Select(s =>
         {
             var ratings = reviews
@@ -60,10 +77,48 @@ shopId = s.ShopId,
                     ? (double?)Math.Round(
                         ratings.Average(r => r.Rating), 2)
                     : null,
-                reviewCount = ratings.Count
+                reviewCount = ratings.Count,
+soldCount = soldByService.TryGetValue(
+    s.ServiceId, out var sold)
+    ? sold
+    : 0
             };
         });
 
-        return Ok(result);
+                return Ok(result);
+    }
+
+    [HttpGet("promotions")]
+    public async Task<IActionResult> GetPromotions()
+    {
+        var now = DateTime.UtcNow;
+
+        var vouchers = await _db.Vouchers
+            .AsNoTracking()
+            .Where(v =>
+                v.IsActive &&
+                v.StartDate <= now &&
+                v.EndDate >= now &&
+                v.UsedCount < v.UsageLimit &&
+                (v.Promotion == null ||
+                    (v.Promotion.IsActive &&
+                     v.Promotion.StartDate <= now &&
+                     v.Promotion.EndDate >= now)))
+            .OrderBy(v => v.EndDate)
+            .Take(3)
+            .Select(v => new
+            {
+                code = v.Code,
+                name = v.Name,
+                description = v.Description,
+                discountType = v.DiscountType,
+                discountValue = v.DiscountValue,
+                minOrderAmount = v.MinOrderAmount,
+                maxDiscountAmount = v.MaxDiscountAmount,
+                endDate = v.EndDate
+            })
+            .ToListAsync();
+
+        return Ok(vouchers);
     }
 }

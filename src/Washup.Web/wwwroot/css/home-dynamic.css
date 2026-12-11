@@ -311,3 +311,38 @@
     }
 
 }
+/* Dynamic voucher display */
+
+.home-voucher-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+    color: #dbe6ff;
+    font-size: 14px;
+}
+
+.home-voucher-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px dashed rgba(255,255,255,.5);
+    border-radius: 12px;
+    background: rgba(255,255,255,.10);
+}
+
+.home-voucher-item strong {
+    color: #fff;
+    font-size: 18px;
+}
+
+.home-voucher-item span {
+    color: #fff;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.home-voucher-item small {
+    color: #dbe6ff;
+    line-height: 1.5;
+}

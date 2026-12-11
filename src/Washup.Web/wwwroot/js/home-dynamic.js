@@ -293,9 +293,123 @@
         }
 
     }
+async function loadHomePromotions() {
+
+    const list = document.getElementById(
+        'home-voucher-list'
+    );
+
+    if (!list) return;
+
+    try {
+
+        const response = await fetch(
+            '/api/catalog/promotions',
+            { cache: 'no-store' }
+        );
+
+        if (!response.ok) {
+            throw new Error('Cannot load promotions');
+        }
+
+        const vouchers = await response.json();
+
+        list.replaceChildren();
+
+        if (!vouchers.length) {
+            list.textContent =
+                'Hiện chưa có mã ưu đãi khả dụng.';
+            return;
+        }
+
+        vouchers.forEach(voucher => {
+
+            const item = createElement(
+                'div',
+                'home-voucher-item'
+            );
+
+            let discount;
+
+            switch (voucher.discountType) {
+
+                case 'Percentage':
+                    discount = 'Giảm ' +
+                        voucher.discountValue + '%';
+                    break;
+
+                case 'FixedAmount':
+                    discount = 'Giảm ' +
+                        formatPrice(voucher.discountValue);
+                    break;
+
+                case 'FreeShipping':
+                    discount = 'Ưu đãi phí vận chuyển';
+                    break;
+
+                default:
+                    discount = voucher.name;
+            }
+
+            const title = createElement(
+                'strong',
+                '',
+                discount
+            );
+
+            const code = createElement(
+                'span',
+                '',
+                'Mã: ' + voucher.code
+            );
+
+            const condition = createElement(
+                'small',
+                '',
+                'Đơn tối thiểu: ' +
+                formatPrice(voucher.minOrderAmount)
+            );
+
+            item.append(title, code, condition);
+
+            if (voucher.maxDiscountAmount > 0) {
+                item.appendChild(
+                    createElement(
+                        'small',
+                        '',
+                        'Giảm tối đa: ' +
+                        formatPrice(voucher.maxDiscountAmount)
+                    )
+                );
+            }
+
+            const expiry = new Date(voucher.endDate);
+
+            item.appendChild(
+                createElement(
+                    'small',
+                    '',
+                    'Hạn dùng: ' +
+                    expiry.toLocaleDateString('vi-VN')
+                )
+            );
+
+            list.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        console.error('WASHUP Promotions:', error);
+
+        list.textContent =
+            'Chưa thể tải ưu đãi. Vui lòng thử lại sau.';
+
+    }
+}
 
     async function initializeHome() {
-
+loadHomePromotions();
         try {
 
             const response = await fetch(
@@ -330,7 +444,22 @@
 
             // Dich vu danh gia cao: chi chon dich vu
             // co diem trung binh tu 4 sao tro len.
+const bestSelling = [...services]
+    .filter(service =>
+        Number(service.soldCount || 0) > 0
+    )
+    .sort((a, b) =>
+        Number(b.soldCount) -
+        Number(a.soldCount)
+    )
+    .slice(0, 3);
 
+renderServices(
+    'home-selling-list',
+    'home-selling-status',
+    bestSelling,
+    'Chưa có dữ liệu bán hàng.'
+);
             const topRated = services
                 .filter(service =>
                     service.rating != null &&
@@ -363,9 +492,10 @@
             console.error('WASHUP Home:', error);
 
             [
-                'home-featured-status',
-                'home-rated-status'
-            ].forEach(id => {
+    'home-featured-status',
+    'home-rated-status',
+    'home-selling-status'
+].forEach(id => {
 
                 const status =
                     document.getElementById(id);
