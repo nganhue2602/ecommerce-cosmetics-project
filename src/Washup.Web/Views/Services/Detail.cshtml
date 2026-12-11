@@ -61,8 +61,21 @@
                             System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ
                     </strong>
 
-                    <p>Đơn vị tính: Chưa cập nhật</p>
-                    <p>Thời gian xử lý: Chưa cập nhật</p>
+                    <p>
+    Đơn vị tính:
+    @(string.IsNullOrWhiteSpace(Model.Service.Unit)
+        ? "Chưa cập nhật"
+        : Model.Service.Unit)
+</p>
+
+<p>
+    Thời gian xử lý:
+    @(string.IsNullOrWhiteSpace(Model.Service.ProcessingTime)
+        ? "Chưa cập nhật"
+        : decimal.TryParse(Model.Service.ProcessingTime, out _)
+            ? Model.Service.ProcessingTime + " giờ"
+            : Model.Service.ProcessingTime)
+</p>
                 </div>
 
                 <button type="button"

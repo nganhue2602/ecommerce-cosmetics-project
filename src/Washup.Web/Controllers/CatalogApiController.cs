@@ -48,7 +48,10 @@ public class CatalogApiController : ControllerBase
                 name = s.ServiceName,
                 price = s.Price,
                 description = s.Description,
-                shopId = s.ShopId,
+imageUrl = s.ImageUrl,
+unit = s.Unit,
+processingTime = s.ProcessingTime,
+shopId = s.ShopId,
                 shopName = s.Shop.ShopName,
                 categoryId = s.ServiceCategoryId,
                 category = s.ServiceCategory?.CategoryName
