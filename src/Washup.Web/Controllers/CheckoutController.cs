@@ -117,6 +117,7 @@ public class CheckoutController : Controller
 
         var model = new CheckoutViewModel
         {
+            CheckoutToken = Guid.NewGuid().ToString("N"),
             FullName = user.FullName,
             Cart = cart,
             Shops = shops,
@@ -139,7 +140,7 @@ PrepareView();
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PlaceOrder(
-        [Bind("FullName,PhoneNumber,Address,Note,PickupDate,PickupTimeSlot,VoucherCode,PaymentMethod")]
+        [Bind("FullName,PhoneNumber,Address,Note,PickupDate,PickupTimeSlot,VoucherCode,PaymentMethod,CheckoutToken")]
         CheckoutViewModel model)
     {
         if (!int.TryParse(
@@ -154,6 +155,27 @@ PrepareView();
         {
             return Forbid();
         }
+        if (!Guid.TryParseExact(model.CheckoutToken, "N", out var checkoutId))
+        {
+            return BadRequest("Checkout Token không hợp lệ.");
+        }
+
+        model.CheckoutToken = checkoutId.ToString("N");
+
+        var existingIds = await _db.Orders
+            .AsNoTracking()
+            .Where(x => x.UserId == userId
+                && x.CheckoutToken == model.CheckoutToken)
+            .Select(x => x.OrderId)
+            .ToListAsync();
+
+        if (existingIds.Count > 0)
+        {
+            return RedirectToAction(
+                nameof(MultiSuccess),
+                new { ids = string.Join(",", existingIds) });
+        }
+
 
         var cart = await GetCartAsync();
 
@@ -236,12 +258,29 @@ PrepareView();
 
         try
         {
+            var duplicateIds = await _db.Orders
+                .AsNoTracking()
+                .Where(x => x.UserId == userId
+                    && x.CheckoutToken == model.CheckoutToken)
+                .Select(x => x.OrderId)
+                .ToListAsync();
+
+            if (duplicateIds.Count > 0)
+            {
+                await transaction.RollbackAsync();
+
+                return RedirectToAction(
+                    nameof(MultiSuccess),
+                    new { ids = string.Join(",", duplicateIds) });
+            }
+
             foreach (var shop in shops)
             {
                 var order = new Order
                 {
                     UserId = userId,
                     ShopId = shop.ShopId,
+                    CheckoutToken = model.CheckoutToken,
                     Status = "Pending",
                     OrderDate = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow
@@ -399,6 +438,8 @@ PrepareView();
         return View(order);
     }
 }
+
+
 
 
 

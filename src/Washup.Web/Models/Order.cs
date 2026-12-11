@@ -14,6 +14,9 @@ public class Order
 
     public int? VoucherId { get; set; }
 
+    [StringLength(32)]
+    public string? CheckoutToken { get; set; }
+
     public decimal Subtotal { get; set; }
 
     public decimal ShippingFee { get; set; }
@@ -52,3 +55,4 @@ public class Order
     public ICollection<Payment> Payments { get; set; }
         = new List<Payment>();
 }
+

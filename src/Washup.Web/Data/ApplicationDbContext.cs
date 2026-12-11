@@ -137,6 +137,15 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         // Unique indexes
+        modelBuilder.Entity<Order>()
+            .HasIndex(x => new
+            {
+                x.UserId,
+                x.CheckoutToken,
+                x.ShopId
+            })
+            .IsUnique();
+
         modelBuilder.Entity<User>()
             .HasIndex(x => x.Email)
             .IsUnique();
@@ -193,3 +202,4 @@ public class ApplicationDbContext : DbContext
         }
     }
 }
+

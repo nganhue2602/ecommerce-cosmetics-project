@@ -87,6 +87,10 @@ namespace Washup.Web.Data.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CheckoutToken")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
@@ -129,9 +133,10 @@ namespace Washup.Web.Data.Migrations
 
                     b.HasIndex("ShopId");
 
-                    b.HasIndex("UserId");
-
                     b.HasIndex("VoucherId");
+
+                    b.HasIndex("UserId", "CheckoutToken", "ShopId")
+                        .IsUnique();
 
                     b.ToTable("Order", (string)null);
                 });
