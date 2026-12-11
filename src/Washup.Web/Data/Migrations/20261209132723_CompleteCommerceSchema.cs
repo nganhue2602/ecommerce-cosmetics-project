@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -109,14 +108,7 @@ namespace Washup.Web.Data.Migrations
                 type: "TEXT",
                 nullable: true);
 
-            migrationBuilder.AlterColumn<decimal>(
-                name: "Quantity",
-                table: "OrderItem",
-                type: "TEXT",
-                nullable: false,
-                oldClrType: typeof(int),
-                oldType: "INTEGER");
-
+            // Thêm các trường mới cho Order trước khi cập nhật ShopId.
             migrationBuilder.AddColumn<string>(
                 name: "CancelReason",
                 table: "Order",
@@ -184,6 +176,15 @@ namespace Washup.Web.Data.Migrations
                     WHERE oi."OrderId" = "Order"."OrderId"
                 ) = 1;
                 """);
+
+            // Thay đổi kiểu Quantity sau khi hoàn tất truy vấn trên OrderItem.
+            migrationBuilder.AlterColumn<decimal>(
+                name: "Quantity",
+                table: "OrderItem",
+                type: "TEXT",
+                nullable: false,
+                oldClrType: typeof(int),
+                oldType: "INTEGER");
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Subtotal",
