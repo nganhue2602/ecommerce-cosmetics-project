@@ -180,3 +180,29 @@ The checkout module supports services from multiple shops.
 - Completed seven manual UI verification scenarios.
 - Full VNPay Sandbox integration and callback testing are pending.
 
+
+## 13. Checkout Idempotency
+
+- Generate a unique CheckoutToken for each checkout form.
+- Submit the token through a hidden form field.
+- Validate the token on the server.
+- Check existing orders before and inside the database transaction.
+- Add a unique composite index on UserId, CheckoutToken and ShopId.
+- Preserve multi-shop order splitting.
+- Preserve existing orders through a nullable CheckoutToken.
+- Prevent duplicate orders for repeated submissions using the same token.
+
+### Migration
+
+AddCheckoutIdempotency
+
+### Manual testing
+
+- Submit two concurrent checkout requests using the same token.
+- Verify both responses reference the same order IDs.
+- Verify only one order per shop exists for the tested token.
+
+### Limitation
+
+Different checkout tokens represent separate checkout requests.
+

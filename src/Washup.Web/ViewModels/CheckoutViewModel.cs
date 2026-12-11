@@ -4,6 +4,9 @@ namespace Washup.Web.ViewModels;
 
 public class CheckoutViewModel
 {
+    [Required]
+    [RegularExpression("^[a-f0-9]{32}$")]
+    public string CheckoutToken { get; set; } = "";
     [Required(ErrorMessage = "Vui lòng nhập họ tên.")]
     [StringLength(100)]
     public string FullName { get; set; } = "";
@@ -45,4 +48,5 @@ public class CheckoutViewModel
     public List<ShopCheckoutViewModel> Shops { get; set; }
         = new();
 }
+
 
