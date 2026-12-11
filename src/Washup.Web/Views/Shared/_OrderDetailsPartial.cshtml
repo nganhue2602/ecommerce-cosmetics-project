@@ -1,0 +1,282 @@
+@model Washup.Web.Models.Order
+@using Washup.Web.Services
+
+@{
+    var controllerName = ViewData["OrderController"]?.ToString() ?? "AdminOrders";
+    var nextStatuses = OrderStatusHelper.GetNextAllowedStatuses(Model.Status);
+    var paymentStatus = OrderStatusHelper.GetLatestPaymentStatus(Model);
+    var latestPayment = Model.Payments?
+        .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt)
+        .FirstOrDefault();
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="moderation-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="moderation-error">@TempData["Error"]</div>
+}
+
+<a asp-controller="@controllerName" asp-action="Index">← Quay lại danh sách đơn hàng</a>
+
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:12px;">
+    <h1>Chi tiết đơn hàng #@Model.OrderId</h1>
+    <div>
+        <span class="status-badge @OrderStatusHelper.GetBadgeClass(Model.Status)">
+            @OrderStatusHelper.GetLabel(Model.Status) (@Model.Status)
+        </span>
+        <span class="status-badge @OrderStatusHelper.GetPaymentBadgeClass(paymentStatus)" style="margin-left:6px;">
+            Thanh toán: @paymentStatus
+        </span>
+    </div>
+</div>
+
+@{
+    var flowSteps = new[] { "Pending", "Confirmed", "PickedUp", "Processing", "Delivering", "Completed" };
+    var currentIdx = Array.FindIndex(flowSteps, s => string.Equals(s, Model.Status, StringComparison.OrdinalIgnoreCase));
+    var isCancelled = string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="order-stepper" aria-label="Tiến độ xử lý đơn hàng">
+    @for (var i = 0; i < flowSteps.Length; i++)
+    {
+        var st = flowSteps[i];
+        var cls = isCancelled
+            ? ""
+            : (i < currentIdx ? "done" : (i == currentIdx ? "current" : ""));
+        <div class="step-node @cls">
+            <span class="step-dot">@(i < currentIdx && !isCancelled ? "✓" : (i + 1).ToString())</span>
+            <span>@OrderStatusHelper.GetLabel(st)</span>
+        </div>
+    }
+    @if (isCancelled)
+    {
+        <div class="step-node cancelled">
+            <span class="step-dot">✕</span>
+            <span>Đã hủy</span>
+        </div>
+    }
+</div>
+
+<div class="order-detail-grid">
+    <div>
+        <div class="detail-panel">
+            <h2>Dịch vụ trong đơn hàng</h2>
+            <div class="moderation-table-wrap">
+                <table class="moderation-table">
+                    <thead>
+                        <tr>
+                            <th>Dịch vụ</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.Service.ServiceName</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N0") đ</td>
+                                <td><strong>@item.TotalPrice.ToString("N0") đ</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="detail-panel">
+            <h2>Thông tin giao nhận (ShippingDetails)</h2>
+            @if (Model.ShippingDetail != null)
+            {
+                <div class="detail-row">
+                    <span>Người nhận</span>
+                    <strong>@Model.ShippingDetail.FullName</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Số điện thoại</span>
+                    <strong>@Model.ShippingDetail.PhoneNumber</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Địa chỉ</span>
+                    <strong>@Model.ShippingDetail.Address</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Ngày &amp; khung giờ nhận đồ</span>
+                    <strong>@Model.ShippingDetail.PickupDate.ToString("dd/MM/yyyy") · @Model.ShippingDetail.PickupTimeSlot</strong>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.ShippingDetail.Note))
+                {
+                    <div class="detail-row">
+                        <span>Ghi chú</span>
+                        <strong>@Model.ShippingDetail.Note</strong>
+                    </div>
+                }
+                @if (Model.ShippingDetail.PickedUpAt.HasValue)
+                {
+                    <div class="detail-row">
+                        <span>Thời điểm nhận đồ thực tế</span>
+                        <strong>@Model.ShippingDetail.PickedUpAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                    </div>
+                }
+                @if (Model.ShippingDetail.DeliveredAt.HasValue)
+                {
+                    <div class="detail-row">
+                        <span>Thời điểm giao trả thực tế</span>
+                        <strong>@Model.ShippingDetail.DeliveredAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Chưa có thông tin giao nhận chi tiết cho đơn hàng này.</p>
+            }
+        </div>
+
+        <div class="detail-panel">
+            <h2>Lịch sử thanh toán</h2>
+            @if (Model.Payments != null && Model.Payments.Any())
+            {
+                <div class="moderation-table-wrap">
+                    <table class="moderation-table">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Phương thức</th>
+                                <th>Số tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Mã giao dịch</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.Payments.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <tr>
+                                    <td>#@p.PaymentId</td>
+                                    <td>@p.PaymentMethod @(string.IsNullOrWhiteSpace(p.PaymentProvider) ? "" : $"({p.PaymentProvider})")</td>
+                                    <td>@p.Amount.ToString("N0") đ</td>
+                                    <td>
+                                        <span class="status-badge @OrderStatusHelper.GetPaymentBadgeClass(p.PaymentStatus)">
+                                            @p.PaymentStatus
+                                        </span>
+                                    </td>
+                                    <td>@(p.TransactionId ?? p.PaymentReference ?? "-")</td>
+                                    <td>@(p.PaidAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? p.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p>Chưa có giao dịch thanh toán nào được ghi nhận.</p>
+            }
+        </div>
+    </div>
+
+    <aside>
+        <div class="detail-panel">
+            <h2>Tổng kết đơn hàng</h2>
+            <div class="detail-row">
+                <span>Khách hàng</span>
+                <strong>@Model.User.FullName (@Model.User.Email)</strong>
+            </div>
+            <div class="detail-row">
+                <span>Cửa hàng</span>
+                <strong>@Model.Shop.ShopName</strong>
+            </div>
+            <div class="detail-row">
+                <span>Ngày đặt</span>
+                <strong>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+            <div class="detail-row">
+                <span>Tạm tính (Subtotal)</span>
+                <strong>@Model.Subtotal.ToString("N0") đ</strong>
+            </div>
+            <div class="detail-row">
+                <span>Phí giao nhận</span>
+                <strong>@Model.ShippingFee.ToString("N0") đ</strong>
+            </div>
+            <div class="detail-row">
+                <span>Giảm giá @(Model.Voucher != null ? $"({Model.Voucher.Code})" : "")</span>
+                <strong>-@Model.Discount.ToString("N0") đ</strong>
+            </div>
+            <div class="detail-row" style="font-size:17px;">
+                <span>Tổng thanh toán</span>
+                <strong style="color:#1764a0;">@Model.TotalAmount.ToString("N0") đ</strong>
+            </div>
+            @if (Model.CompletedAt.HasValue)
+            {
+                <div class="detail-row">
+                    <span>Hoàn thành lúc</span>
+                    <strong>@Model.CompletedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                </div>
+            }
+            @if (Model.CancelledAt.HasValue)
+            {
+                <div class="detail-row">
+                    <span>Đã hủy lúc</span>
+                    <strong>@Model.CancelledAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+                {
+                    <div class="detail-row">
+                        <span>Lý do hủy</span>
+                        <strong>@Model.CancelReason</strong>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="detail-panel">
+            <h2>Cập nhật trạng thái đơn</h2>
+            @if (nextStatuses.Count == 0)
+            {
+                <p>Đơn hàng đang ở trạng thái cuối (<strong>@OrderStatusHelper.GetLabel(Model.Status)</strong>), không thể chuyển tiếp.</p>
+            }
+            else
+            {
+                <form asp-controller="@controllerName"
+                      asp-action="UpdateStatus"
+                      asp-route-id="@Model.OrderId"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div style="margin-bottom:12px;">
+                        <label for="newStatus" style="display:block; font-weight:600; margin-bottom:6px;">
+                            Chọn trạng thái tiếp theo
+                        </label>
+                        <select id="newStatus" name="newStatus" class="btn-sm" style="width:100%; padding:10px;">
+                            @foreach (var next in nextStatuses)
+                            {
+                                <option value="@next">@OrderStatusHelper.GetLabel(next) (@next)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label for="cancelReason" style="display:block; font-weight:600; margin-bottom:6px;">
+                            Lý do hủy (nếu chọn Hủy đơn)
+                        </label>
+                        <input id="cancelReason"
+                               name="cancelReason"
+                               type="text"
+                               class="btn-sm"
+                               style="width:100%; padding:10px;"
+                               placeholder="Nhập lý do hủy nếu có..." />
+                    </div>
+
+                    <button type="submit" class="btn-sm btn-primary" style="width:100%; padding:10px;">
+                        Cập nhật trạng thái
+                    </button>
+                </form>
+            }
+        </div>
+    </aside>
+</div>

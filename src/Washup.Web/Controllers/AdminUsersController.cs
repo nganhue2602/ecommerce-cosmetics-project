@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Washup.Web.Data;
@@ -85,5 +86,34 @@ public class AdminUsersController : Controller
             .CountAsync(x => x.OwnerId == id);
 
         return View(user);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleActive(int id, string? returnUrl = null)
+    {
+        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId) &&
+            currentUserId == id)
+        {
+            TempData["Error"] = "Không thể tự khóa tài khoản Admin đang đăng nhập.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var user = await _db.Users.FirstOrDefaultAsync(x => x.UserId == id);
+        if (user == null)
+            return NotFound();
+
+        user.IsActive = !user.IsActive;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = user.IsActive
+            ? $"Đã mở khóa tài khoản {user.Email}."
+            : $"Đã khóa tài khoản {user.Email}.";
+
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
+        return RedirectToAction(nameof(Index));
     }
 }
