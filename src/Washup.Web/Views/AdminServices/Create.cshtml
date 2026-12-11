@@ -55,6 +55,32 @@
                 <span asp-validation-for="Price" class="washup-field-error"></span>
             </div>
 
+            <div class="washup-row-2col">
+                <div class="washup-field">
+                    <label asp-for="Unit" class="washup-label">Đơn vị tính</label>
+                    <input asp-for="Unit"
+                           class="washup-input"
+                           placeholder="Ví dụ: kg, đôi, bộ..." />
+                    <span asp-validation-for="Unit" class="washup-field-error"></span>
+                </div>
+
+                <div class="washup-field">
+                    <label asp-for="ProcessingTime" class="washup-label">Thời gian xử lý</label>
+                    <input asp-for="ProcessingTime"
+                           class="washup-input"
+                           placeholder="Ví dụ: 24 giờ, 2–3 ngày..." />
+                    <span asp-validation-for="ProcessingTime" class="washup-field-error"></span>
+                </div>
+            </div>
+
+            <div class="washup-field">
+                <label asp-for="ImageUrl" class="washup-label">Đường dẫn hình ảnh</label>
+                <input asp-for="ImageUrl"
+                       class="washup-input"
+                       placeholder="Nhập URL hình ảnh dịch vụ..." />
+                <span asp-validation-for="ImageUrl" class="washup-field-error"></span>
+            </div>
+
             <div class="washup-field">
                 <label asp-for="Description" class="washup-label">Mô tả</label>
                 <textarea asp-for="Description"

@@ -1,0 +1,130 @@
+@model Washup.Web.ViewModels.AdminHubViewModel
+@using Washup.Web.Services
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="kpi-grid-4">
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalCustomers</strong>
+            <span class="kpi-label">Khách hàng</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalShops</strong>
+            <span class="kpi-label">Cửa hàng (@Model.TotalServices dịch vụ)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg>
+        </span>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <strong class="kpi-value">@Model.TotalOrders</strong>
+            <span class="kpi-label">Đơn hàng (@Model.PendingOrders đang xử lý)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </span>
+    </div>
+
+    <div class="kpi-card kpi-highlight">
+        <div>
+            <strong class="kpi-value">@Model.TotalRevenue.ToString("N0") đ</strong>
+            <span class="kpi-label">Doanh thu (Paid)</span>
+        </div>
+        <span class="kpi-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+    </div>
+</div>
+
+<div class="dashboard-split-grid">
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2>Đơn hàng gần đây</h2>
+            <a asp-controller="AdminOrders" asp-action="Index" class="see-all-btn">
+                Xem tất cả →
+            </a>
+        </div>
+
+        <div class="moderation-table-wrap">
+            <table class="moderation-table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Cửa hàng</th>
+                        <th>Trạng thái</th>
+                        <th>Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        var dotClass = "dot-" + (order.Status ?? "pending").ToLowerInvariant();
+                        <tr>
+                            <td>
+                                <a asp-controller="AdminOrders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.OrderId"
+                                   style="font-weight:700; color:#1764a0; text-decoration:none;">
+                                    #@order.OrderId
+                                </a>
+                            </td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.ShopName</td>
+                            <td>
+                                <span class="status-dot-wrap">
+                                    <span class="status-dot @dotClass"></span>
+                                    <span>@OrderStatusHelper.GetLabel(order.Status)</span>
+                                </span>
+                            </td>
+                            <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2>Khách hàng mới</h2>
+            <a asp-controller="AdminUsers" asp-action="Index" class="see-all-btn">
+                Xem tất cả →
+            </a>
+        </div>
+
+        @foreach (var cust in Model.RecentCustomers)
+        {
+            var initial = string.IsNullOrWhiteSpace(cust.FullName)
+                ? "U"
+                : cust.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+            <div class="customer-list-item">
+                <div class="customer-info-left">
+                    <span class="customer-avatar">@initial</span>
+                    <div>
+                        <strong>@cust.FullName</strong>
+                        <small>@cust.Email</small>
+                    </div>
+                </div>
+                <a asp-controller="AdminUsers"
+                   asp-action="Details"
+                   asp-route-id="@cust.UserId"
+                   class="btn-sm">
+                    Chi tiết
+                </a>
+            </div>
+        }
+    </div>
+</div>
