@@ -17,19 +17,16 @@
         <p>Email: @User.FindFirst(ClaimTypes.Email)?.Value</p>
         <p>Vai trò: @User.FindFirst(ClaimTypes.Role)?.Value</p>
 
-        @if (User.IsInRole("Admin"))
-        {
-            <p><a asp-action="AdminCheck">Kiểm tra quyền Admin</a></p>
-        }
-
         @if (User.IsInRole("Seller"))
         {
-            <p><a asp-action="SellerCheck">Kiểm tra quyền Seller</a></p>
-        }
-
-        @if (User.IsInRole("Customer"))
-        {
-            <p><a asp-action="CustomerCheck">Kiểm tra quyền Customer</a></p>
+            <p>
+                <a asp-controller="SellerOrders"
+                   asp-action="Index"
+                   class="account-button"
+                   style="text-align:center; text-decoration:none; margin-top:16px;">
+                    Quản lý đơn hàng cửa hàng
+                </a>
+            </p>
         }
 
         @if (User.IsInRole("Customer"))
@@ -44,38 +41,11 @@
         @if (User.IsInRole("Admin"))
         {
             <p>
-                <a asp-controller="AdminReviews" asp-action="Index">
-                    Quản lý đánh giá
-                </a>
-            </p>
-
-            <p>
-                <a asp-controller="AdminUsers" asp-action="Index">
-                    Quản lý người dùng
-                </a>
-            </p>
-
-            <p>
-                <a asp-controller="AdminVouchers" asp-action="Index">
-                    Quản lý voucher và khuyến mãi
-                </a>
-            </p>
-
-            <p>
-                <a asp-controller="AdminServiceCategories" asp-action="Index">
-                    Quản lý danh mục dịch vụ
-                </a>
-            </p>
-
-            <p>
-                <a asp-controller="AdminServices" asp-action="Index">
-                    Quản lý dịch vụ
-                </a>
-            </p>
-
-            <p>
-                <a asp-controller="AdminShops" asp-action="Index">
-                    Quản lý cửa hàng
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   class="account-button"
+                   style="text-align:center; text-decoration:none; margin-top:16px;">
+                    Vào Trang quản trị tổng hợp (Admin)
                 </a>
             </p>
         }

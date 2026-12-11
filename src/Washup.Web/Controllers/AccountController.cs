@@ -101,6 +101,12 @@ public class AccountController : Controller
             return View(model);
         }
 
+        if (!user.IsActive)
+        {
+            ModelState.AddModelError("", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            return View(model);
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
@@ -120,6 +126,12 @@ public class AccountController : Controller
             {
                 IsPersistent = model.RememberMe
             });
+
+        if (string.Equals(user.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction("Index", "Admin");
+
+        if (string.Equals(user.Role, "Seller", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction("Index", "SellerOrders");
 
         return RedirectToAction(nameof(Profile));
     }
