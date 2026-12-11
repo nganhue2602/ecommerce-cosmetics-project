@@ -159,7 +159,24 @@ function getIllustration(service, legacyProducts) {
     return matched?.image ||
         '/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg';
 }
+// Chuan hoa thoi gian xu ly thanh so gio
+function parseProcessingTime(value) {
+    if (value == null) return null;
 
+    const text = String(value).trim().toLowerCase();
+
+    const match = text.match(
+        /^(\d+(?:[.,]\d+)?)\s*(?:giờ|gio|h)?$/u
+    );
+
+    if (!match) return null;
+
+    const hours = Number(match[1].replace(',', '.'));
+
+    return Number.isFinite(hours) && hours > 0
+        ? hours
+        : null;
+}
 async function initializeCatalog() {
     const grid = document.getElementById('products-list');
     const empty = document.getElementById('products-empty');
@@ -205,7 +222,7 @@ async function initializeCatalog() {
             category: service.category || 'Chưa phân loại',
             image: getIllustration(service, legacyProducts),
             unit: service.unit || null,
-            processingTime: service.processingTime ?? null,
+            processingTime: parseProcessingTime(service.processingTime),
             rating: service.rating == null
                 ? null : Number(service.rating),
             reviewCount: Number(service.reviewCount || 0)

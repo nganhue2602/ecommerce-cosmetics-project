@@ -106,10 +106,12 @@
             'select', 'catalog-processing', 'Thời gian xử lý'
         );
 
-        addOption(processing.control, '', 'Tất cả thời gian');
-        addOption(processing.control, '24', 'Trong vòng 24 giờ');
-        addOption(processing.control, '48', 'Trong vòng 48 giờ');
-        addOption(processing.control, '72', 'Trong vòng 72 giờ');
+       addOption(processing.control, '', 'Tất cả thời gian');
+addOption(processing.control, '4', 'Trong vòng 4 giờ');
+addOption(processing.control, '12', 'Trong vòng 12 giờ');
+addOption(processing.control, '24', 'Trong vòng 24 giờ');
+addOption(processing.control, '48', 'Trong vòng 48 giờ');
+addOption(processing.control, '72', 'Trong vòng 72 giờ');
 
         const hasProcessingTime = products.some(
             p => p.processingTime != null &&
