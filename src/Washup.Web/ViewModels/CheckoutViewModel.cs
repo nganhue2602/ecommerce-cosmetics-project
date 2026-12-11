@@ -41,4 +41,8 @@ public class CheckoutViewModel
     public decimal Discount { get; set; }
 
     public decimal TotalAmount { get; set; }
+
+    public List<ShopCheckoutViewModel> Shops { get; set; }
+        = new();
 }
+

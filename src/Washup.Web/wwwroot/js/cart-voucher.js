@@ -69,7 +69,7 @@
             validVoucherCode = data.voucherApplied
                 ? appliedCode : "";
 
-            checkoutReady = data.subtotal > 0 &&
+            checkoutReady = data.checkoutSupported !== false && data.subtotal > 0 &&
                 (!appliedCode || data.voucherApplied);
 
             if (checkoutButton)
@@ -80,6 +80,12 @@
             total.textContent = money(data.totalAmount);
 
             message.textContent = data.message || "";
+
+            if (data.checkoutSupported === false &&
+                data.shopCount > 1) {
+                message.textContent +=
+                    " Đang hoàn thiện đặt hàng nhiều tiệm.";
+            }
 
             message.style.color =
                 appliedCode && !data.voucherApplied
@@ -127,4 +133,5 @@
         refreshQuote
     );
 })();
+
 

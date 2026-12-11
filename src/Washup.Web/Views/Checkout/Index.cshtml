@@ -165,7 +165,10 @@
                 <span>Thanh toán khi nhận hàng (COD)</span>
             </label>
 
-            <button type="submit"
+            <span asp-validation-for="PaymentMethod"
+      class="checkout-error"></span>
+
+<button type="submit"
                     id="place-order-button"
                     class="btn btn-primary checkout-submit"
                     >
@@ -181,4 +184,40 @@
     </form>
 
 </section>
+
+
+<script id="washup-checkout-submit-guard">
+(function () {
+    const form = document.querySelector(".checkout-layout");
+    const button = document.querySelector("#place-order-button");
+
+    if (!form || !button) return;
+
+    let submitting = false;
+
+    form.addEventListener("submit", function (event) {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+            return;
+        }
+
+        submitting = true;
+        button.disabled = true;
+        button.textContent = "Đang xử lý đơn hàng...";
+    });
+
+    window.addEventListener("pageshow", function () {
+        submitting = false;
+        button.disabled = false;
+        button.textContent = "Xác nhận đặt hàng";
+    });
+})();
+</script>
+
 
