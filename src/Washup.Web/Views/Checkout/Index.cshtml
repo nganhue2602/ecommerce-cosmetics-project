@@ -204,6 +204,21 @@
                 <span>Thanh toán khi nhận hàng (COD)</span>
             </label>
 
+            <label class="checkout-payment payment-vnpay">
+                <input type="radio"
+                       name="PaymentMethod"
+                       value="VNPay"
+                       disabled />
+
+                <span>
+                    <strong>VNPay</strong>
+                    <small>
+                        Thanh toán trực tuyến qua VNPay Sandbox.
+                        Đang hoàn thiện tích hợp.
+                    </small>
+                </span>
+            </label>
+
             <span asp-validation-for="PaymentMethod"
       class="checkout-error"></span>
 
@@ -258,6 +273,7 @@
     });
 })();
 </script>
+
 
 
 

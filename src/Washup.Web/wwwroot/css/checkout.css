@@ -162,3 +162,33 @@
         padding: 20px;
     }
 }
+
+/* VNPay payment option */
+
+.checkout-payment span {
+    flex: 1;
+}
+
+.checkout-payment strong {
+    display: block;
+    color: #0645ad;
+}
+
+.checkout-payment small {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.payment-vnpay {
+    opacity: .7;
+}
+
+.payment-vnpay:has(input:checked) {
+    opacity: 1;
+    border-color: #0645ad;
+    background: #eef4ff;
+}
+

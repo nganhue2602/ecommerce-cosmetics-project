@@ -170,3 +170,13 @@ The checkout module supports services from multiple shops.
 - NH29-MultiShop-Checkout.png
 - NH30-MultiShop-Success.png
 
+
+## 12. Payment UI Preparation
+
+- Added COD and VNPay payment options to Checkout.
+- COD remains the default payment method.
+- VNPay is temporarily disabled pending backend integration.
+- Preserved existing checkout validation and multi-shop order splitting.
+- Completed seven manual UI verification scenarios.
+- Full VNPay Sandbox integration and callback testing are pending.
+
