@@ -11,15 +11,14 @@ namespace Washup.Web.Controllers;
 public class CartQuoteController : Controller
 {
     private readonly ApplicationDbContext _db;
-    private readonly VoucherService _vouchers;
-    private readonly ShippingService _shipping = new();
+    private readonly MultiShopCheckoutService _multiShop;
 
     public CartQuoteController(
         ApplicationDbContext db,
-        VoucherService vouchers)
+        MultiShopCheckoutService multiShop)
     {
         _db = db;
-        _vouchers = vouchers;
+        _multiShop = multiShop;
     }
 
     [HttpGet]
@@ -36,78 +35,69 @@ public class CartQuoteController : Controller
             : JsonSerializer.Deserialize<List<CartSessionItem>>(json)
                 ?? new List<CartSessionItem>();
 
-        if (cart.Count == 0)
-        {
-            return Ok(new
-            {
-                subtotal = 0m,
-                shippingFee = 0m,
-                discount = 0m,
-                totalAmount = 0m,
-                voucherApplied = false,
-                message = "Giỏ hàng đang trống."
-            });
-        }
-
         var ids = cart.Select(x => x.ServiceId).ToList();
 
         var services = await _db.Services
             .AsNoTracking()
+            .Include(x => x.Shop)
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync(cancellationToken);
 
-        if (services.Count != ids.Distinct().Count())
-        {
-            return BadRequest(new
-            {
-                message = "Một số dịch vụ không còn khả dụng."
-            });
-        }
-
-        decimal subtotal = 0;
+        var model = new CartViewModel();
 
         foreach (var item in cart)
         {
-            var service = services.First(x =>
-                x.ServiceId == item.ServiceId);
+            var service = services.FirstOrDefault(
+                x => x.ServiceId == item.ServiceId);
 
-            subtotal += service.Price * item.Quantity;
-        }
-
-        var shopCount = services
-            .Select(x => x.ShopId)
-            .Distinct()
-            .Count();
-
-        if (shopCount > 1)
-        {
-            return BadRequest(new
+            if (service == null ||
+                item.Quantity < 0.01m ||
+                item.Quantity > 100m)
             {
-                message = "Vui lòng chọn dịch vụ cùng một tiệm để tính phí và voucher."
+                return BadRequest(new
+                {
+                    message = "Dịch vụ hoặc số lượng không hợp lệ."
+                });
+            }
+
+            model.Items.Add(new CartItemViewModel
+            {
+                ServiceId = service.ServiceId,
+                ShopId = service.ShopId,
+                ServiceName = service.ServiceName,
+                ShopName = service.Shop.ShopName,
+                UnitPrice = service.Price,
+                Quantity = item.Quantity
             });
         }
 
-        var shippingFee = _shipping
-            .CalculateShippingFee(subtotal);
+        var shops = await _multiShop.QuoteAsync(
+            model, code, cancellationToken);
 
-        var quote = await _vouchers.QuoteAsync(
-            code,
-            subtotal,
-            shippingFee,
-            cancellationToken);
+        var applied = shops.Count(x => x.VoucherApplied);
+
+        var errors = shops
+            .Where(x => !string.IsNullOrEmpty(x.VoucherMessage))
+            .Select(x => x.ShopName + ": " + x.VoucherMessage)
+            .ToList();
+
+        var message = applied > 0
+            ? $"Voucher áp dụng cho {applied}/{shops.Count} tiệm."
+            : string.Join(" | ", errors);
 
         return Ok(new
         {
-            subtotal,
-            shippingFee = quote.ShippingFee,
-            discount = quote.Discount,
-            totalAmount = quote.TotalAmount,
-            voucherApplied = quote.VoucherId.HasValue,
-            message = quote.Error ??
-                (quote.VoucherId.HasValue
-                    ? "Áp dụng voucher thành công."
-                    : "")
+            subtotal = shops.Sum(x => x.Subtotal),
+            shippingFee = shops.Sum(x => x.ShippingFee),
+            discount = shops.Sum(x => x.Discount),
+            totalAmount = shops.Sum(x => x.TotalAmount),
+            voucherApplied = applied > 0,
+            shopCount = shops.Count,
+            checkoutSupported = shops.Count > 0,
+            message,
+            shops
         });
     }
 }
+

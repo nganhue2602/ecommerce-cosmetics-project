@@ -137,3 +137,72 @@ code generation, debugging and test preparation.
 
 The contributor is responsible for reviewing generated code,
 executing tests and validating the implementation.
+
+## 11. Multi-shop Checkout
+
+The checkout module supports services from multiple shops.
+
+- Group cart items by ShopId.
+- Calculate shipping fees separately for each shop.
+- Validate voucher eligibility for each shop.
+- Display individual shop totals and the combined total.
+- Create separate orders for each shop.
+- Save all orders within a shared database transaction.
+- Roll back all changes if order creation fails.
+- Display multiple order IDs after successful checkout.
+
+### Additional source files
+
+- Services/MultiShopCheckoutService.cs
+- ViewModels/ShopCheckoutViewModel.cs
+- Views/Checkout/MultiSuccess.cshtml
+
+### Current limitations
+
+- Online payment for multiple orders requires further integration.
+- Duplicate submission protection is currently client-side.
+- Each eligible shop order consumes one voucher usage.
+- No parent order entity is introduced.
+
+### Report evidence
+
+- NH28-MultiShop-Cart.png
+- NH29-MultiShop-Checkout.png
+- NH30-MultiShop-Success.png
+
+
+## 12. Payment UI Preparation
+
+- Added COD and VNPay payment options to Checkout.
+- COD remains the default payment method.
+- VNPay is temporarily disabled pending backend integration.
+- Preserved existing checkout validation and multi-shop order splitting.
+- Completed seven manual UI verification scenarios.
+- Full VNPay Sandbox integration and callback testing are pending.
+
+
+## 13. Checkout Idempotency
+
+- Generate a unique CheckoutToken for each checkout form.
+- Submit the token through a hidden form field.
+- Validate the token on the server.
+- Check existing orders before and inside the database transaction.
+- Add a unique composite index on UserId, CheckoutToken and ShopId.
+- Preserve multi-shop order splitting.
+- Preserve existing orders through a nullable CheckoutToken.
+- Prevent duplicate orders for repeated submissions using the same token.
+
+### Migration
+
+AddCheckoutIdempotency
+
+### Manual testing
+
+- Submit two concurrent checkout requests using the same token.
+- Verify both responses reference the same order IDs.
+- Verify only one order per shop exists for the tested token.
+
+### Limitation
+
+Different checkout tokens represent separate checkout requests.
+

@@ -104,6 +104,45 @@
 
             <h2>Đơn hàng của bạn</h2>
 
+@if (Model.Shops.Count > 1)
+{
+    <p>Đơn hàng sẽ được tách theo từng tiệm.</p>
+}
+
+@foreach (var shop in Model.Shops)
+{
+    <div style="padding:15px;margin:15px 0;background:white;border:1px solid #dce5f3;border-radius:10px;">
+
+        <strong>@shop.ShopName</strong>
+
+        <div class="checkout-row">
+            <span>Tiền dịch vụ</span>
+            <span>@shop.Subtotal.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <span>Phí giao nhận</span>
+            <span>@shop.ShippingFee.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <span>Giảm giá</span>
+            <span>@shop.Discount.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <strong>Tổng đơn</strong>
+            <strong>@shop.TotalAmount.ToString("N0") đ</strong>
+        </div>
+
+        @if (!string.IsNullOrEmpty(shop.VoucherMessage))
+        {
+            <small>@shop.VoucherMessage</small>
+        }
+
+    </div>
+}
+
             @foreach (var item in Model.Cart.Items)
             {
                 <div class="checkout-item">
@@ -135,6 +174,7 @@
             </div>
 
             <input asp-for="VoucherCode" type="hidden" />
+                <input asp-for="CheckoutToken" type="hidden" />
 
             @if (!string.IsNullOrEmpty(Model.VoucherCode))
             {
@@ -165,7 +205,25 @@
                 <span>Thanh toán khi nhận hàng (COD)</span>
             </label>
 
-            <button type="submit"
+            <label class="checkout-payment payment-vnpay">
+                <input type="radio"
+                       name="PaymentMethod"
+                       value="VNPay"
+                       disabled />
+
+                <span>
+                    <strong>VNPay</strong>
+                    <small>
+                        Thanh toán trực tuyến qua VNPay Sandbox.
+                        Đang hoàn thiện tích hợp.
+                    </small>
+                </span>
+            </label>
+
+            <span asp-validation-for="PaymentMethod"
+      class="checkout-error"></span>
+
+<button type="submit"
                     id="place-order-button"
                     class="btn btn-primary checkout-submit"
                     >
@@ -181,4 +239,43 @@
     </form>
 
 </section>
+
+
+<script id="washup-checkout-submit-guard">
+(function () {
+    const form = document.querySelector(".checkout-layout");
+    const button = document.querySelector("#place-order-button");
+
+    if (!form || !button) return;
+
+    let submitting = false;
+
+    form.addEventListener("submit", function (event) {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+            return;
+        }
+
+        submitting = true;
+        button.disabled = true;
+        button.textContent = "Đang xử lý đơn hàng...";
+    });
+
+    window.addEventListener("pageshow", function () {
+        submitting = false;
+        button.disabled = false;
+        button.textContent = "Xác nhận đặt hàng";
+    });
+})();
+</script>
+
+
+
+
 

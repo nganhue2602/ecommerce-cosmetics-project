@@ -44,7 +44,7 @@ public class CartController : Controller
             .AsNoTracking()
             .Include(x => x.Shop)
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync();
 
         var model = new CartViewModel();
@@ -97,7 +97,7 @@ public class CartController : Controller
         var service = await _db.Services
             .Include(x => x.Shop)
             .FirstOrDefaultAsync(x =>
-                x.ServiceId == serviceId && x.Shop.IsActive);
+                x.ServiceId == serviceId && x.IsActive && x.Shop.IsActive);
 
         if (service == null)
         {
@@ -185,4 +185,5 @@ public class CartController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+
 
