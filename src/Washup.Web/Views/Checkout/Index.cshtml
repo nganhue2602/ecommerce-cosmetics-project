@@ -104,6 +104,45 @@
 
             <h2>Đơn hàng của bạn</h2>
 
+@if (Model.Shops.Count > 1)
+{
+    <p>Đơn hàng sẽ được tách theo từng tiệm.</p>
+}
+
+@foreach (var shop in Model.Shops)
+{
+    <div style="padding:15px;margin:15px 0;background:white;border:1px solid #dce5f3;border-radius:10px;">
+
+        <strong>@shop.ShopName</strong>
+
+        <div class="checkout-row">
+            <span>Tiền dịch vụ</span>
+            <span>@shop.Subtotal.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <span>Phí giao nhận</span>
+            <span>@shop.ShippingFee.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <span>Giảm giá</span>
+            <span>@shop.Discount.ToString("N0") đ</span>
+        </div>
+
+        <div class="checkout-row">
+            <strong>Tổng đơn</strong>
+            <strong>@shop.TotalAmount.ToString("N0") đ</strong>
+        </div>
+
+        @if (!string.IsNullOrEmpty(shop.VoucherMessage))
+        {
+            <small>@shop.VoucherMessage</small>
+        }
+
+    </div>
+}
+
             @foreach (var item in Model.Cart.Items)
             {
                 <div class="checkout-item">
@@ -219,5 +258,6 @@
     });
 })();
 </script>
+
 
 

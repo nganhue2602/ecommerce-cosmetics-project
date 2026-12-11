@@ -94,9 +94,10 @@ public class CartQuoteController : Controller
             totalAmount = shops.Sum(x => x.TotalAmount),
             voucherApplied = applied > 0,
             shopCount = shops.Count,
-            checkoutSupported = shops.Count == 1,
+            checkoutSupported = shops.Count > 0,
             message,
             shops
         });
     }
 }
+
