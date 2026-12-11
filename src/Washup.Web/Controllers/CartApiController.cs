@@ -45,7 +45,7 @@ public class CartApiController : Controller
             .AsNoTracking()
             .Include(x => x.Shop)
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync();
 
         var model = new CartViewModel();
@@ -97,7 +97,7 @@ public class CartApiController : Controller
     {
         var services = await _db.Services
             .AsNoTracking()
-            .Where(x => x.Shop.IsActive)
+            .Where(x => x.IsActive && x.Shop.IsActive)
             .Select(x => new
             {
                 x.ServiceId,
@@ -129,7 +129,7 @@ public class CartApiController : Controller
 
         var exists = await _db.Services.AnyAsync(x =>
             x.ServiceId == request.ServiceId
-            && x.Shop.IsActive);
+            && x.IsActive && x.Shop.IsActive);
 
         if (!exists)
         {
@@ -232,3 +232,4 @@ public class CartApiController : Controller
         return Ok(await BuildCart());
     }
 }
+

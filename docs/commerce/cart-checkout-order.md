@@ -137,3 +137,36 @@ code generation, debugging and test preparation.
 
 The contributor is responsible for reviewing generated code,
 executing tests and validating the implementation.
+
+## 11. Multi-shop Checkout
+
+The checkout module supports services from multiple shops.
+
+- Group cart items by ShopId.
+- Calculate shipping fees separately for each shop.
+- Validate voucher eligibility for each shop.
+- Display individual shop totals and the combined total.
+- Create separate orders for each shop.
+- Save all orders within a shared database transaction.
+- Roll back all changes if order creation fails.
+- Display multiple order IDs after successful checkout.
+
+### Additional source files
+
+- Services/MultiShopCheckoutService.cs
+- ViewModels/ShopCheckoutViewModel.cs
+- Views/Checkout/MultiSuccess.cshtml
+
+### Current limitations
+
+- Online payment for multiple orders requires further integration.
+- Duplicate submission protection is currently client-side.
+- Each eligible shop order consumes one voucher usage.
+- No parent order entity is introduced.
+
+### Report evidence
+
+- NH28-MultiShop-Cart.png
+- NH29-MultiShop-Checkout.png
+- NH30-MultiShop-Success.png
+

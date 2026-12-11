@@ -15,14 +15,16 @@ public class CheckoutController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly VoucherService _vouchers;
+    private readonly MultiShopCheckoutService _multiShop;
     private readonly ShippingService _shipping = new();
 
     public CheckoutController(
         ApplicationDbContext db,
-        VoucherService vouchers)
+        VoucherService vouchers, MultiShopCheckoutService multiShop)
     {
         _db = db;
         _vouchers = vouchers;
+        _multiShop = multiShop;
     }
 
     private async Task<CartViewModel?> GetCartAsync()
@@ -40,7 +42,7 @@ public class CheckoutController : Controller
             .AsNoTracking()
             .Include(x => x.Shop)
             .Where(x => ids.Contains(x.ServiceId)
-                && x.Shop.IsActive)
+                && x.IsActive && x.Shop.IsActive)
             .ToListAsync();
 
         var model = new CartViewModel();
@@ -94,11 +96,7 @@ public class CheckoutController : Controller
             return Redirect("/cart.html");
         }
 
-        if (cart.Items.Select(x => x.ShopId)
-            .Distinct().Count() != 1)
-        {
-            return Redirect("/cart.html");
-        }
+        
 
         if (!int.TryParse(
             User.FindFirstValue(ClaimTypes.NameIdentifier),
@@ -115,28 +113,25 @@ public class CheckoutController : Controller
         if (user == null)
             return Forbid();
 
-        var shippingFee = _shipping
-            .CalculateShippingFee(cart.Subtotal);
-
-        var quote = await _vouchers.QuoteAsync(
-            code,
-            cart.Subtotal,
-            shippingFee);
+        var shops = await _multiShop.QuoteAsync(cart, code);
 
         var model = new CheckoutViewModel
         {
             FullName = user.FullName,
             Cart = cart,
-            VoucherCode = quote.VoucherId.HasValue
+            Shops = shops,
+            VoucherCode = shops.Any(x => x.VoucherApplied)
                 ? code : null,
-            ShippingFee = quote.ShippingFee,
-            Discount = quote.Discount,
-            TotalAmount = quote.TotalAmount
+            ShippingFee = shops.Sum(x => x.ShippingFee),
+            Discount = shops.Sum(x => x.Discount),
+            TotalAmount = shops.Sum(x => x.TotalAmount)
         };
 
-        ViewBag.VoucherError = quote.Error;
+        ViewBag.VoucherError = string.Join(" | ",
+            shops.Where(x => !string.IsNullOrEmpty(x.VoucherMessage))
+                .Select(x => x.ShopName + ": " + x.VoucherMessage));
 
-        PrepareView();
+PrepareView();
 
         return View(model);
     }
@@ -165,9 +160,7 @@ public class CheckoutController : Controller
         if (cart == null || !cart.Items.Any())
             return Redirect("/cart.html");
 
-        if (cart.Items.Select(x => x.ShopId)
-            .Distinct().Count() != 1)
-            return Redirect("/cart.html");
+        
 
         model.Cart = cart;
 
@@ -216,20 +209,20 @@ public class CheckoutController : Controller
                 "Phương thức thanh toán chưa được hỗ trợ.");
         }
 
-        var shippingFee = _shipping
-            .CalculateShippingFee(cart.Subtotal);
+        var shops = await _multiShop.QuoteAsync(
+            cart, model.VoucherCode);
 
-        var preview = await _vouchers.QuoteAsync(
-            model.VoucherCode,
-            cart.Subtotal,
-            shippingFee);
+        model.Shops = shops;
+        model.ShippingFee = shops.Sum(x => x.ShippingFee);
+        model.Discount = shops.Sum(x => x.Discount);
+        model.TotalAmount = shops.Sum(x => x.TotalAmount);
 
-        model.ShippingFee = preview.ShippingFee;
-        model.Discount = preview.Discount;
-        model.TotalAmount = preview.TotalAmount;
-
-        if (preview.Error != null)
-            ModelState.AddModelError("", preview.Error);
+        if (!string.IsNullOrWhiteSpace(model.VoucherCode)
+            && !shops.Any(x => x.VoucherApplied))
+        {
+            ModelState.AddModelError(
+                "", "Voucher không áp dụng được cho đơn hàng.");
+        }
 
         PrepareView();
 
@@ -239,79 +232,91 @@ public class CheckoutController : Controller
         await using var transaction =
             await _db.Database.BeginTransactionAsync();
 
+        var orders = new List<Order>();
+
         try
         {
-            var order = new Order
+            foreach (var shop in shops)
             {
-                UserId = userId,
-                ShopId = cart.Items.First().ShopId,
-                Status = "Pending",
-                OrderDate = DateTime.UtcNow,
-                CreatedAt = DateTime.UtcNow
-            };
+                var order = new Order
+                {
+                    UserId = userId,
+                    ShopId = shop.ShopId,
+                    Status = "Pending",
+                    OrderDate = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            _db.Orders.Add(order);
+                _db.Orders.Add(order);
 
-            var quote = await _vouchers.ApplyToNewOrderAsync(
-                order,
-                model.VoucherCode,
-                cart.Subtotal,
-                shippingFee);
+                var baseFee = _shipping
+                    .CalculateShippingFee(shop.Subtotal);
 
-            if (quote.Error != null)
-            {
-                await transaction.RollbackAsync();
-                _db.ChangeTracker.Clear();
+                var code = shop.VoucherApplied
+                    ? model.VoucherCode : null;
 
-                ModelState.AddModelError("", quote.Error);
+                var quote = await _vouchers.ApplyToNewOrderAsync(
+                    order,
+                    code,
+                    shop.Subtotal,
+                    baseFee);
 
-                return View("Index", model);
-            }
+                if (quote.Error != null ||
+                    quote.TotalAmount != shop.TotalAmount ||
+                    quote.ShippingFee != shop.ShippingFee ||
+                    quote.Discount != shop.Discount)
+                {
+                    await transaction.RollbackAsync();
+                    _db.ChangeTracker.Clear();
 
-            foreach (var item in cart.Items)
-            {
-                _db.OrderItems.Add(new OrderItem
+                    ModelState.AddModelError(
+                        "", quote.Error ??
+                        "Chi phí đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.");
+
+                    return View("Index", model);
+                }
+
+                foreach (var item in shop.Items)
+                {
+                    _db.OrderItems.Add(new OrderItem
+                    {
+                        Order = order,
+                        ServiceId = item.ServiceId,
+                        Quantity = item.Quantity,
+                        UnitPrice = item.UnitPrice,
+                        TotalPrice = item.TotalPrice
+                    });
+                }
+
+                _db.ShippingDetails.Add(new ShippingDetail
                 {
                     Order = order,
-                    ServiceId = item.ServiceId,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.UnitPrice,
-                    TotalPrice = item.TotalPrice
+                    FullName = model.FullName.Trim(),
+                    PhoneNumber = model.PhoneNumber.Trim(),
+                    Address = model.Address.Trim(),
+                    Note = model.Note?.Trim(),
+                    PickupDate = model.PickupDate.Date,
+                    PickupTimeSlot = model.PickupTimeSlot,
+                    ServiceAmount = order.Subtotal,
+                    ShippingFee = order.ShippingFee,
+                    TotalAmount = order.TotalAmount,
+                    CreatedAt = DateTime.UtcNow
                 });
+
+                _db.Payments.Add(new Payment
+                {
+                    Order = order,
+                    PaymentMethod = "COD",
+                    PaymentStatus = "Unpaid",
+                    Amount = order.TotalAmount,
+                    CreatedAt = DateTime.UtcNow
+                });
+
+                orders.Add(order);
             }
-
-            _db.ShippingDetails.Add(new ShippingDetail
-            {
-                Order = order,
-                FullName = model.FullName.Trim(),
-                PhoneNumber = model.PhoneNumber.Trim(),
-                Address = model.Address.Trim(),
-                Note = model.Note?.Trim(),
-                PickupDate = model.PickupDate.Date,
-                PickupTimeSlot = model.PickupTimeSlot,
-                ServiceAmount = order.Subtotal,
-                ShippingFee = order.ShippingFee,
-                TotalAmount = order.TotalAmount,
-                CreatedAt = DateTime.UtcNow
-            });
-
-            _db.Payments.Add(new Payment
-            {
-                Order = order,
-                PaymentMethod = "COD",
-                PaymentStatus = "Unpaid",
-                Amount = order.TotalAmount,
-                CreatedAt = DateTime.UtcNow
-            });
 
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
-
-            HttpContext.Session.Remove("WashupCart");
-
-            return RedirectToAction(
-                nameof(Success),
-                new { id = order.OrderId });
         }
         catch (Exception ex)
         {
@@ -320,17 +325,58 @@ public class CheckoutController : Controller
 
             HttpContext.RequestServices
                 .GetRequiredService<ILogger<CheckoutController>>()
-                .LogError(ex, "Checkout failed");
+                .LogError(ex, "Multi-shop checkout failed");
 
             ModelState.AddModelError(
-                "",
-                "Không thể tạo đơn hàng. Vui lòng thử lại.");
+                "", "Không thể tạo đơn hàng. Vui lòng thử lại.");
 
             return View("Index", model);
         }
+
+        HttpContext.Session.Remove("WashupCart");
+
+        return RedirectToAction(
+            nameof(MultiSuccess),
+            new { ids = string.Join(",", orders.Select(x => x.OrderId)) });
     }
 
     [HttpGet]
+    public async Task<IActionResult> MultiSuccess(string ids)
+    {
+        if (!int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var userId))
+            return Challenge();
+
+        if (string.IsNullOrWhiteSpace(ids) || ids.Length > 2000)
+            return BadRequest();
+
+        var orderIds = new List<int>();
+
+        foreach (var value in ids.Split(','))
+        {
+            if (!int.TryParse(value, out var id) || id <= 0)
+                return BadRequest();
+
+            orderIds.Add(id);
+        }
+
+        orderIds = orderIds.Distinct().ToList();
+
+        var orders = await _db.Orders
+            .AsNoTracking()
+            .Include(x => x.Shop)
+            .Where(x => orderIds.Contains(x.OrderId)
+                && x.UserId == userId)
+            .ToListAsync();
+
+        if (orders.Count != orderIds.Count)
+            return NotFound();
+
+        return View(orders);
+    }
+
+[HttpGet]
     public async Task<IActionResult> Success(int id)
     {
         if (!int.TryParse(
@@ -353,4 +399,9 @@ public class CheckoutController : Controller
         return View(order);
     }
 }
+
+
+
+
+
 

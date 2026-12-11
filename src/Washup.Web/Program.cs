@@ -45,6 +45,8 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<Washup.Web.Services.MultiShopCheckoutService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() &&
@@ -96,6 +98,7 @@ if (app.Environment.IsDevelopment() &&
 }
 
 app.Run();
+
 
 
 
