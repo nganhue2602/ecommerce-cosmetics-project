@@ -7,43 +7,79 @@
     <link rel="stylesheet" href="~/css/account.css" />
 }
 
-<section class="account-section">
-    <div class="account-card">
-        <img class="account-logo"
-             src="~/images/washup-logo-wordmark.png"
-             alt="WASHUP" />
+<section class="login-hero-bg">
+    <div class="login-split-container">
+        <div class="login-hero-copy">
+            <div class="login-hero-brand">
+                <span>WASHUP</span>
+            </div>
+            <h1>Giặt ủi thảnh thơi,<br />giao nhận tận nơi.</h1>
+            <p>
+                Đăng nhập để đặt lịch giặt sấy, theo dõi tiến độ đơn hàng theo thời gian thực
+                và quản lý cửa hàng của bạn trên WASHUP.
+            </p>
+        </div>
 
-        <h1>Chào mừng trở lại!</h1>
-        <p>Đăng nhập để tiếp tục sử dụng WASHUP.</p>
+        <div class="login-float-card">
+            <h2>Đăng nhập tài khoản</h2>
 
-        @if (TempData["Success"] != null)
-        {
-            <p class="account-success">@TempData["Success"]</p>
-        }
+            @if (TempData["Success"] != null)
+            {
+                <p class="account-success">@TempData["Success"]</p>
+            }
 
-        <form asp-action="Login" method="post">
-            <div asp-validation-summary="All"
-                 class="account-error"></div>
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="account-error"></div>
 
-            <label asp-for="Email">Email</label>
-            <input asp-for="Email" type="email" required />
+                <label asp-for="Email" class="login-field-label">Địa chỉ Email</label>
+                <div class="login-input-wrap">
+                    <span class="login-input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="4" width="20" height="16" rx="3" />
+                            <path d="m22 7-10 6L2 7" />
+                        </svg>
+                    </span>
+                    <input asp-for="Email" type="email" placeholder="Nhập email của bạn" required />
+                </div>
 
-            <label asp-for="Password">Mật khẩu</label>
-            <input asp-for="Password" type="password" required />
+                <label asp-for="Password" class="login-field-label">Mật khẩu</label>
+                <div class="login-input-wrap">
+                    <span class="login-input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </span>
+                    <input asp-for="Password" id="loginPasswordInput" type="password" placeholder="Nhập mật khẩu" required />
+                    <button type="button"
+                            class="login-toggle-pw"
+                            aria-label="Hiện hoặc ẩn mật khẩu"
+                            onclick="(function(){var i=document.getElementById('loginPasswordInput'); i.type = i.type==='password'?'text':'password';})()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
 
-            <label class="account-remember">
-                <input asp-for="RememberMe" />
-                Ghi nhớ đăng nhập
-            </label>
+                <div class="login-remember-row">
+                    <label class="login-remember-check">
+                        <input asp-for="RememberMe" />
+                        <span>Ghi nhớ đăng nhập</span>
+                    </label>
+                </div>
 
-            <button class="account-button" type="submit">
-                Đăng nhập
-            </button>
-        </form>
+                <button class="login-submit-btn" type="submit">
+                    Đăng nhập
+                </button>
+            </form>
 
-        <p class="account-bottom">
-            Chưa có tài khoản?
-            <a asp-action="Register">Đăng ký ngay</a>
-        </p>
+            <div class="login-divider">hoặc</div>
+
+            <p class="account-bottom">
+                Chưa có tài khoản?
+                <a asp-action="Register">Đăng ký ngay</a>
+            </p>
+        </div>
     </div>
 </section>

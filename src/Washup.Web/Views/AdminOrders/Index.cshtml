@@ -1,0 +1,106 @@
+@model List<Washup.Web.Models.Order>
+@using Washup.Web.Services
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý đơn hàng";
+    string currentStatus = ViewBag.Status ?? "All";
+}
+
+    <p>Theo dõi, lọc theo trạng thái/cửa hàng và cập nhật tiến độ xử lý đơn giặt.</p>
+
+    <div class="user-kpis">
+        <div>Tổng đơn hàng<strong>@ViewBag.TotalOrders</strong></div>
+        <div>Chờ xác nhận<strong>@ViewBag.PendingOrders</strong></div>
+        <div>Đang xử lý / giao<strong>@ViewBag.ActiveOrders</strong></div>
+        <div>Hoàn thành<strong>@ViewBag.CompletedOrders</strong></div>
+    </div>
+
+    <div class="moderation-filters">
+        <a asp-action="Index"
+           asp-route-status="All"
+           asp-route-search="@ViewBag.Search"
+           asp-route-shopId="@ViewBag.ShopId"
+           class="@(currentStatus == "All" ? "active" : "")">
+            Tất cả
+        </a>
+        @foreach (var st in OrderStatusHelper.AllStatuses)
+        {
+            <a asp-action="Index"
+               asp-route-status="@st"
+               asp-route-search="@ViewBag.Search"
+               asp-route-shopId="@ViewBag.ShopId"
+               class="@(currentStatus == st ? "active" : "")">
+                @OrderStatusHelper.GetLabel(st)
+            </a>
+        }
+    </div>
+
+    <form method="get" class="user-search">
+        <input type="hidden" name="status" value="@currentStatus" />
+        <input type="search"
+               name="search"
+               value="@ViewBag.Search"
+               placeholder="Tìm mã đơn, khách hàng, tiệm..." />
+
+        <select name="shopId" asp-items="ViewBag.Shops">
+            <option value="">-- Tất cả cửa hàng --</option>
+        </select>
+
+        <button type="submit">Lọc đơn hàng</button>
+        <a asp-action="Index">Đặt lại</a>
+    </form>
+
+    <p>Hiển thị @Model.Count đơn hàng.</p>
+
+    <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Cửa hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    var paymentStatus = OrderStatusHelper.GetLatestPaymentStatus(order);
+                    <tr>
+                        <td><strong>#@order.OrderId</strong></td>
+                        <td>@order.User.FullName<br /><small>@order.User.Email</small></td>
+                        <td>@order.Shop.ShopName</td>
+                        <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                        <td>
+                            <span class="status-badge @OrderStatusHelper.GetPaymentBadgeClass(paymentStatus)">
+                                @paymentStatus
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge @OrderStatusHelper.GetBadgeClass(order.Status)">
+                                @OrderStatusHelper.GetLabel(order.Status)
+                            </span>
+                        </td>
+                        <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@order.OrderId"
+                               class="btn-sm btn-primary">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p>Không có đơn hàng nào phù hợp với bộ lọc hiện tại.</p>
+    }

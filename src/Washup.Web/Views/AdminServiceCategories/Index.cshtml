@@ -1,0 +1,197 @@
+
+@model IEnumerable<Washup.Web.Models.ServiceCategory>
+
+@{
+    ViewData["Title"] = "Quản lý danh mục dịch vụ";
+    var currentStatus = ViewBag.Status as string ?? "All";
+    var currentSearch = ViewBag.Search as string ?? "";
+}
+
+<div class="washup-admin-page">
+    <!-- Header -->
+    <div class="washup-page-header">
+        <div>
+            <h1 class="washup-page-title">Quản lý danh mục dịch vụ</h1>
+            <p class="washup-page-subtitle">Quản lý các nhóm dịch vụ giặt ủi trên WASHUP.</p>
+        </div>
+        <a asp-action="Create" class="btn-washup-primary">
+            <span>+</span> Thêm danh mục
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="washup-alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Thẻ thống kê KPI -->
+    <div class="washup-kpi-grid">
+        <div class="washup-kpi-card kpi-blue">
+            <div class="kpi-label">Tổng danh mục</div>
+            <p class="kpi-value">@(ViewBag.Total ?? 0)</p>
+        </div>
+        <div class="washup-kpi-card kpi-green">
+            <div class="kpi-label">Đang hoạt động</div>
+            <p class="kpi-value">@(ViewBag.Active ?? 0)</p>
+        </div>
+        <div class="washup-kpi-card kpi-gray">
+            <div class="kpi-label">Ngừng hoạt động</div>
+            <p class="kpi-value">@(ViewBag.Inactive ?? 0)</p>
+        </div>
+    </div>
+
+    <!-- Bộ lọc trạng thái -->
+    <div class="washup-filter-pills">
+        <a asp-action="Index"
+           asp-route-status="All"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "All" ? "active" : "")">
+            All
+        </a>
+        <a asp-action="Index"
+           asp-route-status="Active"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "Active" ? "active" : "")">
+            Active
+        </a>
+        <a asp-action="Index"
+           asp-route-status="Inactive"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "Inactive" ? "active" : "")">
+            Inactive
+        </a>
+    </div>
+
+    <!-- Thanh tìm kiếm -->
+    <div class="washup-toolbar">
+        <form asp-action="Index" method="get" class="washup-search-form">
+            <input type="hidden" name="status" value="@currentStatus" />
+            <input type="text"
+                   name="search"
+                   value="@currentSearch"
+                   class="washup-search-input"
+                   placeholder="Tìm theo tên danh mục..." />
+            <button type="submit" class="btn-washup-subtle">Tìm</button>
+
+            @if (!string.IsNullOrWhiteSpace(currentSearch) || currentStatus != "All")
+            {
+                <a asp-action="Index" class="btn-washup-subtle">Đặt lại</a>
+            }
+        </form>
+
+        <div class="washup-count-info">
+            @Model.Count()/@(ViewBag.Total ?? Model.Count()) danh mục
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="washup-table-wrap">
+        <table class="washup-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">Mã</th>
+                    <th>Tên danh mục</th>
+                    <th>Mô tả</th>
+                    <th style="width: 120px;">Số dịch vụ</th>
+                    <th style="width: 150px;">Trạng thái</th>
+                    <th style="width: 120px;">Ngày tạo</th>
+                    <th class="text-end" style="width: 220px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5" style="color: #94a3b8;">
+                            Chưa có danh mục dịch vụ nào phù hợp.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    var index = 1;
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="washup-id-col">#@index</td>
+                            <td style="font-weight: 600; color: #0f172a;">
+                                @item.CategoryName
+                            </td>
+                            <td class="washup-desc-col">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)
+                            </td>
+                            <td>@item.Services.Count dịch vụ</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="washup-badge badge-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="washup-badge badge-inactive">Inactive</span>
+                                }
+                            </td>
+                            <td style="color: #64748b;">
+                                @item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")
+                            </td>
+                            <td class="text-end">
+                                <div class="washup-actions">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.ServiceCategoryId"
+                                       class="action-link-edit">
+                                        Sửa
+                                    </a>
+
+                                    <form asp-action="ToggleStatus"
+                                          asp-route-id="@item.ServiceCategoryId"
+                                          method="post"
+                                          class="d-inline m-0"
+                                          onsubmit="return confirm('Bạn có chắc muốn thay đổi trạng thái danh mục này?');">
+                                        @Html.AntiForgeryToken()
+
+                                        @if (item.IsActive)
+                                        {
+                                            <button type="submit" class="btn-action-toggle btn-toggle-off">
+                                                Ẩn
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn-action-toggle btn-toggle-on">
+                                                Kích hoạt
+                                            </button>
+                                        }
+                                    </form>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@item.ServiceCategoryId"
+                                          method="post"
+                                          class="d-inline m-0"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này? Thao tác này không thể hoàn tác.');">
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

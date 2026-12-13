@@ -1,0 +1,109 @@
+@model Washup.Web.Models.Shop
+
+@{
+    ViewData["Title"] = "Chỉnh sửa cửa hàng";
+}
+
+<div class="washup-form-page">
+    <a asp-action="Index" class="washup-breadcrumb">
+        <span>←</span> Danh sách cửa hàng
+    </a>
+
+    <h1 class="washup-page-title">Chỉnh sửa cửa hàng</h1>
+    <p class="washup-page-subtitle">Cập nhật thông tin cửa hàng trên hệ thống WASHUP.</p>
+
+    <div class="washup-meta-strip">
+        <span class="washup-meta-chip">Mã cửa hàng: #@Model.ShopId</span>
+    </div>
+
+    <div class="washup-form-card">
+        <form asp-action="Edit" asp-route-id="@Model.ShopId" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="ShopId" />
+
+            <div asp-validation-summary="ModelOnly" class="washup-validation-summary"></div>
+
+            <div class="washup-section-label">Thông tin cơ bản</div>
+
+            <div class="washup-row-2col">
+                <div class="washup-field">
+                    <label asp-for="OwnerId" class="washup-label">Người bán</label>
+                    <select asp-for="OwnerId" asp-items="ViewBag.Owners" class="washup-select">
+                        <option value="">-- Chọn người bán --</option>
+                    </select>
+                    <span asp-validation-for="OwnerId" class="washup-field-error"></span>
+                </div>
+
+                <div class="washup-field">
+                    <label asp-for="ShopName" class="washup-label">Tên cửa hàng</label>
+                    <input asp-for="ShopName" class="washup-input" />
+                    <span asp-validation-for="ShopName" class="washup-field-error"></span>
+                </div>
+            </div>
+
+            <div class="washup-field">
+                <label asp-for="Description" class="washup-label">Mô tả</label>
+                <textarea asp-for="Description" class="washup-textarea" rows="3"></textarea>
+                <span asp-validation-for="Description" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-section-label">Địa chỉ & Liên hệ</div>
+
+            <div class="washup-field">
+                <label asp-for="Address" class="washup-label">Địa chỉ</label>
+                <input asp-for="Address" class="washup-input" />
+                <span asp-validation-for="Address" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-row-2col">
+                <div class="washup-field">
+                    <label asp-for="Phone" class="washup-label">Số điện thoại</label>
+                    <input asp-for="Phone" class="washup-input" />
+                    <span asp-validation-for="Phone" class="washup-field-error"></span>
+                </div>
+
+                <div class="washup-field">
+                    <label asp-for="Email" class="washup-label">Email</label>
+                    <input asp-for="Email" type="email" class="washup-input" />
+                    <span asp-validation-for="Email" class="washup-field-error"></span>
+                </div>
+            </div>
+
+            <div class="washup-section-label">Hình ảnh & Giờ hoạt động</div>
+
+            <div class="washup-field">
+                <label asp-for="LogoUrl" class="washup-label">Đường dẫn logo</label>
+                <input asp-for="LogoUrl" class="washup-input" />
+                <span asp-validation-for="LogoUrl" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-row-2col">
+                <div class="washup-field">
+                    <label class="washup-label">Giờ mở cửa</label>
+                    <input type="time"
+                           name="OpeningTime"
+                           class="washup-input"
+                           value="@Model.OpeningTime?.ToString(@"hh\:mm")" />
+                </div>
+
+                <div class="washup-field">
+                    <label class="washup-label">Giờ đóng cửa</label>
+                    <input type="time"
+                           name="ClosingTime"
+                           class="washup-input"
+                           value="@Model.ClosingTime?.ToString(@"hh\:mm")" />
+                </div>
+            </div>
+
+            <div class="washup-form-actions">
+                <button type="submit" class="btn-washup-submit">Lưu thay đổi</button>
+                <a asp-action="Index" class="btn-washup-cancel">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

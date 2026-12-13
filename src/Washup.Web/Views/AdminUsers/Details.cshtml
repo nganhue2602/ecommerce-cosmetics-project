@@ -1,23 +1,24 @@
 ﻿@model Washup.Web.Models.User
 
 @{
-    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Người dùng #{Model.UserId}";
 }
-
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/admin-moderation.css" />
-    <link rel="stylesheet"
-          href="~/css/admin-users.css" />
-}
-
-<section class="moderation-page">
 
     <a asp-action="Index">
         ← Danh sách người dùng
     </a>
 
     <h1>Chi tiết người dùng #@Model.UserId</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="moderation-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="moderation-error">@TempData["Error"]</div>
+    }
 
     <div class="user-profile-card">
         <h2>@Model.FullName</h2>
@@ -26,9 +27,29 @@
 
         <p>Vai trò: @Model.Role</p>
 
+        <p>
+            Trạng thái:
+            <span class="status-badge @(Model.IsActive ? "status-active" : "status-inactive")">
+                @(Model.IsActive ? "Hoạt động" : "Đã khóa")
+            </span>
+        </p>
+
         <p>Ngày tạo:
             @Model.CreatedAt.ToString("dd/MM/yyyy")
         </p>
+
+        <form asp-action="ToggleActive"
+              asp-route-id="@Model.UserId"
+              asp-route-returnUrl="@Url.Action("Details", new { id = Model.UserId })"
+              method="post"
+              style="margin-top:12px;">
+            @Html.AntiForgeryToken()
+            <button type="submit"
+                    class="btn-sm @(Model.IsActive ? "btn-danger" : "btn-success")"
+                    onclick="return confirm('@(Model.IsActive ? "Khóa tài khoản này?" : "Mở khóa tài khoản này?")');">
+                @(Model.IsActive ? "Khóa tài khoản" : "Mở khóa tài khoản")
+            </button>
+        </form>
     </div>
 
     <h2>Thống kê hoạt động</h2>
@@ -40,5 +61,3 @@
         <div>Báo cáo<strong>@ViewBag.ReportCount</strong></div>
         <div>Cửa hàng<strong>@ViewBag.ShopCount</strong></div>
     </div>
-
-</section>

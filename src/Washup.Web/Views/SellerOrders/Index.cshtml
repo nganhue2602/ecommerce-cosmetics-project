@@ -1,0 +1,120 @@
+@model List<Washup.Web.Models.Order>
+@using Washup.Web.Services
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng cửa hàng (Seller)";
+    string currentStatus = ViewBag.Status ?? "All";
+    var myShops = ViewBag.MyShops as List<Washup.Web.Models.Shop> ?? new List<Washup.Web.Models.Shop>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-moderation.css" />
+    <link rel="stylesheet" href="~/css/admin-users.css" />
+    <link rel="stylesheet" href="~/css/admin-hub.css" />
+}
+
+<section class="moderation-page">
+    <a asp-controller="Account" asp-action="Profile">← Quay lại tài khoản</a>
+
+    <h1 style="margin-top:12px;">Quản lý đơn hàng của cửa hàng</h1>
+    <p>
+        Cửa hàng bạn quản lý:
+        @if (myShops.Any())
+        {
+            <strong>@string.Join(", ", myShops.Select(s => s.ShopName))</strong>
+        }
+        else
+        {
+            <span>Chưa được gán cửa hàng nào.</span>
+        }
+    </p>
+
+    <div class="user-kpis">
+        <div>Tổng đơn của tôi<strong>@ViewBag.TotalOrders</strong></div>
+        <div>Chờ xác nhận<strong>@ViewBag.PendingOrders</strong></div>
+        <div>Đang xử lý / giao<strong>@ViewBag.ActiveOrders</strong></div>
+        <div>Hoàn thành<strong>@ViewBag.CompletedOrders</strong></div>
+    </div>
+
+    <div class="moderation-filters">
+        <a asp-action="Index"
+           asp-route-status="All"
+           asp-route-search="@ViewBag.Search"
+           class="@(currentStatus == "All" ? "active" : "")">
+            Tất cả
+        </a>
+        @foreach (var st in OrderStatusHelper.AllStatuses)
+        {
+            <a asp-action="Index"
+               asp-route-status="@st"
+               asp-route-search="@ViewBag.Search"
+               class="@(currentStatus == st ? "active" : "")">
+                @OrderStatusHelper.GetLabel(st)
+            </a>
+        }
+    </div>
+
+    <form method="get" class="user-search">
+        <input type="hidden" name="status" value="@currentStatus" />
+        <input type="search"
+               name="search"
+               value="@ViewBag.Search"
+               placeholder="Tìm mã đơn hoặc tên khách hàng..." />
+        <button type="submit">Tìm kiếm</button>
+        <a asp-action="Index">Đặt lại</a>
+    </form>
+
+    <p>Hiển thị @Model.Count đơn hàng thuộc quyền quản lý của bạn.</p>
+
+    <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Cửa hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    var paymentStatus = OrderStatusHelper.GetLatestPaymentStatus(order);
+                    <tr>
+                        <td><strong>#@order.OrderId</strong></td>
+                        <td>@order.User.FullName<br /><small>@order.User.Email</small></td>
+                        <td>@order.Shop.ShopName</td>
+                        <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                        <td>
+                            <span class="status-badge @OrderStatusHelper.GetPaymentBadgeClass(paymentStatus)">
+                                @paymentStatus
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge @OrderStatusHelper.GetBadgeClass(order.Status)">
+                                @OrderStatusHelper.GetLabel(order.Status)
+                            </span>
+                        </td>
+                        <td>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@order.OrderId"
+                               class="btn-sm btn-primary">
+                                Chi tiết &amp; Xử lý
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p>Không có đơn hàng nào thuộc cửa hàng của bạn.</p>
+    }
+</section>

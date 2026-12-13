@@ -1,0 +1,9 @@
+@model Washup.Web.Models.Order
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Đơn hàng #{Model.OrderId}";
+    ViewData["OrderController"] = "AdminOrders";
+}
+
+<partial name="_OrderDetailsPartial" model="Model" />

@@ -1,0 +1,236 @@
+
+@model Washup.Web.Models.ShippingViewModel
+
+@{
+    ViewData["Title"] = "Thông tin giao nhận";
+    var timeSlots = (string[])ViewBag.TimeSlots;
+}
+
+<link rel="stylesheet" href="~/css/shipping.css" />
+
+<div class="shipping-page">
+
+    <div class="shipping-heading">
+        <span class="shipping-tag">WASHUP DELIVERY</span>
+        <h1>Thông tin giao nhận</h1>
+        <p>Giặt ủi tiện lợi - Giao nhận tận nơi cùng WASHUP.</p>
+    </div>
+
+    <form asp-controller="Shipping"
+          asp-action="Index"
+          method="post"
+          id="shippingForm"
+          novalidate>
+
+        @Html.AntiForgeryToken()
+
+        <div class="shipping-grid">
+
+            <div class="shipping-main">
+
+                <section class="shipping-card">
+
+                    <h2>01. Địa chỉ giao nhận</h2>
+                    <p>Thông tin để nhân viên liên hệ và nhận đồ giặt.</p>
+
+                    <div class="shipping-row">
+
+                        <div class="shipping-field">
+                            <label asp-for="FullName">Họ và tên *</label>
+                            <input asp-for="FullName"
+                                   placeholder="Nhập họ và tên" />
+                            <span asp-validation-for="FullName"
+                                  class="shipping-error"></span>
+                        </div>
+
+                        <div class="shipping-field">
+                            <label asp-for="PhoneNumber">Số điện thoại *</label>
+                            <input asp-for="PhoneNumber"
+                                   type="tel"
+                                   placeholder="Nhập số điện thoại" />
+                            <span asp-validation-for="PhoneNumber"
+                                  class="shipping-error"></span>
+                        </div>
+
+                    </div>
+
+                    <div class="shipping-field">
+                        <label asp-for="Address">Địa chỉ giao nhận *</label>
+                        <textarea asp-for="Address"
+                                  rows="3"
+                                  placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"></textarea>
+                        <span asp-validation-for="Address"
+                              class="shipping-error"></span>
+                    </div>
+
+                    <div class="shipping-field">
+                        <label asp-for="Note">Ghi chú giao nhận</label>
+                        <textarea asp-for="Note"
+                                  rows="2"
+                                  placeholder="Ví dụ: Gọi điện trước khi đến nhận đồ"></textarea>
+                        <span asp-validation-for="Note"
+                              class="shipping-error"></span>
+                    </div>
+
+                </section>
+
+                <section class="shipping-card">
+
+                    <h2>02. Lịch nhận đồ giặt</h2>
+                    <p>Lựa chọn thời gian phù hợp với lịch trình của bạn.</p>
+
+                    <div class="shipping-field">
+                        <label asp-for="PickupDate">Ngày nhận đồ *</label>
+                        <input asp-for="PickupDate"
+                               type="date" />
+                        <span asp-validation-for="PickupDate"
+                              class="shipping-error"></span>
+                    </div>
+
+                    <div class="shipping-field">
+
+                        <label>Khung giờ nhận đồ *</label>
+
+                        <div class="shipping-time-grid">
+
+                            @foreach (var slot in timeSlots)
+                            {
+                                <label class="shipping-time-option">
+                                    <input asp-for="PickupTimeSlot"
+                                           type="radio"
+                                           id="@("slot-" + Array.IndexOf(timeSlots, slot))"
+                                           value="@slot" />
+                                    <span>@slot</span>
+                                </label>
+                            }
+
+                        </div>
+
+                        <span asp-validation-for="PickupTimeSlot"
+                              class="shipping-error"></span>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <aside class="shipping-summary">
+
+                <section class="shipping-card">
+
+                    <h2>Chi tiết thanh toán</h2>
+
+                    <div class="shipping-field">
+
+                        <label asp-for="ServiceAmount">
+                            Giá trị dịch vụ (VNĐ)
+                        </label>
+
+                        <input asp-for="ServiceAmount"
+                               type="number"
+                               min="1"
+                               max="100000000"
+                               step="1"
+                               id="serviceAmount" />
+
+                        <span asp-validation-for="ServiceAmount"
+                              class="shipping-error"></span>
+
+                        <small>Giá trị mẫu dùng để kiểm thử phí giao nhận.</small>
+
+                    </div>
+
+                    <div class="shipping-price-row">
+                        <span>Tiền dịch vụ</span>
+                        <strong id="servicePrice">
+                            @Model.ServiceAmount.ToString("N0") đ
+                        </strong>
+                    </div>
+
+                    <div class="shipping-price-row">
+                        <span>Phí giao nhận</span>
+                        <strong id="shippingFee">
+                            @(Model.ShippingFee == 0
+                                && Model.ServiceAmount > 0
+                                && Model.ServiceAmount <= 100000000m
+                                ? "Miễn phí"
+                                : Model.ShippingFee.ToString("N0") + " đ")
+                        </strong>
+                    </div>
+
+                    <div class="shipping-field">
+                        <label for="voucherPreview">Mã giảm giá</label>
+                        <input id="voucherPreview" type="text" maxlength="@Washup.Web.Services.VoucherService.CodeMaxLength" autocomplete="off" />
+                        <button id="applyVoucherPreview" type="button" class="shipping-submit">Áp dụng thử</button>
+                        <small>Xem trước ưu đãi. Lượt dùng được ghi nhận khi đặt đơn.</small>
+                        <span id="voucherMessage" aria-live="polite"></span>
+                    </div>
+
+                    <div class="shipping-price-row">
+                        <span>Tiền giảm</span>
+                        <strong id="voucherDiscount">0 đ</strong>
+                    </div>
+
+                    <hr />
+
+                    <div class="shipping-price-row shipping-total">
+                        <span>Tổng thanh toán</span>
+                        <strong id="totalAmount">
+                            @Model.TotalAmount.ToString("N0") đ
+                        </strong>
+                    </div>
+
+                    <div class="shipping-promotion"
+                         id="shippingPromotion">
+                        Miễn phí giao nhận cho đơn từ 300.000đ.
+                    </div>
+
+                    <div class="shipping-rules">
+                        <h3>Chính sách phí giao nhận</h3>
+
+                        <div>
+                            <span>Dưới 100.000đ</span>
+                            <strong>30.000đ</strong>
+                        </div>
+
+                        <div>
+                            <span>Từ 100.000đ đến dưới 300.000đ</span>
+                            <strong>20.000đ</strong>
+                        </div>
+
+                        <div>
+                            <span>Từ 300.000đ</span>
+                            <strong>Miễn phí</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="shipping-submit">
+                        Xác nhận thông tin giao nhận
+                    </button>
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="shipping-error"></div>
+
+                    @if (ViewBag.SuccessMessage != null)
+                    {
+                        <div class="shipping-success" role="status">
+                            @ViewBag.SuccessMessage
+                        </div>
+                    }
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/shipping.js"
+            asp-append-version="true"></script>
+}

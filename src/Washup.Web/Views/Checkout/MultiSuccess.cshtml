@@ -1,0 +1,71 @@
+﻿@model List<Washup.Web.Models.Order>
+
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/checkout.css" />
+}
+
+<section class="container checkout-page">
+
+    <div class="checkout-card"
+         style="max-width:800px;margin:30px auto;">
+
+        <div style="text-align:center;">
+            <div style="font-size:52px;color:#15803d;">✓</div>
+
+            <h1>Đặt hàng thành công!</h1>
+
+            <p>
+                WASHUP đã tiếp nhận @Model.Count đơn hàng của bạn.
+            </p>
+        </div>
+
+        @foreach (var order in Model)
+        {
+            <div style="padding:20px;margin:20px 0;border:1px solid #dce5f3;border-radius:12px;">
+
+                <h3>Đơn hàng #@order.OrderId</h3>
+
+                <div class="checkout-row">
+                    <span>Tiệm cung cấp</span>
+                    <strong>@order.Shop.ShopName</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Trạng thái</span>
+                    <strong>Chờ xác nhận</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Tổng tiền</span>
+                    <strong>@order.TotalAmount.ToString("N0") đ</strong>
+                </div>
+
+                <a href="/Orders/Details/@order.OrderId">
+                    Xem chi tiết đơn hàng
+                </a>
+
+            </div>
+        }
+
+        <div class="checkout-total">
+            <span>Tổng thanh toán</span>
+            <strong>
+                @Model.Sum(x => x.TotalAmount).ToString("N0") đ
+            </strong>
+        </div>
+
+        <a href="/Orders" class="btn btn-primary">
+            Xem đơn hàng của tôi
+        </a>
+
+        <a href="/products.html" class="btn btn-secondary">
+            Tiếp tục chọn dịch vụ
+        </a>
+
+    </div>
+
+</section>

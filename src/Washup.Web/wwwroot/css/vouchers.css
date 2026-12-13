@@ -1,0 +1,16 @@
+.voucher-admin { max-width: 1080px; margin: 32px auto 64px; padding: 0 20px; }
+.voucher-admin h1 { margin: 12px 0 20px; }
+.voucher-panel { margin: 16px 0; padding: 20px; border: 1px solid #dce5e8; border-radius: 14px; background: #fff; }
+.voucher-panel header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.voucher-table { overflow-x: auto; margin-top: 12px; }
+.voucher-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.voucher-table th, .voucher-table td { padding: 12px; border-bottom: 1px solid #e7edf0; white-space: nowrap; }
+.voucher-button { display: inline-block; padding: 9px 14px; border: 0; border-radius: 8px; background: #116256; color: #fff; text-decoration: none; cursor: pointer; font: inherit; }
+.voucher-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 740px; align-items: end; }
+.voucher-form > div:empty { display: none; }
+.voucher-form label { display: block; margin-bottom: 5px; }
+.voucher-form input:not([type=checkbox]), .voucher-form textarea, .voucher-form select { width: 100%; border: 1px solid #becbd0; border-radius: 7px; padding: 8px; font: inherit; }
+.voucher-form .field-validation-error, .voucher-form .validation-summary-errors { color: #a32121; }
+.voucher-form .validation-summary-errors { grid-column: 1 / -1; }
+.voucher-success { color: #116256; }
+@media (max-width: 640px) { .voucher-form { grid-template-columns: minmax(0, 1fr); } }

@@ -69,6 +69,7 @@ function renderCartPage() {
     if (emptyMsgEl) emptyMsgEl.style.display = 'block';
     if (totalPriceEl) totalPriceEl.textContent = formatMoney(0);
     cartContainer.replaceChildren();
+    cartContainer.dispatchEvent(new CustomEvent('washup:cart-rendered', { detail: 0 }));
     return;
   }
 
@@ -119,6 +120,7 @@ function renderCartPage() {
   if (totalPriceEl) {
     totalPriceEl.textContent = formatMoney(totalMoney);
   }
+  cartContainer.dispatchEvent(new CustomEvent('washup:cart-rendered', { detail: totalMoney }));
 }
 
 function renderCart() {

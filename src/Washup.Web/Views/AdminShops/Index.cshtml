@@ -1,0 +1,215 @@
+
+@model IEnumerable<Washup.Web.Models.Shop>
+
+@{
+    ViewData["Title"] = "Quản lý cửa hàng";
+    var currentStatus = ViewBag.Status as string ?? "All";
+    var currentSearch = ViewBag.Search as string ?? "";
+}
+
+<div class="washup-admin-page">
+    <!-- Header -->
+    <div class="washup-page-header">
+        <div>
+            <h1 class="washup-page-title">Quản lý cửa hàng</h1>
+            <p class="washup-page-subtitle">Theo dõi và quản lý các cửa hàng giặt ủi trên WASHUP.</p>
+        </div>
+        <a asp-action="Create" class="btn-washup-primary">
+            <span>+</span> Thêm cửa hàng
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="washup-alert-success alert alert-dismissible fade show" role="alert">
+            <span>@TempData["Success"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span>@TempData["Error"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Thẻ thống kê KPI -->
+    <div class="washup-kpi-grid">
+        <div class="washup-kpi-card kpi-blue">
+            <div class="kpi-label">Tổng cửa hàng</div>
+            <p class="kpi-value">@(ViewBag.Total ?? 0)</p>
+        </div>
+        <div class="washup-kpi-card kpi-green">
+            <div class="kpi-label">Đang hoạt động</div>
+            <p class="kpi-value">@(ViewBag.Active ?? 0)</p>
+        </div>
+        <div class="washup-kpi-card kpi-gray">
+            <div class="kpi-label">Ngừng hoạt động</div>
+            <p class="kpi-value">@(ViewBag.Inactive ?? 0)</p>
+        </div>
+    </div>
+
+    <!-- Bộ lọc trạng thái -->
+    <div class="washup-filter-pills">
+        <a asp-action="Index"
+           asp-route-status="All"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "All" ? "active" : "")">
+            All
+        </a>
+        <a asp-action="Index"
+           asp-route-status="Active"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "Active" ? "active" : "")">
+            Active
+        </a>
+        <a asp-action="Index"
+           asp-route-status="Inactive"
+           asp-route-search="@currentSearch"
+           class="washup-pill @(currentStatus == "Inactive" ? "active" : "")">
+            Inactive
+        </a>
+    </div>
+
+    <!-- Thanh tìm kiếm và đếm số lượng -->
+    <div class="washup-toolbar">
+        <form asp-action="Index" method="get" class="washup-search-form">
+            <input type="hidden" name="status" value="@currentStatus" />
+            <input type="text"
+                   name="search"
+                   value="@currentSearch"
+                   class="washup-search-input"
+                   placeholder="Tìm theo tên cửa hàng, địa chỉ hoặc số điện thoại..." />
+
+            <button type="submit" class="btn-washup-subtle">Tìm</button>
+
+            @if (!string.IsNullOrWhiteSpace(currentSearch) || currentStatus != "All")
+            {
+                <a asp-action="Index" class="btn-washup-subtle">Đặt lại</a>
+            }
+        </form>
+
+        <div class="washup-count-info">
+            @Model.Count()/@(ViewBag.Total ?? Model.Count()) cửa hàng
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="washup-table-wrap">
+        <table class="washup-table">
+            <thead>
+                <tr>
+                    <th style="width: 65px;">Mã</th>
+                    <th>Tên cửa hàng</th>
+                    <th>Người bán</th>
+                    <th>Địa chỉ</th>
+                    <th style="width: 130px;">Điện thoại</th>
+                    <th style="width: 130px;">Trạng thái</th>
+                    <th class="text-end" style="width: 230px;">Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Any())
+                {
+                    var index = 1;
+
+                    foreach (var shop in Model)
+                    {
+                        <tr>
+                            <td class="washup-id-col">#@index</td>
+
+                            <td>
+                                <div class="washup-shop-title">@shop.ShopName</div>
+
+                                @if (!string.IsNullOrWhiteSpace(shop.Email))
+                                {
+                                    <div class="washup-shop-sub">@shop.Email</div>
+                                }
+                            </td>
+
+                            <td>@(shop.Owner?.FullName ?? "Chưa xác định")</td>
+
+                            <td class="washup-address-col">
+                                @(string.IsNullOrWhiteSpace(shop.Address) ? "—" : shop.Address)
+                            </td>
+
+                            <td class="washup-phone-col">
+                                @(string.IsNullOrWhiteSpace(shop.Phone) ? "—" : shop.Phone)
+                            </td>
+
+                            <td>
+                                @if (shop.IsActive)
+                                {
+                                    <span class="washup-badge badge-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="washup-badge badge-inactive">Inactive</span>
+                                }
+                            </td>
+
+                            <td class="text-end">
+                                <div class="washup-actions">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@shop.ShopId"
+                                       class="action-link-edit">
+                                        Sửa
+                                    </a>
+
+                                    <form asp-action="ToggleStatus"
+                                          asp-route-id="@shop.ShopId"
+                                          method="post"
+                                          class="d-inline m-0"
+                                          onsubmit="return confirm('Bạn có chắc muốn thay đổi trạng thái cửa hàng này?');">
+                                        @Html.AntiForgeryToken()
+
+                                        @if (shop.IsActive)
+                                        {
+                                            <button type="submit" class="btn-action-toggle btn-toggle-off">
+                                                Ẩn
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn-action-toggle btn-toggle-on">
+                                                Kích hoạt
+                                            </button>
+                                        }
+                                    </form>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@shop.ShopId"
+                                          method="post"
+                                          class="d-inline m-0"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa cửa hàng này? Thao tác này không thể hoàn tác.');">
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-action-toggle"
+                                                style="background: #fee2e2; color: #dc2626; border: none;">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        index++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5" style="color: #94a3b8;">
+                            Chưa có cửa hàng phù hợp.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

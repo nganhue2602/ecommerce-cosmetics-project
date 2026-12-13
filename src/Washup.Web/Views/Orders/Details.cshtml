@@ -1,0 +1,130 @@
+﻿@model Washup.Web.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/checkout.css" />
+}
+
+<section class="container checkout-page">
+
+    <a href="/Orders" class="checkout-back">
+        ← Quay lại đơn hàng
+    </a>
+
+    <div class="checkout-heading">
+
+        <h1>Đơn hàng #@Model.OrderId</h1>
+
+        <p>Trạng thái: @Model.Status</p>
+
+    </div>
+
+    <div class="checkout-layout">
+
+        <div class="checkout-card">
+
+            <h2>Dịch vụ đã đặt</h2>
+
+            <p>Tiệm: @Model.Shop.ShopName</p>
+
+            @foreach (var item in Model.OrderItems)
+            {
+                <div class="checkout-item">
+
+                    <div>
+                        <strong>
+                            @item.Service.ServiceName
+                        </strong>
+
+                        <small>
+                            Số lượng: @item.Quantity
+                        </small>
+
+                        <small>
+                            Đơn giá: @item.UnitPrice.ToString("N0") đ
+                        </small>
+                    </div>
+
+                    <strong>
+                        @item.TotalPrice.ToString("N0") đ
+                    </strong>
+
+                </div>
+            }
+
+            @if (Model.ShippingDetail != null)
+            {
+                var shipping = Model.ShippingDetail;
+
+                <h2 style="margin-top:30px;">
+                    Thông tin giao nhận
+                </h2>
+
+                <p>Họ tên: @shipping.FullName</p>
+
+                <p>Số điện thoại: @shipping.PhoneNumber</p>
+
+                <p>Địa chỉ: @shipping.Address</p>
+
+                <p>
+                    Ngày lấy đồ:
+                    @shipping.PickupDate.ToString("dd/MM/yyyy")
+                </p>
+
+                <p>Khung giờ: @shipping.PickupTimeSlot</p>
+
+                <p>Ghi chú: @shipping.Note</p>
+            }
+
+        </div>
+
+        <aside class="checkout-card checkout-summary">
+
+            <h2>Chi phí đơn hàng</h2>
+
+            <div class="checkout-row">
+                <span>Tiền dịch vụ</span>
+                <strong>@Model.Subtotal.ToString("N0") đ</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Phí giao nhận</span>
+                <strong>@Model.ShippingFee.ToString("N0") đ</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Tiền giảm</span>
+                <strong>@Model.Discount.ToString("N0") đ</strong>
+            </div>
+
+            @if (Model.Voucher != null)
+            {
+                <p class="checkout-voucher">
+                    Voucher: @Model.Voucher.Code
+                </p>
+            }
+
+            <div class="checkout-total">
+                <span>Tổng thanh toán</span>
+                <strong>@Model.TotalAmount.ToString("N0") đ</strong>
+            </div>
+
+            @foreach (var payment in Model.Payments)
+            {
+                <p>
+                    Phương thức: @payment.PaymentMethod
+                </p>
+
+                <p>
+                    Thanh toán: @payment.PaymentStatus
+                </p>
+            }
+
+        </aside>
+
+    </div>
+
+</section>

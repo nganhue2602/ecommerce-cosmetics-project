@@ -1,0 +1,54 @@
+@model Washup.Web.Models.ServiceCategory
+
+@{
+    ViewData["Title"] = "Chỉnh sửa danh mục";
+}
+
+<div class="washup-form-page">
+    <a asp-action="Index" class="washup-breadcrumb">
+        <span>←</span> Danh sách danh mục dịch vụ
+    </a>
+
+    <h1 class="washup-page-title">Chỉnh sửa danh mục</h1>
+    <p class="washup-page-subtitle">Cập nhật thông tin danh mục dịch vụ trên WASHUP.</p>
+
+    <div class="washup-meta-strip">
+        <span class="washup-meta-chip">ID: #@Model.ServiceCategoryId</span>
+        @if (Model.IsActive)
+        {
+            <span class="washup-badge badge-active">Active</span>
+        }
+        else
+        {
+            <span class="washup-badge badge-inactive">Inactive</span>
+        }
+    </div>
+
+    <div class="washup-form-card">
+        <form asp-action="Edit" asp-route-id="@Model.ServiceCategoryId" method="post">
+            <input type="hidden" asp-for="ServiceCategoryId" />
+            <div asp-validation-summary="ModelOnly" class="washup-validation-summary"></div>
+
+            <div class="washup-field">
+                <label asp-for="CategoryName" class="washup-label">Tên danh mục</label>
+                <input asp-for="CategoryName" class="washup-input" />
+                <span asp-validation-for="CategoryName" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-field">
+                <label asp-for="Description" class="washup-label">Mô tả</label>
+                <textarea asp-for="Description" class="washup-textarea" rows="4"></textarea>
+                <span asp-validation-for="Description" class="washup-field-error"></span>
+            </div>
+
+            <div class="washup-form-actions">
+                <button type="submit" class="btn-washup-submit">Lưu thay đổi</button>
+                <a asp-action="Index" class="btn-washup-cancel">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

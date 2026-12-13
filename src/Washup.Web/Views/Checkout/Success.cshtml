@@ -1,0 +1,62 @@
+﻿@model Washup.Web.Models.Order
+
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/checkout.css" />
+}
+
+<section class="container checkout-page">
+
+    <div class="checkout-card"
+         style="max-width:720px;margin:30px auto;text-align:center;">
+
+        <div style="font-size:52px;color:#15803d;">
+            ✓
+        </div>
+
+        <h1>Đặt hàng thành công!</h1>
+
+        <p>Cảm ơn bạn đã sử dụng dịch vụ WASHUP.</p>
+
+        <div style="text-align:left;margin:30px 0;">
+
+            <div class="checkout-row">
+                <span>Mã đơn hàng</span>
+                <strong>#@Model.OrderId</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Tiệm cung cấp</span>
+                <strong>@Model.Shop.ShopName</strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Trạng thái</span>
+                <strong>Chờ xác nhận</strong>
+            </div>
+
+            <div class="checkout-total">
+                <span>Tổng thanh toán</span>
+                <strong>
+                    @Model.TotalAmount.ToString("N0") đ
+                </strong>
+            </div>
+
+        </div>
+
+        <a href="/Orders"
+           class="btn btn-primary">
+            Xem đơn hàng của tôi
+        </a>
+
+        <a href="/products.html"
+           class="btn btn-secondary">
+            Tiếp tục sử dụng dịch vụ
+        </a>
+
+    </div>
+
+</section>
