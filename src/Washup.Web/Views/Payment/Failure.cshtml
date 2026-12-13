@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Kết quả thanh toán";
+}
+
+<section class="container" style="padding:60px 20px;">
+    <div style="max-width:620px;margin:auto;text-align:center;padding:40px;border:1px solid #dce5f3;border-radius:20px;">
+
+        <div style="font-size:60px;color:#b45309;">!</div>
+
+        <h1>Thanh toán chưa hoàn tất</h1>
+
+        <p>@ViewBag.Message</p>
+
+        <p>Vui lòng kiểm tra trạng thái đơn hàng trước khi thực hiện giao dịch khác.</p>
+
+        <a href="/Orders" class="btn btn-primary">
+            Kiểm tra đơn hàng
+        </a>
+
+        <a href="/" class="btn btn-secondary">
+            Về trang chủ
+        </a>
+    </div>
+</section>

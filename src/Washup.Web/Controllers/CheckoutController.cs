@@ -224,7 +224,17 @@ PrepareView();
             }
         }
 
-        if (model.PaymentMethod != "COD")
+        if (model.PaymentMethod == "VNPay" &&
+            !HttpContext.RequestServices
+                .GetRequiredService<IConfiguration>()
+                .GetValue<bool>("VnPay:Enabled"))
+        {
+            ModelState.AddModelError(
+                nameof(model.PaymentMethod),
+                "VNPay đang tạm ngừng. Vui lòng chọn COD.");
+        }
+
+        if (model.PaymentMethod != "COD" && model.PaymentMethod != "VNPay")
         {
             ModelState.AddModelError(
                 nameof(model.PaymentMethod),
@@ -345,7 +355,7 @@ PrepareView();
                 _db.Payments.Add(new Payment
                 {
                     Order = order,
-                    PaymentMethod = "COD",
+                    PaymentMethod = model.PaymentMethod,
                     PaymentStatus = "Unpaid",
                     Amount = order.TotalAmount,
                     CreatedAt = DateTime.UtcNow
@@ -405,6 +415,7 @@ PrepareView();
         var orders = await _db.Orders
             .AsNoTracking()
             .Include(x => x.Shop)
+            .Include(x => x.Payments)
             .Where(x => orderIds.Contains(x.OrderId)
                 && x.UserId == userId)
             .ToListAsync();
@@ -438,11 +449,3 @@ PrepareView();
         return View(order);
     }
 }
-
-
-
-
-
-
-
-

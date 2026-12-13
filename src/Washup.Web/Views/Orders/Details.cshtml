@@ -242,6 +242,26 @@
             {
                 <p>Phương thức: @payment.PaymentMethod</p>
                 <p>Thanh toán: @payment.PaymentStatus</p>
+
+@if (payment.PaymentMethod == "VNPay" &&
+     payment.PaymentStatus == "Unpaid" &&
+     Model.Status == "Pending" &&
+     !Model.Payments.Any(x => x.PaymentStatus == "Paid"))
+{
+    <form asp-controller="Payment"
+          asp-action="CreatePaymentUrl"
+          method="post">
+
+        <input type="hidden"
+               name="orderId"
+               value="@Model.OrderId" />
+
+        <button type="submit"
+                class="btn btn-primary">
+            Thanh toán VNPay
+        </button>
+    </form>
+}
             }
 
         </aside>
