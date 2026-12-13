@@ -21,6 +21,7 @@ public class ServicesController : Controller
         var services = await _db.Services
             .AsNoTracking()
             .Include(x => x.Shop)
+            .Where(x => x.IsActive && x.Shop.IsActive)
             .OrderBy(x => x.ServiceId)
             .ToListAsync();
 
@@ -131,6 +132,7 @@ public class ServicesController : Controller
         return View(model);
     }
 }
+
 
 
 
