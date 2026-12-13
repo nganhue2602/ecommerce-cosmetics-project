@@ -103,38 +103,167 @@ public static class SeedData
 
         // 3. SERVICE
 
-        async Task<Service> GetService(
-            Shop shop, string name, decimal price)
+                // 3. SERVICE
+
+        async Task<ServiceCategory> GetCategory(string name)
         {
-            var service = await db.Services.FirstOrDefaultAsync(
-                x => x.ShopId == shop.ShopId &&
-                     x.ServiceName == name);
+            var category = await db.ServiceCategories
+                .FirstOrDefaultAsync(
+                    x => x.CategoryName == name);
 
-            if (service != null)
-                return service;
+            if (category != null)
+                return category;
 
-            service = new Service
+            category = new ServiceCategory
             {
-                ShopId = shop.ShopId,
-                ServiceName = name,
-                Description = "Dịch vụ mẫu phục vụ kiểm thử.",
-                Price = price
+                CategoryName = name
             };
 
-            db.Services.Add(service);
+            db.ServiceCategories.Add(category);
+            await db.SaveChangesAsync();
+
+            return category;
+        }
+
+        async Task<Service> GetService(
+            Shop shop,
+            string name,
+            decimal price,
+            string categoryName,
+            string unit,
+            string processingTime,
+            string description,
+            string imageUrl,
+            string? oldName = null)
+        {
+            var category = await GetCategory(categoryName);
+
+            var service = await db.Services
+                .FirstOrDefaultAsync(x =>
+                    x.ShopId == shop.ShopId &&
+                    (x.ServiceName == name ||
+                     (oldName != null &&
+                      x.ServiceName == oldName)));
+
+            if (service == null)
+            {
+                service = new Service
+                {
+                    ShopId = shop.ShopId,
+                    ServiceName = name,
+                    Price = price,
+                    IsActive = true
+                };
+
+                db.Services.Add(service);
+            }
+
+            service.ServiceName = name;
+            service.ServiceCategoryId ??= category.ServiceCategoryId;
+
+            if (string.IsNullOrWhiteSpace(service.Unit))
+                service.Unit = unit;
+
+            if (string.IsNullOrWhiteSpace(service.ProcessingTime))
+                service.ProcessingTime = processingTime;
+
+            if (string.IsNullOrWhiteSpace(service.ImageUrl))
+                service.ImageUrl = imageUrl;
+
+            if (string.IsNullOrWhiteSpace(service.Description) ||
+                service.Description == "Dịch vụ mẫu phục vụ kiểm thử.")
+            {
+                service.Description = description;
+            }
+
             await db.SaveChangesAsync();
 
             return service;
         }
 
         var laundry = await GetService(
-            shop1, "Giặt sấy quần áo", 50000m);
+            shop1,
+            "Giặt sấy quần áo",
+            50000m,
+            "Giặt thường",
+            "kg",
+            "24",
+            "Giặt sạch và sấy khô quần áo hằng ngày, tiện lợi cho lịch trình bận rộn.",
+            "/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg");
 
         var dryClean = await GetService(
-            shop1, "Giặt hấp", 80000m);
+            shop1,
+            "Giặt hấp quần áo",
+            80000m,
+            "Chăm sóc chuyên biệt",
+            "món",
+            "48",
+            "Chăm sóc các loại trang phục cần phương pháp làm sạch chuyên biệt.",
+            "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80",
+            "Giặt hấp");
 
         var shoes = await GetService(
-            shop2, "Vệ sinh giày", 100000m);
+            shop2,
+            "Vệ sinh giày thể thao",
+            100000m,
+            "Chăm sóc giày",
+            "đôi",
+            "48",
+            "Làm sạch và chăm sóc giày thể thao, giúp giày giữ vẻ ngoài sạch sẽ và gọn gàng.",
+            "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",
+            "Vệ sinh giày");
+
+        await GetService(
+            shop2,
+            "Giặt chăn mền",
+            60000m,
+            "Đồ gia dụng",
+            "món",
+            "48",
+            "Làm sạch chăn mền và các đồ dùng giường ngủ.",
+            "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=700&q=80");
+
+        await GetService(
+            shop2,
+            "Giặt rèm cửa",
+            35000m,
+            "Đồ gia dụng",
+            "kg",
+            "72",
+            "Vệ sinh rèm cửa phù hợp với chất liệu và hướng dẫn chăm sóc.",
+            "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=700&q=80");
+
+        await GetService(
+            shop2,
+            "Giặt thú bông",
+            30000m,
+            "Đồ dùng cá nhân",
+            "món",
+            "48",
+            "Làm sạch thú bông bằng phương pháp chăm sóc phù hợp với chất liệu.",
+            "https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=700&q=80");
+
+        await GetService(
+            shop1,
+            "Giặt nhanh",
+            25000m,
+            "Tiết kiệm thời gian",
+            "kg",
+            "4",
+            "Dịch vụ giặt ủi dành cho khách hàng cần xử lý quần áo trong thời gian ngắn.",
+            "https://images.unsplash.com/photo-1521656693074-0ef32e80a5d5?auto=format&fit=crop&w=700&q=80");
+
+        await GetService(
+            shop1,
+            "Ủi quần áo",
+            10000m,
+            "Hoàn thiện trang phục",
+            "món",
+            "12",
+            "Giúp trang phục phẳng phiu, gọn gàng và sẵn sàng sử dụng.",
+            "https://images.unsplash.com/photo-1489274495757-95c7c837b101?auto=format&fit=crop&w=700&q=80");
+
+
 
         // 4. PROMOTION
 
