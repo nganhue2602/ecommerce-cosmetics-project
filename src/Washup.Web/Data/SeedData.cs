@@ -13,7 +13,18 @@ public static class SeedData
 
         var hasher = new PasswordHasher<User>();
 
+        var demoPassword =
+            Environment.GetEnvironmentVariable("WASHUP_DEMO_PASSWORD")
+            ?? "WashupDemo@2026";
+
         // 1. USER
+
+        string GetDemoPassword(string role)
+        {
+            return Environment.GetEnvironmentVariable(
+                "WASHUP_" + role.ToUpperInvariant() + "_PASSWORD")
+                ?? demoPassword;
+        }
 
         async Task<User> GetUser(
             string name, string email, string role)
@@ -33,7 +44,7 @@ public static class SeedData
             };
 
             user.PasswordHash =
-                hasher.HashPassword(user, "WashupDemo@2026");
+                hasher.HashPassword(user, GetDemoPassword(role));
 
             db.Users.Add(user);
             await db.SaveChangesAsync();
@@ -44,7 +55,7 @@ public static class SeedData
         var admin = await GetUser(
             "Quản trị viên WASHUP",
             "admin@washup.test", "Admin");
-        admin.PasswordHash = hasher.HashPassword(admin, "WashupDemo@2026");
+        admin.PasswordHash = hasher.HashPassword(admin, GetDemoPassword("Admin"));
         admin.IsActive = true;
         await db.SaveChangesAsync();
 

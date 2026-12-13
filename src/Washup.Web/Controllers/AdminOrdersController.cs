@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -111,10 +111,32 @@ public class AdminOrdersController : Controller
     {
         var order = await _db.Orders
             .Include(x => x.ShippingDetail)
+            .Include(x => x.Payments)
             .FirstOrDefaultAsync(x => x.OrderId == id);
 
         if (order == null)
             return NotFound();
+
+        // VNPay fulfillment guard
+        var onlinePayments = order.Payments
+            .Where(x => x.PaymentMethod == "VNPay")
+            .ToList();
+
+        if (onlinePayments.Any())
+        {
+            var paid = onlinePayments.Any(
+                x => x.PaymentStatus == "Paid");
+
+            var pending = onlinePayments.Any(
+                x => x.PaymentStatus == "Pending");
+
+            if ((!paid && newStatus != "Cancelled") ||
+                (newStatus == "Cancelled" && (paid || pending)))
+            {
+                return BadRequest(
+                    "Đơn VNPay chưa đủ điều kiện xử lý. Vui lòng kiểm tra trạng thái thanh toán.");
+            }
+        }
 
         if (!OrderStatusHelper.TryApplyTransition(order, newStatus, cancelReason, out var error))
         {
