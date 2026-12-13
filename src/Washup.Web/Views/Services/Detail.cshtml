@@ -267,6 +267,32 @@
     }
 </div>
 
+<section id="recently-viewed-section"
+         class="detail-related-section"
+         hidden>
+
+    <div class="container">
+
+        <span class="section-kicker">
+            RECENTLY VIEWED
+        </span>
+
+        <h2>Dịch vụ đã xem gần đây</h2>
+
+        <div id="recently-viewed-list"
+             class="detail-related-grid">
+        </div>
+
+    </div>
+</section>
+
+<div id="current-service-data"
+     data-id="@Model.Service.ServiceId"
+     hidden>
+</div>
+
+<div id="service-reviews"></div>
+
 @await Html.PartialAsync("_ReviewList", Model.Reviews)
 
 <div class="container">
@@ -314,6 +340,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/service-detail-dynamic.js" asp-append-version="true" defer></script>
     <script src="~/js/service-detail.js" asp-append-version="true" defer></script>
     <script src="~/js/helpful-vote.js"
             asp-append-version="true"
@@ -322,6 +349,7 @@
             asp-append-version="true"
             defer></script>
 }
+
 
 
 

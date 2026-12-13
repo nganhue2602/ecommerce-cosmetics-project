@@ -1,11 +1,103 @@
-﻿@model Washup.Web.Models.Order
+﻿
+@model Washup.Web.Models.Order
+@using Washup.Web.Services
 
 @{
     ViewData["Title"] = "Chi tiết đơn hàng";
+
+    var status = Model.Status ?? "Pending";
+    var statusLabel = OrderStatusHelper.GetLabel(status);
+    var badgeClass = OrderStatusHelper.GetBadgeClass(status);
+
+    var statusSteps = new[]
+    {
+        "Pending",
+        "Confirmed",
+        "PickedUp",
+        "Processing",
+        "Delivering",
+        "Completed"
+    };
+
+    var currentStep = Array.IndexOf(statusSteps, status);
+    var isCancelled = status == "Cancelled";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/checkout.css" />
+    <style>
+        .order-status-box {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .order-status-badge {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .order-timeline {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .order-timeline-step {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            position: relative;
+        }
+
+        .order-timeline-step .dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #d1d5db;
+            margin: 0 auto 8px;
+        }
+
+        .order-timeline-step.done {
+            color: #15803d;
+            font-weight: 600;
+        }
+
+        .order-timeline-step.done .dot {
+            background: #16a34a;
+        }
+
+        .shipping-time {
+            color: #15803d;
+            font-weight: 600;
+        }
+
+        .cancelled-notice {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @@media (max-width: 576px) {
+            .order-timeline {
+                gap: 3px;
+            }
+
+            .order-timeline-step {
+                font-size: 10px;
+                overflow-wrap: anywhere;
+            }
+        }
+    </style>
 }
 
 <section class="container checkout-page">
@@ -15,11 +107,37 @@
     </a>
 
     <div class="checkout-heading">
-
         <h1>Đơn hàng #@Model.OrderId</h1>
 
-        <p>Trạng thái: @Model.Status</p>
+        <div class="order-status-box">
+            <span>Trạng thái đơn hàng:</span>
+            <span class="order-status-badge">@statusLabel</span>
 
+            @if (isCancelled)
+            {
+                <div class="cancelled-notice">
+                    Đơn hàng đã bị hủy.
+                    @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+                    {
+                        <p>Lý do: @Model.CancelReason</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="order-timeline">
+                    @for (var i = 0; i < statusSteps.Length; i++)
+                    {
+                        var isDone = currentStep >= i;
+
+                        <div class="order-timeline-step @(isDone ? "done" : "")">
+                            <div class="dot"></div>
+                            <span>@OrderStatusHelper.GetLabel(statusSteps[i])</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
     </div>
 
     <div class="checkout-layout">
@@ -33,25 +151,13 @@
             @foreach (var item in Model.OrderItems)
             {
                 <div class="checkout-item">
-
                     <div>
-                        <strong>
-                            @item.Service.ServiceName
-                        </strong>
-
-                        <small>
-                            Số lượng: @item.Quantity
-                        </small>
-
-                        <small>
-                            Đơn giá: @item.UnitPrice.ToString("N0") đ
-                        </small>
+                        <strong>@item.Service.ServiceName</strong>
+                        <small>Số lượng: @item.Quantity</small>
+                        <small>Đơn giá: @item.UnitPrice.ToString("N0") đ</small>
                     </div>
 
-                    <strong>
-                        @item.TotalPrice.ToString("N0") đ
-                    </strong>
-
+                    <strong>@item.TotalPrice.ToString("N0") đ</strong>
                 </div>
             }
 
@@ -59,24 +165,44 @@
             {
                 var shipping = Model.ShippingDetail;
 
-                <h2 style="margin-top:30px;">
-                    Thông tin giao nhận
-                </h2>
+                <h2 style="margin-top:30px;">Thông tin giao nhận</h2>
 
                 <p>Họ tên: @shipping.FullName</p>
-
                 <p>Số điện thoại: @shipping.PhoneNumber</p>
-
                 <p>Địa chỉ: @shipping.Address</p>
+                <p>Ngày lấy đồ: @shipping.PickupDate.ToString("dd/MM/yyyy")</p>
+                <p>Khung giờ: @shipping.PickupTimeSlot</p>
+                <p>Ghi chú: @(string.IsNullOrWhiteSpace(shipping.Note) ? "Không có" : shipping.Note)</p>
+
+                <h2 style="margin-top:24px;">Tiến độ giao nhận</h2>
 
                 <p>
-                    Ngày lấy đồ:
-                    @shipping.PickupDate.ToString("dd/MM/yyyy")
+                    Thời điểm tiệm nhận đồ:
+                    @if (shipping.PickedUpAt.HasValue)
+                    {
+                        <span class="shipping-time">
+                            @shipping.PickedUpAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                    }
+                    else
+                    {
+                        <span>Chưa nhận đồ</span>
+                    }
                 </p>
 
-                <p>Khung giờ: @shipping.PickupTimeSlot</p>
-
-                <p>Ghi chú: @shipping.Note</p>
+                <p>
+                    Thời điểm giao trả:
+                    @if (shipping.DeliveredAt.HasValue)
+                    {
+                        <span class="shipping-time">
+                            @shipping.DeliveredAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                    }
+                    else
+                    {
+                        <span>Chưa giao trả</span>
+                    }
+                </p>
             }
 
         </div>
@@ -114,13 +240,8 @@
 
             @foreach (var payment in Model.Payments)
             {
-                <p>
-                    Phương thức: @payment.PaymentMethod
-                </p>
-
-                <p>
-                    Thanh toán: @payment.PaymentStatus
-                </p>
+                <p>Phương thức: @payment.PaymentMethod</p>
+                <p>Thanh toán: @payment.PaymentStatus</p>
             }
 
         </aside>

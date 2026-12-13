@@ -591,3 +591,33 @@
     }
 }
 
+
+/* Recently Viewed Integration */
+
+#recently-viewed-section[hidden] {
+    display: none !important;
+}
+
+#recently-viewed-list .detail-related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    text-decoration: none;
+    color: #102344;
+}
+
+#recently-viewed-list .detail-related-card strong {
+    font-size: 19px;
+}
+
+#recently-viewed-list .detail-related-card b {
+    color: #0645ad;
+    font-size: 22px;
+}
+
+#recently-viewed-list .detail-related-card span {
+    color: #64748b;
+    font-size: 14px;
+}
+

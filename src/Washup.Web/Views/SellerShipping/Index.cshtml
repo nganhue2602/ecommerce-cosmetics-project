@@ -1,0 +1,211 @@
+
+@model List<Washup.Web.Models.Order>
+@using Washup.Web.Services
+
+@{
+    ViewData["Title"] = "Quản lý giao nhận";
+
+    var currentStatus = ViewBag.Status?.ToString() ?? "All";
+    var search = ViewBag.Search?.ToString() ?? "";
+    var statuses = ViewBag.AllStatuses as IEnumerable<string>
+        ?? OrderStatusHelper.AllStatuses;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/seller-shipping.css" asp-append-version="true" />
+}
+
+<section class="seller-shipping-page">
+    <div class="seller-shipping-header">
+        <div>
+            <h1 class="seller-shipping-title">Quản lý giao nhận</h1>
+            <p class="seller-shipping-subtitle">
+                Theo dõi lịch nhận đồ và tiến độ giao trả đơn hàng.
+            </p>
+        </div>
+
+        <div class="seller-shipping-total">
+            <span>Tổng đơn có thông tin giao nhận</span>
+            <strong>@ViewBag.TotalOrders</strong>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="seller-shipping-alert success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="seller-shipping-alert error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form method="get" asp-action="Index" class="seller-shipping-filter">
+        <input type="text"
+               name="search"
+               value="@search"
+               placeholder="Tìm mã đơn, tên, số điện thoại hoặc địa chỉ..." />
+
+        <select name="status">
+            <option value="All" selected="@(currentStatus == "All")">
+                Tất cả trạng thái
+            </option>
+
+            @foreach (var status in statuses)
+            {
+                <option value="@status" selected="@(currentStatus == status)">
+                    @OrderStatusHelper.GetLabel(status)
+                </option>
+            }
+        </select>
+
+        <button type="submit" class="seller-shipping-button">
+            Lọc đơn hàng
+        </button>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="seller-shipping-empty">
+            Chưa có đơn hàng giao nhận phù hợp.
+        </div>
+    }
+    else
+    {
+        <div class="seller-shipping-list">
+            @foreach (var order in Model)
+            {
+                var shipping = order.ShippingDetail;
+                var nextStatuses =
+                    OrderStatusHelper.GetNextAllowedStatuses(order.Status);
+
+                <article class="seller-shipping-card">
+                    <div class="seller-shipping-card-head">
+                        <div>
+                            <h2 class="seller-shipping-order-id">
+                                Đơn hàng #@order.OrderId
+                            </h2>
+                            <div class="seller-shipping-shop">
+                                @order.Shop.ShopName
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="seller-shipping-status">
+                                @OrderStatusHelper.GetLabel(order.Status)
+                            </span>
+                            <div class="seller-shipping-created">
+                                @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seller-shipping-info">
+                        <div>
+                            <h3>Thông tin khách nhận</h3>
+
+                            <p>
+                                <strong>Người nhận:</strong>
+                                @shipping!.FullName
+                            </p>
+
+                            <p>
+                                <strong>Số điện thoại:</strong>
+                                @shipping.PhoneNumber
+                            </p>
+
+                            <p>
+                                <strong>Địa chỉ:</strong>
+                                @shipping.Address
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(shipping.Note))
+                            {
+                                <p>
+                                    <strong>Ghi chú:</strong>
+                                    @shipping.Note
+                                </p>
+                            }
+                        </div>
+
+                        <div>
+                            <h3>Lịch giao nhận</h3>
+
+                            <p>
+                                <strong>Ngày nhận:</strong>
+                                @shipping.PickupDate.ToString("dd/MM/yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Khung giờ:</strong>
+                                @shipping.PickupTimeSlot
+                            </p>
+
+                            <p>
+                                <strong>Phí giao nhận:</strong>
+                                @shipping.ShippingFee.ToString("N0")đ
+                            </p>
+
+                            <p>
+                                <strong>Đã nhận đồ:</strong>
+                                @(shipping.PickedUpAt?.ToString("dd/MM/yyyy HH:mm")
+                                    ?? "Chưa ghi nhận")
+                            </p>
+
+                            <p>
+                                <strong>Đã giao trả:</strong>
+                                @(shipping.DeliveredAt?.ToString("dd/MM/yyyy HH:mm")
+                                    ?? "Chưa ghi nhận")
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (nextStatuses.Any())
+                    {
+                        <form asp-action="UpdateStatus"
+                              method="post"
+                              class="seller-shipping-update">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@order.OrderId" />
+
+                            <label for="status-@order.OrderId">
+                                Cập nhật trạng thái:
+                            </label>
+
+                            <select id="status-@order.OrderId"
+                                    name="newStatus"
+                                    required>
+                                @foreach (var nextStatus in nextStatuses)
+                                {
+                                    <option value="@nextStatus">
+                                        @OrderStatusHelper.GetLabel(nextStatus)
+                                    </option>
+                                }
+                            </select>
+
+                            <button type="submit"
+                                    class="seller-shipping-button">
+                                Cập nhật
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="seller-shipping-update">
+                            <span class="seller-shipping-subtitle">
+                                Đơn hàng đã kết thúc, không còn trạng thái tiếp theo.
+                            </span>
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>
