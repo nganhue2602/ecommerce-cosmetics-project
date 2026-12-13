@@ -213,7 +213,7 @@
         return matches[0];
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, quantity = 1) {
         return run(async () => {
             const service = await resolveService(productId);
 
@@ -222,7 +222,7 @@
 
             applyCart(await api("/add", {
                 serviceId: service.serviceId,
-                quantity: 1
+                quantity: Number(quantity)
             }));
 
             alert("Đã thêm " + service.serviceName + " vào giỏ hàng!");
@@ -281,3 +281,4 @@
         run(async () => applyCart(await api()));
     });
 })();
+
