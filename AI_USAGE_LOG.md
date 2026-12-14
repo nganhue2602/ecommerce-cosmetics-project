@@ -1,4 +1,4 @@
-# AI_USAGE_LOG – Dự án WASHUP
+﻿# AI_USAGE_LOG – Dự án WASHUP
 
 > **Bản rà soát theo mô hình sàn TMĐT trung gian.** Tài liệu này phân biệt thông tin dự án đã được xác nhận, đề xuất cập nhật của AI và nội dung cần nhóm kiểm chứng. Không coi các đề xuất mới hoặc prompt viết lại là bằng chứng cho những thao tác AI đã thực sự diễn ra trong quá khứ.
 
@@ -151,3 +151,12 @@ Việc sử dụng AI trong giai đoạn tiếp theo cần tập trung vào phâ
 - [ ] Phản biện Gemini về **mô hình marketplace** đã thực sự được thực hiện trước khi ghi là “hoàn thành”.
 - [ ] Nhóm đã thống nhất quy tắc chọn tiệm, giao nhận, voucher, thanh toán và quyền dữ liệu đối tác.
 - [ ] Không đưa mật khẩu, token, API key hoặc thông tin cá nhân thật vào log/repository công khai.
+
+## Ngân Huệ - Final Integration and Deployment
+
+- AI tool: ChatGPT.
+- Purpose: Support debugging, integration, deployment configuration and technical documentation.
+- Tasks: Cart, Checkout, Order, multi-shop checkout, checkout idempotency, service detail integration, VNPay Sandbox and Railway deployment.
+- Verification: Local build, automated tests, manual functional testing, database inspection and online testing.
+- Human contribution: Reviewed suggested code, executed commands, resolved integration issues, managed pull requests and configured Railway.
+- Known limitations: VNPay signature verification remains unresolved. Public VNPay payment is disabled pending verification.

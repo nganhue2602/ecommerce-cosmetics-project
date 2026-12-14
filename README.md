@@ -1,4 +1,4 @@
-# WASHUP – Website dịch vụ giặt ủi trực tuyến
+﻿# WASHUP – Website dịch vụ giặt ủi trực tuyến
 
 **Đồ án môn Phát triển ứng dụng Thương mại điện tử – Nhóm 6**
 
@@ -88,3 +88,27 @@ Kết quả kiểm thử được ghi nhận trong quá trình kiểm thử tíc
 - Phát triển chức năng đặt lịch và quản lý đơn hàng.
 - Tích hợp thanh toán trực tuyến.
 - Hoàn thiện hệ thống quản lý tiệm giặt ủi và theo dõi trạng thái đơn hàng.
+
+## Production Deployment
+
+WASHUP is deployed on Railway.
+
+- Website: https://ecommerce-cosmetics-project-production.up.railway.app/
+- Environment: Production
+- Framework: ASP.NET Core 10 MVC
+- Database: SQLite with persistent volume
+- Deployment: Docker and GitHub integration
+- Authentication: Cookie Authentication
+- Payment: Cash on Delivery (COD)
+- VNPay Sandbox: Integrated but temporarily disabled pending verification
+
+### Demo Accounts
+
+| Role | Email |
+|---|---|
+| Admin | admin@washup.test |
+| Seller 1 | seller1@washup.test |
+| Seller 2 | seller2@washup.test |
+| Customer | customer@washup.test |
+
+Production demo passwords are provided separately to authorized evaluators.
