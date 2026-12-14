@@ -1,0 +1,80 @@
+﻿@model List<Washup.Web.Models.MembershipSubscription>
+
+@{
+    ViewData["Title"] = "Gói thành viên";
+    var seller = User.IsInRole("Seller");
+}
+
+<section class="container" style="padding-block:36px;">
+
+    <h1>@(seller ? "Quản lý đăng ký gói" : "Gói thành viên của tôi")</h1>
+
+    @if (TempData["MembershipMessage"] != null)
+    {
+        <p>@TempData["MembershipMessage"]</p>
+    }
+
+    <p>Chương trình Membership thử nghiệm, không thu tiền thật.</p>
+
+    @foreach (var plan in Model)
+    {
+        var expired = plan.Status == "Active" &&
+                      plan.ExpiresAt <= DateTime.UtcNow;
+
+        <article class="upgrade-card">
+
+            <h2>@plan.PlanName</h2>
+
+            <p>Tiệm: @plan.Shop.ShopName</p>
+
+            @if (seller)
+            {
+                <p>Khách hàng: @plan.Customer.FullName</p>
+            }
+
+            <p>Giá demo: @plan.Price.ToString("N0") đ</p>
+
+            <p>Hạn mức: @plan.Allowance @plan.Unit</p>
+
+            <p>Thời hạn: @plan.DurationDays ngày</p>
+
+            <p>Trạng thái:
+                @(expired ? "Hết hạn" :
+                    plan.Status == "Pending" ? "Chờ xác nhận" :
+                    plan.Status == "Active" ? "Đã kích hoạt demo" :
+                    plan.Status)
+            </p>
+
+            @if (plan.ExpiresAt.HasValue)
+            {
+                <p>Hết hạn:
+                    @plan.ExpiresAt.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+                </p>
+            }
+
+            @if (seller && plan.Status == "Pending")
+            {
+                <form asp-action="Confirm"
+                      asp-route-id="@plan.MembershipSubscriptionId"
+                      method="post">
+                    <button class="btn btn-primary">
+                        Xác nhận gói demo
+                    </button>
+                </form>
+            }
+
+        </article>
+    }
+
+    @if (!Model.Any())
+    {
+        <p>Chưa có đăng ký gói thành viên.</p>
+    }
+
+    @if (!seller)
+    {
+        <a href="/Membership" class="btn btn-primary">
+            Khám phá các gói
+        </a>
+    }
+</section>

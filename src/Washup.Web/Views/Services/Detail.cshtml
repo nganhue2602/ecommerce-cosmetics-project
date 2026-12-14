@@ -128,6 +128,11 @@
 
 <div class="service-detail-actions">
 
+    <a href="/Store/Index/@service.ShopId"
+       class="btn btn-secondary">
+        Xem gian hàng
+    </a>
+
                 @if (User.Identity?.IsAuthenticated != true ||
                      User.IsInRole("Customer"))
                 {

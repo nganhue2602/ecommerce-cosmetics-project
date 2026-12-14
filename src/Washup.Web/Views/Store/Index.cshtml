@@ -1,0 +1,97 @@
+﻿@model Washup.Web.Models.Shop
+
+@{
+    ViewData["Title"] = Model.ShopName;
+    var services = (List<Washup.Web.Models.Service>)ViewBag.Services;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/marketplace.css" asp-append-version="true" />
+}
+
+<div class="marketplace-home">
+
+    <section class="container market-store-banner">
+        <a href="/shops.html">← Tất cả tiệm giặt</a>
+
+        <div class="market-store-title">
+            <div class="market-store-avatar">
+                @Model.ShopName.Substring(0, Math.Min(2, Model.ShopName.Length)).ToUpper()
+            </div>
+
+            <div>
+                <span class="market-kicker">WASHUP PARTNER</span>
+                <h1>@Model.ShopName</h1>
+                <p>@Model.Address</p>
+                <p>@services.Count dịch vụ đang cung cấp</p>
+            </div>
+        </div>
+
+        <p>@Model.Description</p>
+
+        @if (User.Identity?.IsAuthenticated != true ||
+             User.IsInRole("Customer"))
+        {
+            <a href="/Chat?shopId=@Model.ShopId"
+               class="market-button">
+                Chat với tiệm
+            </a>
+        }
+    </section>
+
+    <section class="container market-section">
+        <div class="market-heading">
+            <h2>Tất cả dịch vụ của tiệm</h2>
+        </div>
+
+        <div class="products-grid home-dynamic-grid">
+
+            @foreach (var service in services)
+            {
+                var image = string.IsNullOrWhiteSpace(service.ImageUrl)
+                    ? "/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
+                    : service.ImageUrl;
+
+                <article class="product-card">
+                    <a href="/Services/Detail/@service.ServiceId"
+                       class="product-image-link">
+                        <img src="@image"
+                             alt="@service.ServiceName"
+                             loading="lazy" />
+                    </a>
+
+                    <div class="product-info">
+                        <h3>@service.ServiceName</h3>
+                        <p class="product-shop">@Model.ShopName</p>
+                        <p class="product-price">
+                            @service.Price.ToString("N0") đ
+                            @if (!string.IsNullOrEmpty(service.Unit))
+                            {
+                                <span>/ @service.Unit</span>
+                            }
+                        </p>
+
+                        <div class="home-card-actions">
+                            <button type="button"
+                                    class="market-button"
+                                    onclick="window.addToCart(@service.ServiceId)">
+                                + Giỏ hàng
+                            </button>
+
+                            <a href="/Services/Detail/@service.ServiceId">
+                                Chi tiết →
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+
+        </div>
+
+        @if (!services.Any())
+        {
+            <p>Tiệm chưa có dịch vụ đang hoạt động.</p>
+        }
+    </section>
+
+</div>

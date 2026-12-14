@@ -1,0 +1,198 @@
+﻿@model List<Washup.Web.Models.Shop>
+
+@{
+    ViewData["Title"] = "Gói thành viên";
+    string type = ViewBag.PackageType;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="/css/marketplace.css"
+          asp-append-version="true" />
+    <link rel="stylesheet"
+          href="/css/membership.css"
+          asp-append-version="true" />
+}
+
+<div class="membership-page">
+
+    <section class="container membership-hero">
+
+        <a href="/products.html#membership">
+            Quay lại danh mục dịch vụ
+        </a>
+
+        <span class="market-kicker">
+            WASHUP MEMBERSHIP
+        </span>
+
+        <h1>Giặt thường xuyên.<br />Tiết kiệm nhiều hơn.</h1>
+
+        <p>
+            Khám phá các hình thức gói giặt linh hoạt
+            và trao đổi với tiệm phù hợp nhu cầu.
+        </p>
+
+    </section>
+
+    <section class="container membership-tabs">
+
+        <a href="/Membership?type=monthly"
+           class="@(type == "monthly" ? "active" : "")">
+            Gói theo tháng
+        </a>
+
+        <a href="/Membership?type=visits"
+           class="@(type == "visits" ? "active" : "")">
+            Gói theo lượt
+        </a>
+
+        <a href="/Membership?type=family"
+           class="@(type == "family" ? "active" : "")">
+            Gói gia đình
+        </a>
+
+    </section>
+
+    <section class="container membership-details">
+
+        @if (type == "monthly")
+        {
+            <span class="market-kicker">MONTHLY PLAN</span>
+            <h2>Gói giặt theo tháng</h2>
+            <p>Phù hợp với sinh viên và người đi làm có nhu cầu giặt thường xuyên.</p>
+
+            <div class="membership-benefits">
+                <div>Hạn mức kg theo tháng</div>
+                <div>Lịch giao nhận linh hoạt</div>
+                <div>Thỏa thuận giá với tiệm</div>
+            </div>
+        }
+        else if (type == "visits")
+        {
+            <span class="market-kicker">FLEXIBLE PLAN</span>
+            <h2>Gói giặt theo lượt</h2>
+            <p>Lựa chọn số lượt sử dụng phù hợp với nhu cầu cá nhân.</p>
+
+            <div class="membership-benefits">
+                <div>Gói 5 lượt</div>
+                <div>Gói 10 lượt</div>
+                <div>Gói 15 lượt</div>
+            </div>
+        }
+        else
+        {
+            <span class="market-kicker">FAMILY PLAN</span>
+            <h2>Gói giặt gia đình</h2>
+            <p>Hình thức giặt ủi dành cho hộ gia đình và nhóm người sống chung.</p>
+
+            <div class="membership-benefits">
+                <div>Chia sẻ cho 2–4 người</div>
+                <div>Hạn mức theo nhu cầu</div>
+                <div>Giao nhận theo thỏa thuận</div>
+            </div>
+        }
+
+        <p class="membership-notice">
+    Các gói dưới đây là gói thử nghiệm dành cho đồ án.
+    Khách hàng có thể đăng ký và chờ tiệm xác nhận.
+    Không thu tiền thật khi đăng ký.
+</p>
+
+    </section>
+
+    <section class="container membership-shops">
+
+        <span class="market-kicker">OUR PARTNERS</span>
+
+        <h2>Liên hệ tiệm giặt để được tư vấn</h2>
+
+        <div class="market-shop-grid">
+
+            @foreach (var shop in Model)
+            {
+                <article class="market-shop-card">
+
+                    <div class="market-shop-cover">
+                        @shop.ShopName.Substring(
+                            0, Math.Min(2, shop.ShopName.Length)
+                        ).ToUpper()
+                    </div>
+
+                    <div class="market-shop-info">
+
+                        <h3>@shop.ShopName</h3>
+                        <p>@shop.Address</p>
+
+@if (User.IsInRole("Customer"))
+{
+    <form asp-action="Subscribe" method="post"
+          class="membership-register">
+
+        <input type="hidden" name="shopId" value="@shop.ShopId" />
+
+        <label>Chọn gói demo</label>
+
+        <select name="planCode" required>
+
+            @if (type == "monthly")
+            {
+                <option value="MONTHLY">
+                    Monthly Basic - 399.000đ / 20kg
+                </option>
+            }
+            else if (type == "visits")
+            {
+                <option value="FLEX5">Flex 5 - 199.000đ</option>
+                <option value="FLEX10">Flex 10 - 379.000đ</option>
+                <option value="FLEX15">Flex 15 - 549.000đ</option>
+            }
+            else
+            {
+                <option value="FAMILY">
+                    Family Plus - 699.000đ / 40kg
+                </option>
+            }
+
+        </select>
+
+        <button type="submit"
+                class="market-button"
+                onclick="return confirm('Xác nhận đăng ký gói demo? Không thu tiền thật.');">
+            Đăng ký gói demo
+        </button>
+    </form>
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <a href="/Account/Login">Đăng nhập để đăng ký</a>
+}
+
+                        <a href="/Store/Index/@shop.ShopId">
+                            Xem gian hàng
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated != true ||
+                             User.IsInRole("Customer"))
+                        {
+                            <a href="/Chat?shopId=@shop.ShopId"
+                               class="membership-contact">
+                                Chat để được tư vấn
+                            </a>
+                        }
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p>Hiện chưa có tiệm đang hoạt động.</p>
+        }
+
+    </section>
+
+</div>

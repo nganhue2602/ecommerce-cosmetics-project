@@ -1,492 +1,163 @@
 ﻿@{
-    ViewData["Title"] = "Trang chủ";
+    ViewData["Title"] = "Sàn dịch vụ giặt ủi";
 }
 
 @section Styles {
-    <link rel="stylesheet"
-          href="~/css/home-dynamic.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="/css/home-dynamic.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/marketplace.css" asp-append-version="true" />
 }
 
-<!-- BANNER -->
-<section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-grid">
+<div class="marketplace-home">
 
-        <div class="hero-copy">
-
-            <span class="eyebrow">
-                <span class="eyebrow-dot" aria-hidden="true"></span>
-                Nền tảng kết nối tiệm giặt
+    <section class="market-hero container">
+        <div class="market-hero-copy">
+            <span class="market-kicker">
+                THE LAUNDRY MARKETPLACE
             </span>
 
-            <h1 id="hero-title">
-                Giặt ủi nhẹ tênh,<br />
-                <span>chọn tiệm thật dễ.</span>
+            <h1>Giặt nhẹ tênh.<br />
+                <span>Sống thảnh thơi.</span>
             </h1>
 
             <p>
-                WASHUP giúp bạn khám phá nhiều tiệm giặt,
-                tham khảo dịch vụ và lựa chọn nơi phù hợp
-                trên cùng một nền tảng.
+                Khám phá nhiều tiệm giặt, so sánh dịch vụ
+                và đặt lịch giao nhận trên cùng một nền tảng.
             </p>
 
-            <div class="hero-actions">
+            <a href="/products.html" class="market-button">
+                Khám phá dịch vụ →
+            </a>
 
-                <a class="btn btn-primary" href="/shops.html">
-                    Khám phá tiệm giặt
-                    <span aria-hidden="true">↗</span>
-                </a>
-
-                <a class="btn btn-secondary" href="/products.html">
-                    Xem các dịch vụ
-                </a>
-
-            </div>
-
-            <p class="hero-note">
-                Nhiều tiệm giặt · Một nơi để khám phá
-            </p>
-
+            <small>YOUR LAUNDRY. YOUR CHOICE.</small>
         </div>
 
-        <div class="hero-visual"
-             aria-label="Hình minh họa thương hiệu WASHUP">
+        <div class="market-hero-image">
+            <img src="/images/marketplace/hero.jpg"
+                 onerror="this.onerror=null;this.src='/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg';"
+                 alt="Dịch vụ giặt ủi WASHUP" />
 
-            <div class="hero-blob" aria-hidden="true"></div>
-
-            <img class="hero-logo"
-                 src="~/images/washup-logo-full.png"
-                 width="800"
-                 height="580"
-                 alt="Logo WASHUP với móc áo và bọt xà phòng" />
-
-            <div class="float-label float-top">
-                Xem nhiều tiệm giặt
-                <span aria-hidden="true">✦</span>
-            </div>
-
-            <div class="float-label float-bottom">
-                <span aria-hidden="true">✧</span>
-                Dịch vụ trong tầm tay
-            </div>
-
+            <a href="/shops.html" class="market-image-label">
+                Khám phá các tiệm đối tác ↗
+            </a>
         </div>
+    </section>
 
-    </div>
-</section>
-
-
-<section class="container washup-home-strip">
-    <div>
-        <span class="section-kicker">WASHUP NEAR YOU</span>
-        <h2>Tiệm giặt phù hợp, ngay gần bạn.</h2>
-        <p>Khám phá tiệm giặt theo vị trí và đặt lịch giao nhận dễ dàng.</p>
-    </div>
-    <a href="/shops.html" class="btn btn-primary">
-        Tìm tiệm gần tôi →
-    </a>
-</section>
-
-
-<section class="container washup-slider"
-         aria-label="Khám phá WASHUP">
-
-    <article class="washup-slide">
-        <span class="section-kicker">WASHUP NEAR YOU</span>
-        <h2>Tiệm giặt ngay gần bạn</h2>
-        <p>Tìm kiếm tiệm giặt phù hợp theo vị trí.</p>
-        <a href="/shops.html" class="btn btn-primary">
-            Tìm tiệm gần đây
+    <section class="container market-categories">
+        <a href="/products.html?q=giặt+sấy">
+            <span>01</span>
+            <strong>Giặt sấy</strong>
         </a>
-    </article>
-
-    <article class="washup-slide" hidden>
-        <span class="section-kicker">WASHUP SERVICES</span>
-        <h2>Giặt sạch, sấy thơm, giao nhận tiện lợi</h2>
-        <p>Khám phá nhiều dịch vụ trên cùng một nền tảng.</p>
-        <a href="/products.html" class="btn btn-primary">
-            Khám phá dịch vụ
+        <a href="/products.html?q=giặt+hấp">
+            <span>02</span>
+            <strong>Giặt hấp</strong>
         </a>
-    </article>
-
-    <article class="washup-slide" hidden>
-        <span class="section-kicker">WASHUP SAVINGS</span>
-        <h2>Ưu đãi cho mỗi lần giặt</h2>
-        <p>Khám phá voucher và điều kiện áp dụng hiện có.</p>
-        <a href="#home-voucher-list" class="btn btn-primary">
-            Xem ưu đãi
+        <a href="/products.html?q=giày">
+            <span>03</span>
+            <strong>Giặt giày</strong>
         </a>
-    </article>
+        <a href="/products.html?q=chăn">
+            <span>04</span>
+            <strong>Chăn ga</strong>
+        </a>
+        <a href="/shops.html">
+            <span>05</span>
+            <strong>Tiệm gần đây</strong>
+        </a>
+        <a href="#home-voucher-list">
+            <span>06</span>
+            <strong>Ưu đãi</strong>
+        </a>
+    </section>
 
-    <div class="washup-slider-controls">
-        <button type="button" data-slide-prev
-                aria-label="Slide trước">←</button>
-
-        <span data-slide-counter aria-live="polite">1 / 3</span>
-
-        <button type="button" data-slide-next
-                aria-label="Slide tiếp theo">→</button>
-
-        <button type="button" data-slide-pause>
-            Tạm dừng
-        </button>
-    </div>
-</section>
-
-<!-- HUONG DAN KHAM PHA -->
-<section class="intro-nav" aria-labelledby="intro-heading">
-
-    <div class="container">
-
-        <div class="section-heading">
-
+    <section class="container market-section">
+        <div class="market-heading">
             <div>
-                <span class="section-kicker">
-                    BẮT ĐẦU CÙNG WASHUP
-                </span>
-
-                <h2 id="intro-heading">
-                    Bạn muốn khám phá gì hôm nay?
-                </h2>
+                <span class="market-kicker">MEET OUR PARTNERS</span>
+                <h2>Khám phá tiệm giặt <span>✦</span></h2>
             </div>
-
-            <p>
-                Chọn một mục để tiếp tục tìm hiểu về nền tảng.
-            </p>
-
+            <a href="/shops.html">Tất cả tiệm →</a>
         </div>
 
-        <div class="quick-grid">
-
-            <a class="quick-card" href="/shops.html">
-
-                <span class="quick-icon" aria-hidden="true">⌂</span>
-
-                <span class="quick-title">
-                    Các tiệm giặt
-                </span>
-
-                <span class="quick-description">
-                    Khám phá tiệm đối tác trên WASHUP.
-                </span>
-
-                <span class="quick-arrow" aria-hidden="true">↗</span>
-
-            </a>
-
-            <a class="quick-card" href="/products.html">
-
-                <span class="quick-icon" aria-hidden="true">✦</span>
-
-                <span class="quick-title">
-                    Các dịch vụ
-                </span>
-
-                <span class="quick-description">
-                    Tìm hiểu những loại dịch vụ giặt ủi.
-                </span>
-
-                <span class="quick-arrow" aria-hidden="true">↗</span>
-
-            </a>
-
-            <a class="quick-card" href="/about.html">
-
-                <span class="quick-icon" aria-hidden="true">♡</span>
-
-                <span class="quick-title">
-                    Về WASHUP
-                </span>
-
-                <span class="quick-description">
-                    Khám phá ý tưởng kết nối của tụi mình.
-                </span>
-
-                <span class="quick-arrow" aria-hidden="true">↗</span>
-
-            </a>
-
+        <div id="market-shop-list" class="market-shop-grid">
+            Đang tải gian hàng...
         </div>
+    </section>
 
-    </div>
-
-</section>
-
-<!-- DICH VU NOI BAT -->
-<section class="products-section home-featured"
-         aria-labelledby="home-featured-title">
-
-    <div class="container">
-
-        <div class="section-heading">
-
+    <section class="container market-section">
+        <div class="market-heading">
             <div>
-                <span class="section-kicker">
-                    WASHUP PICKS
-                </span>
-
-                <h2 id="home-featured-title">
-                    Dịch vụ nổi bật
-                </h2>
+                <span class="market-kicker">WASHUP PICKS</span>
+                <h2>Dịch vụ nổi bật</h2>
             </div>
+            <a href="/products.html">Xem tất cả →</a>
+        </div>
 
-            <a class="home-view-all" href="/products.html">
-                Xem tất cả dịch vụ →
+        <p id="home-featured-status">Đang tải dịch vụ...</p>
+        <div id="home-featured-list"
+             class="products-grid home-dynamic-grid"></div>
+    </section>
+
+    <section class="container market-promotion">
+        <div class="market-promo-copy">
+            <span class="market-kicker">WASHUP SAVINGS</span>
+            <h2>Giặt sạch.<br />Giá đẹp.</h2>
+            <p>Khám phá những ưu đãi đang có trên WASHUP.</p>
+            <a href="/products.html" class="market-button">
+                Mua sắm ngay →
             </a>
-
         </div>
 
-        <p id="home-featured-status"
-           class="home-data-status"
-           role="status"
-           aria-live="polite">
-            Đang tải danh sách dịch vụ...
-        </p>
+        <div id="home-voucher-list"
+             class="home-voucher-list">
+            Đang tải ưu đãi...
+        </div>
+    </section>
 
-        <div class="products-grid home-dynamic-grid"
-             id="home-featured-list">
+    <section class="container market-section">
+        <div class="market-heading">
+            <div>
+                <span class="market-kicker">POPULAR SERVICES</span>
+                <h2>Dịch vụ phổ biến</h2>
+            </div>
+            <a href="/products.html">Xem tất cả →</a>
         </div>
 
-    </div>
+        <p id="home-selling-status">Đang tải dịch vụ...</p>
+        <div id="home-selling-list"
+             class="products-grid home-dynamic-grid"></div>
+    </section>
 
-</section>
+    <section class="container market-section">
+        <div class="market-heading">
+            <div>
+                <span class="market-kicker">CUSTOMER FAVORITES</span>
+                <h2>Top 3 tiệm giặt được yêu thích</h2>
+            </div>
+            <a href="/products.html">Khám phá thêm →</a>
+        </div>
 
-<!-- KHAM PHA UU DAI -->
-<section class="home-promotion">
+        <p id="market-favorite-status">Đang tải đánh giá...</p>
+        <div id="market-favorite-list" class="market-shop-grid"></div>
+    </section>
 
-    <div class="container">
+    <section class="container market-bottom">
+        <div>
+            <span class="market-kicker">BECOME A PARTNER</span>
+            <h2>Đưa tiệm giặt của bạn lên WASHUP.</h2>
+            <p>Kết nối khách hàng và phát triển gian hàng trực tuyến.</p>
+        </div>
 
-        <div class="home-promotion-banner">
+        <a href="/SellerStore" class="market-button">
+            Kênh người bán →
+        </a>
+    </section>
 
-            <div class="home-promotion-copy">
-
-                <span class="home-promotion-label">
-                    WASHUP SAVINGS
-                </span>
-
-                <h2>
-                    Giặt sạch mỗi ngày,<br />
-                    tiết kiệm hơn mỗi lần.
-                </h2>
-
-                <p>
-                    Khám phá các dịch vụ và combo phù hợp
-                    với nhu cầu giặt ủi của bạn.
-                </p>
-
-                <div id="home-voucher-list"
-     class="home-voucher-list"
-     aria-live="polite">
-    Đang tải ưu đãi...
 </div>
 
-<a class="home-promotion-button"
-   href="/products.html">
-    Khám phá dịch vụ →
-</a>
-
-            </div>
-
-            <div class="home-promotion-visual">
-
-                <img src="~/images/washup-logo-full.png"
-                     alt="Thương hiệu WASHUP"
-                     loading="lazy" />
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- DICH VU DUOC DANH GIA CAO -->
-<section class="products-section home-top-rated"
-         aria-labelledby="home-rated-title">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span class="section-kicker">
-                    CUSTOMER FAVORITES
-                </span>
-
-                <h2 id="home-rated-title">
-                    Dịch vụ được đánh giá cao
-                </h2>
-
-            </div>
-
-            <p>
-                Tham khảo điểm đánh giá từ khách hàng
-                đã trải nghiệm dịch vụ.
-            </p>
-
-        </div>
-
-        <p id="home-rated-status"
-           class="home-data-status"
-           role="status"
-           aria-live="polite">
-            Đang tải dữ liệu đánh giá...
-        </p>
-
-        <div class="products-grid home-dynamic-grid"
-             id="home-rated-list">
-        </div>
-
-    </div>
-
-</section>
-<section class="products-section home-best-selling"
-         aria-labelledby="home-best-selling-title">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span class="section-kicker">
-                    BEST SELLERS
-                </span>
-
-                <h2 id="home-best-selling-title">
-                    Dịch vụ bán chạy
-                </h2>
-
-            </div>
-
-            <p>
-                Khám phá những dịch vụ có số lượng
-                bán cao trên WASHUP.
-            </p>
-
-        </div>
-
-        <p id="home-selling-status"
-           class="home-data-status"
-           role="status"
-           aria-live="polite">
-            Đang tải dữ liệu bán hàng...
-        </p>
-
-        <div class="products-grid home-dynamic-grid"
-             id="home-selling-list">
-        </div>
-
-    </div>
-
-</section>
-
-<!-- LOI ICH WASHUP -->
-<section class="home-benefits">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span class="section-kicker">
-                    WHY WASHUP?
-                </span>
-
-                <h2>
-                    Giặt ủi thuận tiện hơn cùng WASHUP
-                </h2>
-
-            </div>
-
-        </div>
-
-        <div class="home-benefits-grid">
-
-            <article class="home-benefit-card">
-
-                <span class="home-benefit-icon">⌂</span>
-
-                <h3>Đa dạng tiệm giặt</h3>
-
-                <p>
-                    Khám phá nhiều cửa hàng cung cấp
-                    dịch vụ trên cùng một nền tảng.
-                </p>
-
-            </article>
-
-            <article class="home-benefit-card">
-
-                <span class="home-benefit-icon">✓</span>
-
-                <h3>Thông tin minh bạch</h3>
-
-                <p>
-                    Tham khảo giá và thông tin dịch vụ
-                    trước khi đưa ra lựa chọn.
-                </p>
-
-            </article>
-
-            <article class="home-benefit-card">
-
-                <span class="home-benefit-icon">★</span>
-
-                <h3>Đánh giá khách hàng</h3>
-
-                <p>
-                    Tham khảo những nhận xét đã được
-                    kiểm duyệt để lựa chọn dịch vụ.
-                </p>
-
-            </article>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- CTA CUOI TRANG -->
-<section class="products-cta">
-
-    <div class="container products-cta-inner">
-
-        <div>
-
-            <span class="section-kicker">
-                READY TO REFRESH?
-            </span>
-
-            <h2>
-                Sẵn sàng cho trải nghiệm giặt ủi mới?
-            </h2>
-
-            <p>
-                Tìm dịch vụ phù hợp với nhu cầu của bạn
-                ngay trên WASHUP.
-            </p>
-
-        </div>
-
-        <a class="btn" href="/products.html">
-            Khám phá dịch vụ →
-        </a>
-
-    </div>
-
-</section>
-
 @section Scripts {
+    <script src="/js/home-dynamic.js" asp-append-version="true" defer></script>
+    <script src="/js/market-favorites.js" asp-append-version="true" defer></script>
+    <script src="/js/marketplace-ui.js" asp-append-version="true" defer></script>
 
-    <script src="~/js/home-dynamic.js"
-            asp-append-version="true"
-            defer></script>
-
+    <script src="/js/marketplace.js" asp-append-version="true" defer></script>
 }
-
-<script src="/js/washup-slider.js?v=1" defer></script>
