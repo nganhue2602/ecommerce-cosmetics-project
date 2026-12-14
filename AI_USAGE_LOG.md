@@ -159,7 +159,7 @@ Việc sử dụng AI trong giai đoạn tiếp theo cần tập trung vào phâ
 - Tasks: Cart, Checkout, Order, multi-shop checkout, checkout idempotency, service detail integration, VNPay Sandbox and Railway deployment.
 - Verification: Local build, automated tests, manual functional testing, database inspection and online testing.
 - Human contribution: Reviewed suggested code, executed commands, resolved integration issues, managed pull requests and configured Railway.
-- Known limitations: VNPay signature verification remains unresolved. Public VNPay payment is disabled pending verification.
+- Known limitations: At that stage, VNPay signature verification remained unresolved. The successful Sandbox payment flow was subsequently verified on December 14, 2026, using order #21.
 
 ## December 14, 2026 - VNPay Sandbox Integration
 
@@ -182,4 +182,20 @@ Remaining verification:
 - Callback and IPN timing investigation.
 
 No merchant secrets are included in this documentation.
+
+## Final VNPay Sandbox Acceptance - December 14, 2026
+
+Verified results:
+- Order #21: Paid, 40,000 VND, response code 00.
+- Order #22: Cancelled, 90,000 VND, response code 24.
+- Order #24: Insufficient funds rejected by VNPay Sandbox.
+- IPN and Callback HTTP requests verified on Railway.
+- Production SQLite payment records inspected in read-only mode.
+
+Known limitations:
+- Order #24 remains Pending without a final IPN confirmation.
+- QueryDR reconciliation is deferred to future development.
+- Failed-payment handling is covered by automated tests.
+
+The system is intended for academic Sandbox demonstration only.
 
