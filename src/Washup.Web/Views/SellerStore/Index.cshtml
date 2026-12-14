@@ -7,10 +7,27 @@
     <a href="/SellerOrders">← Quản lý đơn hàng</a>
     <h1>Quản lý tiệm và dịch vụ</h1>
 
+@if (TempData["Success"] != null)
+{
+    <p style="color:#15803d;">@TempData["Success"]</p>
+}
+
+<div class="upgrade-card">
+    <h2>Đăng ký tiệm giặt mới</h2>
+    <form asp-action="RegisterShop" method="post">
+        <input name="name" placeholder="Tên tiệm" maxlength="150" required />
+        <input name="address" placeholder="Địa chỉ" maxlength="300" required />
+        <input name="phone" placeholder="Điện thoại" maxlength="15" required />
+        <textarea name="description" placeholder="Giới thiệu tiệm" maxlength="1000"></textarea>
+        <button class="btn btn-primary">Gửi đăng ký tiệm</button>
+    </form>
+</div>
+
     @foreach (var shop in shops)
     {
         <div class="upgrade-card">
             <h2>@shop.ShopName</h2>
+<p>Trạng thái: @(shop.IsActive ? "Đang hoạt động" : "Chưa kích hoạt / Tạm ngừng")</p>
             <form asp-action="SaveShop" method="post">
                 <input type="hidden" name="id" value="@shop.ShopId" />
                 <label>Tên tiệm</label>
@@ -45,6 +62,17 @@
         {
             <div class="upgrade-card">
                 <h3>@service.ServiceName</h3>
+<p>@(service.IsActive ? "Đang cung cấp" : "Đã ngừng cung cấp")</p>
+
+@if (service.IsActive)
+{
+    <form asp-action="PauseService"
+          asp-route-id="@service.ServiceId"
+          method="post"
+          onsubmit="return confirm('Ngừng cung cấp dịch vụ này?');">
+        <button class="btn btn-secondary">Ngừng cung cấp</button>
+    </form>
+}
                 <form asp-action="SaveService" method="post">
                     <input type="hidden" name="id" value="@service.ServiceId" />
                     <input type="hidden" name="shopId" value="@shop.ShopId" />

@@ -97,8 +97,19 @@ public class CheckoutController : Controller
         return model;
     }
 
-    private void PrepareView()
+    private async Task PrepareView()
     {
+        if (int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var addressUserId))
+        {
+            ViewBag.SavedAddresses = await _db.CustomerAddresses
+                .AsNoTracking()
+                .Where(x => x.UserId == addressUserId)
+                .OrderBy(x => x.Label)
+                .ToListAsync();
+        }
+
         ViewBag.PickupTimeSlots = new[]
         {
             "08:00 - 10:00",
@@ -159,7 +170,7 @@ public class CheckoutController : Controller
             shops.Where(x => !string.IsNullOrEmpty(x.VoucherMessage))
                 .Select(x => x.ShopName + ": " + x.VoucherMessage));
 
-PrepareView();
+await PrepareView();
 
         return View(model);
     }
@@ -283,7 +294,7 @@ PrepareView();
                 "", "Voucher không áp dụng được cho đơn hàng.");
         }
 
-        PrepareView();
+        await PrepareView();
 
         if (!ModelState.IsValid)
             return View("Index", model);

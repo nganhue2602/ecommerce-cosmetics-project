@@ -123,6 +123,21 @@ public class OrdersController : Controller
                 .SetProperty(x => x.PaymentStatus, "Cancelled")
                 .SetProperty(x => x.UpdatedAt, now));
 
+        var voucherId = await _db.Orders
+            .Where(x => x.OrderId == id && x.UserId == userId)
+            .Select(x => x.VoucherId)
+            .SingleAsync();
+
+        if (voucherId.HasValue)
+        {
+            await _db.Vouchers
+                .Where(x => x.VoucherId == voucherId.Value &&
+                            x.UsedCount > 0)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.UsedCount,
+                                 x => x.UsedCount - 1));
+        }
+
         await transaction.CommitAsync();
 
         TempData["CancelSuccess"] =
