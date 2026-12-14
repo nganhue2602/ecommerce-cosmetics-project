@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
@@ -59,7 +59,20 @@ namespace Washup.Web.Services
         {
             var rspRaw = GetResponseDataRaw();
             var myChecksum = HmacSha512(secretKey, rspRaw);
-            return myChecksum.Equals(inputHash, StringComparison.InvariantCultureIgnoreCase);
+            if (string.IsNullOrWhiteSpace(inputHash) ||
+                inputHash.Length != 128)
+                return false;
+
+            try
+            {
+                return CryptographicOperations.FixedTimeEquals(
+                    Convert.FromHexString(myChecksum),
+                    Convert.FromHexString(inputHash));
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
 
         private string GetResponseDataRaw()
