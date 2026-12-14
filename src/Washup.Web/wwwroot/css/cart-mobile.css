@@ -1,0 +1,206 @@
+﻿@media (max-width: 768px) {
+
+    .cart-container {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 0 14px !important;
+    }
+
+    .cart-table-scroll {
+        overflow: visible !important;
+    }
+
+    .cart-table {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        background: transparent;
+    }
+
+    .cart-table thead,
+    .cart-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .cart-table thead tr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #f5f8fc;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .cart-table thead th {
+        display: none;
+        padding: 0 !important;
+        border: 0;
+        background: transparent;
+    }
+
+    .cart-table thead th:first-child {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: auto !important;
+    }
+
+    .cart-table thead th:first-child::after {
+        content: "Chọn tất cả";
+        font-size: 13px;
+    }
+
+    .cart-table tbody tr {
+        display: grid;
+        grid-template-columns: 22px 48px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 14px;
+        margin-bottom: 12px;
+        border: 1px solid #dce5f3;
+        border-radius: 14px;
+        background: white;
+    }
+
+    .cart-table tbody td {
+        display: block;
+        padding: 0 !important;
+        border: 0 !important;
+        min-width: 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .cart-table tbody td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .cart-table tbody td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .cart-table tbody td:nth-child(2) img {
+        width: 48px !important;
+        height: 48px !important;
+        object-fit: cover;
+    }
+
+    .cart-table tbody td:nth-child(3) {
+        grid-column: 3;
+        grid-row: 1;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .cart-table tbody td:nth-child(4) {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .cart-table tbody td:nth-child(4)::before {
+        content: "Đơn giá: ";
+    }
+
+    .cart-table tbody td:nth-child(5) {
+        grid-column: 4;
+        grid-row: 2 / 4;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .cart-table tbody td:nth-child(6) {
+        grid-column: 2 / 4;
+        grid-row: 3;
+        color: #0645ad;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .cart-table tbody td:nth-child(7) {
+        grid-column: 4;
+        grid-row: 1;
+        text-align: right;
+    }
+
+    .cart-table .btn-remove {
+        background: transparent;
+        color: #dc3545;
+        padding: 5px;
+        font-size: 12px;
+    }
+
+    .cart-table .qty-btn {
+        width: 26px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+
+    .cart-table tr.cart-unselected {
+        background: #f8fafc;
+    }
+
+    .cart-voucher {
+        padding: 16px !important;
+        gap: 20px !important;
+    }
+
+    .cart-voucher-input input {
+        width: 100%;
+        flex-basis: 100% !important;
+    }
+
+    .cart-voucher-input button {
+        flex: 1;
+    }
+
+    .recommendations-section {
+        margin-top: 30px;
+    }
+
+    .recommendations-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+    }
+
+    .recommendation-card:nth-child(n+3) {
+        display: none;
+    }
+
+    .recommendation-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .recommendation-image {
+        aspect-ratio: 4 / 3;
+        max-height: 110px;
+    }
+
+    .recommendation-card h3 {
+        font-size: 13px;
+        min-height: 36px;
+    }
+
+    .recommendation-card p {
+        font-size: 11px;
+    }
+
+    .recommendation-card strong {
+        font-size: 14px;
+    }
+
+    .recommendation-card .btn {
+        font-size: 11px;
+        padding: 8px 4px;
+    }
+}

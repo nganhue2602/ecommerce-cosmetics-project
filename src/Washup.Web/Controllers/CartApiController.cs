@@ -65,7 +65,7 @@ public class CartApiController : Controller
                 ServiceName = service.ServiceName,
                 ShopName = service.Shop.ShopName,
                 UnitPrice = service.Price,
-                Quantity = item.Quantity
+                Quantity = item.Quantity, Selected = item.Selected
             });
         }
 
@@ -223,6 +223,28 @@ public class CartApiController : Controller
         return Ok(await BuildCart());
     }
 
+    [HttpPost("select")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SelectItems(
+        [FromBody] int[] selectedIds)
+    {
+        if (selectedIds == null || !ModelState.IsValid)
+            return BadRequest();
+
+        var cart = GetCart();
+        var ids = selectedIds.ToHashSet();
+
+        if (ids.Any(id => !cart.Any(x => x.ServiceId == id)))
+            return BadRequest();
+
+        foreach (var item in cart)
+            item.Selected = ids.Contains(item.ServiceId);
+
+        SaveCart(cart);
+
+        return Ok(await BuildCart());
+    }
+
     [HttpPost("clear")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Clear()
@@ -232,4 +254,3 @@ public class CartApiController : Controller
         return Ok(await BuildCart());
     }
 }
-

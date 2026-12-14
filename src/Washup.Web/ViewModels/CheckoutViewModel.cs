@@ -39,6 +39,8 @@ public class CheckoutViewModel
 
     public CartViewModel Cart { get; set; } = new();
 
+    public string SelectedIds { get; set; } = "";
+
     public decimal ShippingFee { get; set; }
 
     public decimal Discount { get; set; }
@@ -48,5 +50,3 @@ public class CheckoutViewModel
     public List<ShopCheckoutViewModel> Shops { get; set; }
         = new();
 }
-
-

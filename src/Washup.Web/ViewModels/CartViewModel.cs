@@ -4,6 +4,7 @@ public class CartSessionItem
 {
     public int ServiceId { get; set; }
     public decimal Quantity { get; set; }
+    public bool Selected { get; set; } = true;
 }
 
 public class CartItemViewModel
@@ -14,6 +15,7 @@ public class CartItemViewModel
     public string ShopName { get; set; } = "";
     public decimal UnitPrice { get; set; }
     public decimal Quantity { get; set; }
+    public bool Selected { get; set; } = true;
 
     public decimal TotalPrice => UnitPrice * Quantity;
 }
