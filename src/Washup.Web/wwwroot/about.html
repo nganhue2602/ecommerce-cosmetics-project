@@ -9,12 +9,16 @@
   <link rel="icon" type="image/png" href="images/washup-logo-full.png">
 <link rel="stylesheet" href="/css/washup-font.css" />
 <link rel="stylesheet" href="/css/header-fix.css?v=2" />
+<link rel="stylesheet" href="/css/marketplace-header.css?v=7" />
+<link rel="stylesheet" href="/css/marketplace-navigation.css?v=1" />
+<link rel="stylesheet" href="/css/washup-chat.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua menu để đến nội dung</a>
 
 
 <!-- HEADER -->
+<div class="market-sticky-header">
 <header class="site-header">
   <div class="container header-inner">
 
@@ -72,6 +76,17 @@
 
   </div>
 </header>
+<div class="market-search-bar">
+    <form action="/products.html" method="get"
+          class="container market-header-search">
+        <input type="search"
+               name="q"
+               placeholder="Bạn cần giặt gì hôm nay?"
+               aria-label="Tìm kiếm dịch vụ" />
+        <button type="submit">Tìm kiếm</button>
+    </form>
+</div>
+</div>
 
 
   <!-- NỘI DUNG CHÍNH -->
@@ -190,16 +205,52 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>WASHUP</strong>
-        <p>Nền tảng kết nối khách hàng và các tiệm giặt ủi.</p>
-      </div>
-      <p class="footer-note">Giao diện minh họa cho bài tập HTML5 &amp; CSS3 · Buổi 2</p>
+  <footer class="site-footer market-footer">
+    <div class="container market-footer-grid">
+
+        <div class="market-footer-brand">
+            <img src="/images/washup-logo-full.png"
+                 alt="WASHUP" />
+            <h3>Giặt nhẹ tênh. Sống thảnh thơi.</h3>
+            <p>Nền tảng kết nối khách hàng với nhiều tiệm giặt ủi.</p>
+        </div>
+
+        <div>
+            <h3>Khám phá WASHUP</h3>
+            <a href="/">Trang chủ</a>
+            <a href="/shops.html">Khám phá tiệm giặt</a>
+            <a href="/products.html">Danh mục dịch vụ</a>
+            <a href="/about.html">Về WASHUP</a>
+            <a href="/#home-voucher-list">Ưu đãi hiện có</a>
+        </div>
+
+        <div>
+            <h3>Dành cho khách hàng</h3>
+            <a href="/Account/Profile">Tài khoản của tôi</a>
+            <a href="/cart.html">Giỏ hàng</a>
+            <a href="/Membership">Gói thành viên</a>
+            <a href="/Chat" data-market-chat hidden>Tin nhắn</a>
+        </div>
+
+        <div>
+            <h3>Dành cho đối tác</h3>
+            <a href="/Account/Register">Đăng ký người bán</a>
+            <a href="/Account/Login">Đăng nhập</a>
+            <p>Phát triển gian hàng trực tuyến cùng WASHUP.</p>
+        </div>
+
     </div>
-   </footer>
+
+    <div class="container market-footer-bottom">
+        <p>© 2026 WASHUP – Dự án học phần Nhóm 6.</p>
+        <div class="market-payment-labels">
+            <span>COD</span>
+            <span>VNPay Sandbox</span>
+        </div>
+    </div>
+</footer>
 
   <script src="js/cart.js"></script>
+<script src="/js/marketplace-navigation.js?v=1" defer></script>
 </body>
 </html>
