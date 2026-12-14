@@ -41,6 +41,12 @@ public class Order
     [StringLength(500)]
     public string? CancelReason { get; set; }
 
+    [StringLength(1000)]
+    public string? BeforeWashCondition { get; set; }
+
+    [StringLength(1000)]
+    public string? AfterWashCondition { get; set; }
+
     public User User { get; set; } = null!;
 
     public Shop Shop { get; set; } = null!;
@@ -55,4 +61,3 @@ public class Order
     public ICollection<Payment> Payments { get; set; }
         = new List<Payment>();
 }
-

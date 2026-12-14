@@ -295,3 +295,34 @@
         </div>
     </aside>
 </div>
+
+<div class="upgrade-card">
+    <h2>Tình trạng quần áo</h2>
+    <p>Trước giặt: @(Model.BeforeWashCondition ?? "Chưa ghi nhận")</p>
+    <p>Sau giặt: @(Model.AfterWashCondition ?? "Chưa ghi nhận")</p>
+
+    @if (controllerName == "SellerOrders" &&
+        (Model.Status == "PickedUp" ||
+         Model.Status == "Processing" ||
+         Model.Status == "Delivering"))
+    {
+        <form asp-controller="SellerOrders"
+              asp-action="SaveCondition"
+              asp-route-id="@Model.OrderId"
+              method="post">
+
+            @if (Model.Status == "PickedUp")
+            {
+                <label>Tình trạng trước giặt</label>
+                <textarea name="before" maxlength="1000">@Model.BeforeWashCondition</textarea>
+            }
+            else
+            {
+                <label>Tình trạng sau giặt</label>
+                <textarea name="after" maxlength="1000">@Model.AfterWashCondition</textarea>
+            }
+
+            <button class="btn btn-primary">Lưu tình trạng</button>
+        </form>
+    }
+</div>

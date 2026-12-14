@@ -197,4 +197,48 @@ public class SellerOrdersController : Controller
 
         return RedirectToAction(nameof(Details), new { id });
     }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveCondition(
+        int id, string? before, string? after)
+    {
+        if (!TryGetCurrentUserId(out var sellerId))
+            return Challenge();
+
+        if (!await _db.Users.AnyAsync(x =>
+            x.UserId == sellerId && x.IsActive))
+            return Forbid();
+
+        var order = await _db.Orders
+            .Include(x => x.Shop)
+            .FirstOrDefaultAsync(x =>
+                x.OrderId == id &&
+                x.Shop.OwnerId == sellerId);
+
+        if (order == null) return NotFound();
+
+        if ((before?.Length ?? 0) > 1000 ||
+            (after?.Length ?? 0) > 1000)
+            return BadRequest("Ghi chu qua dai.");
+
+        if (order.Status == "PickedUp")
+        {
+            order.BeforeWashCondition = before?.Trim();
+        }
+        else if (order.Status == "Processing" ||
+                 order.Status == "Delivering")
+        {
+            order.AfterWashCondition = after?.Trim();
+        }
+        else
+        {
+            return BadRequest("Trang thai don khong phu hop.");
+        }
+
+        order.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
 }

@@ -84,3 +84,12 @@
         </a>
     </section>
 }
+
+@if (User.IsInRole("Customer"))
+{
+    <div class="container" style="padding-block:16px;">
+        <a href="/Addresses" class="btn btn-secondary">
+            Sổ địa chỉ giao nhận
+        </a>
+    </div>
+}
