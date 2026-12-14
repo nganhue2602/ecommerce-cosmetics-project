@@ -47,6 +47,12 @@ public class Order
     [StringLength(1000)]
     public string? AfterWashCondition { get; set; }
 
+    [StringLength(100)]
+    public string? BeforeWashImage { get; set; }
+
+    [StringLength(100)]
+    public string? AfterWashImage { get; set; }
+
     public User User { get; set; } = null!;
 
     public Shop Shop { get; set; } = null!;

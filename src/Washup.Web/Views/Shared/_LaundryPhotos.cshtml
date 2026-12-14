@@ -1,0 +1,31 @@
+﻿@model Washup.Web.Models.Order
+
+<div class="laundry-photo-grid">
+    <div>
+        <h3>Ảnh trước giặt</h3>
+        @if (!string.IsNullOrEmpty(Model.BeforeWashImage))
+        {
+            <img src="@Url.Action("ViewImage", "LaundryImages", new { id = Model.OrderId, stage = "before" })"
+                 alt="Tình trạng trước giặt"
+                 loading="lazy" />
+        }
+        else
+        {
+            <p>Chưa có ảnh.</p>
+        }
+    </div>
+
+    <div>
+        <h3>Ảnh sau giặt</h3>
+        @if (!string.IsNullOrEmpty(Model.AfterWashImage))
+        {
+            <img src="@Url.Action("ViewImage", "LaundryImages", new { id = Model.OrderId, stage = "after" })"
+                 alt="Tình trạng sau giặt"
+                 loading="lazy" />
+        }
+        else
+        {
+            <p>Chưa có ảnh.</p>
+        }
+    </div>
+</div>

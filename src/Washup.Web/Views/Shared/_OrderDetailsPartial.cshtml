@@ -326,3 +326,42 @@
         </form>
     }
 </div>
+
+<div class="upgrade-card">
+    <h2>Hình ảnh quần áo</h2>
+
+    <partial name="_LaundryPhotos" model="Model" />
+
+    @if (controllerName == "SellerOrders" &&
+        (Model.Status == "PickedUp" ||
+         Model.Status == "Processing" ||
+         Model.Status == "Delivering"))
+    {
+        var stage = Model.Status == "PickedUp"
+            ? "before" : "after";
+
+        <form asp-controller="LaundryImages"
+              asp-action="Upload"
+              asp-route-id="@Model.OrderId"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="stage" value="@stage" />
+
+            <label>
+                @(stage == "before" ? "Ảnh trước giặt" : "Ảnh sau giặt")
+            </label>
+
+            <input type="file"
+                   name="image"
+                   accept="image/jpeg,image/png,image/webp"
+                   required />
+
+            <small>JPG, PNG hoặc WEBP. Tối đa 5 MB.</small>
+
+            <button class="btn btn-primary">
+                Lưu hình ảnh
+            </button>
+        </form>
+    }
+</div>
