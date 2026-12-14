@@ -35,6 +35,8 @@ public class CartQuoteController : Controller
             : JsonSerializer.Deserialize<List<CartSessionItem>>(json)
                 ?? new List<CartSessionItem>();
 
+        cart = cart.Where(x => x.Selected).ToList();
+
         var ids = cart.Select(x => x.ServiceId).ToList();
 
         var services = await _db.Services
@@ -100,4 +102,3 @@ public class CartQuoteController : Controller
         });
     }
 }
-

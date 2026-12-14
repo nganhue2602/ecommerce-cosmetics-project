@@ -1,0 +1,58 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --washup-font: 'Montserrat', Arial, sans-serif;
+}
+
+html,
+body {
+    font-family: var(--washup-font) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+p, a, label, input, select,
+textarea, button, table, th, td,
+.btn, .main-nav, .header-cta,
+.card-title, .card-text {
+    font-family: var(--washup-font) !important;
+}
+
+h1 {
+    font-weight: 800;
+}
+
+h2, h3 {
+    font-weight: 700;
+}
+
+button, .btn, .main-nav a {
+    font-weight: 600;
+}
+
+input, select, textarea {
+    font-weight: 400;
+}
+
+/* WASHUP STICKY HEADER */
+
+.site-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 1030;
+    background: #ffffff;
+    box-shadow: 0 3px 16px rgba(20,33,61,.07);
+}
+
+html {
+    scroll-padding-top: 100px;
+}
+
+@media (max-width: 768px) {
+    .site-header {
+        top: 0;
+    }
+
+    html {
+        scroll-padding-top: 140px;
+    }
+}

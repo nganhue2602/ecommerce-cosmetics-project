@@ -1,0 +1,124 @@
+﻿.recommendations-section {
+    margin-top: 48px;
+    margin-bottom: 40px;
+}
+.recommendations-section h2 {
+    color: #174c3c;
+    margin-bottom: 10px;
+}
+.recommendations-section > p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.recommendation-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid #dce8df;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(24,76,60,.05);
+    transition: transform .2s;
+}
+.recommendation-card:hover {
+    transform: translateY(-3px);
+}
+.recommendation-icon {
+    display: grid;
+    place-items: center;
+    height: 72px;
+    background: #eaf5ee;
+    border-radius: 12px;
+    font-size: 28px;
+    color: #237a57;
+}
+.recommendation-card h3 {
+    font-size: 16px;
+    color: #174c3c;
+}
+.recommendation-card p {
+    font-size: 13px;
+    color: #64748b;
+}
+.recommendation-card strong {
+    color: #237a57;
+    font-size: 17px;
+}
+.recommendation-card button {
+    margin-top: auto;
+    width: 100%;
+    font-size: 12px;
+}
+.recommendation-link {
+    font-size: 13px;
+    color: #237a57;
+}
+@media (max-width: 900px) {
+    .recommendations-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 400px) {
+    .recommendations-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.recommendation-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.recommendation-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.recommendation-card:hover .recommendation-image img {
+    transform: scale(1.05);
+}
+
+.recommendation-card {
+    gap: 12px;
+    padding: 16px;
+    border-color: #dce5f3;
+}
+
+.recommendation-card h3 {
+    margin: 0;
+    min-height: 44px;
+    line-height: 1.4;
+    color: #14213d;
+}
+
+.recommendation-card p {
+    margin: 0;
+}
+
+.recommendation-card strong {
+    margin-top: 4px;
+    color: #0645ad;
+}
+
+.recommendation-card .btn {
+    border: none;
+    border-radius: 10px;
+    min-height: 44px;
+}
+
+.recommendation-link {
+    color: #0645ad;
+}
