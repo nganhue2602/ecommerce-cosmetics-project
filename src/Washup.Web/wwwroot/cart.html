@@ -138,6 +138,7 @@
 </style>
 <link rel="stylesheet" href="/css/cart-recommendations.css?v=2" />
 <link rel="stylesheet" href="/css/cart-mobile.css?v=1" />
+<link rel="stylesheet" href="/css/header-fix.css?v=1" />
 </head>
 <body>
 
@@ -158,20 +159,22 @@
       <!-- Menu điều hướng chính -->
       <nav class="main-nav" aria-label="Điều hướng chính">
         <a href="/">Trang chủ</a>
-        <a href="shops.html">Tiệm giặt</a>
-        <a href="products.html">Dịch vụ</a>
-        <a href="about.html">Giới thiệu</a>
-      </nav>
+        <a href="/shops.html">Tiệm giặt</a>
+        <a href="/products.html">Dịch vụ</a>
+        <a href="/about.html">Giới thiệu</a>
+
+<a href="/Account/Profile">Tài khoản</a>
+</nav>
 
       <!-- Nút tìm tiệm giặt -->
-      <a class="header-cta" href="shops.html">
+      <a class="header-cta" href="/shops.html">
         Tìm tiệm giặt
         <span aria-hidden="true">↗</span>
       </a>
 
       <!-- Biểu tượng giỏ hàng -->
       <a
-        href="cart.html"
+        href="/cart.html"
         class="nav-cart"
         aria-label="Giỏ hàng"
         title="Giỏ hàng"
@@ -209,7 +212,7 @@
     <!-- HIỂN THỊ TRẠNG THÁI GIỎ HÀNG TRỐNG (EMPTY STATE) KHI CHƯA CÓ DỊCH VỤ -->
     <div id="empty-cart-message" class="empty-box" style="display: none;">
       <p style="font-size: 18px; color: #64748b; margin-bottom: 15px;">Giỏ hàng của bạn hiện đang rỗng!</p>
-      <a href="products.html" style="display: inline-block; padding: 10px 20px; background-color: #0645ad; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Tiếp tục xem dịch vụ</a>
+      <a href="/products.html" style="display: inline-block; padding: 10px 20px; background-color: #0645ad; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Tiếp tục xem dịch vụ</a>
     </div>
 
     <!-- KHUNG BẢNG GIỎ HÀNG (HIỂN THỊ KHI CÓ DỊCH VỤ) -->
