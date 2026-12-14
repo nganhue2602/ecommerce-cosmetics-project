@@ -207,7 +207,7 @@
                 <span>Thanh toán khi nhận hàng (COD)</span>
             </label>
 
-            @if (Configuration["VnPay:Enabled"] == "true")
+            @if (string.Equals(Configuration["VnPay:Enabled"], "true", System.StringComparison.OrdinalIgnoreCase))
 {
 <label class="checkout-payment payment-vnpay">
                 <input asp-for="PaymentMethod"

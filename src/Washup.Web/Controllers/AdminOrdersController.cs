@@ -107,7 +107,7 @@ public class AdminOrdersController : Controller
     public async Task<IActionResult> UpdateStatus(
         int id,
         string newStatus,
-        string? cancelReason = null)
+        string? cancelReason = null, bool codCollected = false)
     {
         var order = await _db.Orders
             .Include(x => x.ShippingDetail)
@@ -116,6 +116,24 @@ public class AdminOrdersController : Controller
 
         if (order == null)
             return NotFound();
+
+        newStatus = OrderStatusHelper.AllStatuses
+            .FirstOrDefault(x => string.Equals(
+                x, newStatus?.Trim(),
+                StringComparison.OrdinalIgnoreCase)) ?? "";
+
+        var unpaidCod = order.Payments
+            .Where(x => x.PaymentMethod == "COD" &&
+                        x.PaymentStatus == "Unpaid")
+            .ToList();
+
+        if (newStatus == "Completed" &&
+            unpaidCod.Any() && !codCollected)
+        {
+            TempData["Error"] =
+                "Vui lòng xác nhận đã thu tiền COD.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         // VNPay fulfillment guard
         var onlinePayments = order.Payments
@@ -142,6 +160,16 @@ public class AdminOrdersController : Controller
         {
             TempData["Error"] = error;
             return RedirectToAction(nameof(Details), new { id });
+        }
+
+        if (newStatus == "Completed" && codCollected)
+        {
+            foreach (var payment in unpaidCod)
+            {
+                payment.PaymentStatus = "Paid";
+                payment.PaidAt = DateTime.UtcNow;
+                payment.UpdatedAt = DateTime.UtcNow;
+            }
         }
 
         await _db.SaveChangesAsync();

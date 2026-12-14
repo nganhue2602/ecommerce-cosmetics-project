@@ -1,0 +1,64 @@
+﻿@model Washup.Web.ViewModels.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ";
+}
+
+<section class="container" style="max-width:720px;padding-block:40px;">
+
+    <a href="/Account/Profile">← Quay lại tài khoản</a>
+
+    <h1 style="margin:20px 0;">Hồ sơ của tôi</h1>
+
+    <p>Cập nhật thông tin để đặt dịch vụ nhanh hơn.</p>
+
+    <form asp-action="EditProfile" method="post"
+          class="profile-edit-form">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             style="color:#dc3545;"></div>
+
+        <label asp-for="FullName">Họ và tên</label>
+        <input asp-for="FullName" required />
+
+        <label asp-for="PhoneNumber">Số điện thoại</label>
+        <input asp-for="PhoneNumber" type="tel" />
+
+        <label asp-for="DefaultAddress">
+            Địa chỉ giao nhận mặc định
+        </label>
+
+        <textarea asp-for="DefaultAddress"
+                  rows="4"></textarea>
+
+        <button class="btn btn-primary" type="submit">
+            Lưu thông tin
+        </button>
+    </form>
+</section>
+
+<style>
+.profile-edit-form {
+    display:grid;
+    gap:14px;
+    padding:24px;
+    margin-top:24px;
+    background:#f7faff;
+    border:1px solid #dce5f3;
+    border-radius:18px;
+}
+.profile-edit-form label {
+    font-weight:600;
+}
+.profile-edit-form input,
+.profile-edit-form textarea {
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:9px;
+    background:white;
+}
+</style>

@@ -120,7 +120,7 @@ public class SellerOrdersController : Controller
     public async Task<IActionResult> UpdateStatus(
         int id,
         string newStatus,
-        string? cancelReason = null)
+        string? cancelReason = null, bool codCollected = false)
     {
         if (!TryGetCurrentUserId(out var sellerId))
             return Challenge();
@@ -136,6 +136,11 @@ public class SellerOrdersController : Controller
 
         if (order.Shop.OwnerId != sellerId)
             return Forbid();
+
+        newStatus = OrderStatusHelper.AllStatuses
+            .FirstOrDefault(x => string.Equals(
+                x, newStatus?.Trim(),
+                StringComparison.OrdinalIgnoreCase)) ?? "";
 
         // VNPay fulfillment guard
         var onlinePayments = order.Payments
@@ -158,10 +163,33 @@ public class SellerOrdersController : Controller
             }
         }
 
+        var unpaidCod = order.Payments
+            .Where(x => x.PaymentMethod == "COD" &&
+                        x.PaymentStatus == "Unpaid")
+            .ToList();
+
+        if (newStatus == "Completed" &&
+            unpaidCod.Any() && !codCollected)
+        {
+            TempData["Error"] =
+                "Vui long xac nhan da thu tien COD.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         if (!OrderStatusHelper.TryApplyTransition(order, newStatus, cancelReason, out var error))
         {
             TempData["Error"] = error;
             return RedirectToAction(nameof(Details), new { id });
+        }
+
+        if (newStatus == "Completed" && codCollected)
+        {
+            foreach (var payment in unpaidCod)
+            {
+                payment.PaymentStatus = "Paid";
+                payment.PaidAt = DateTime.UtcNow;
+                payment.UpdatedAt = DateTime.UtcNow;
+            }
         }
 
         await _db.SaveChangesAsync();

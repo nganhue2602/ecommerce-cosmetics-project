@@ -1,4 +1,4 @@
-@model Washup.Web.Models.Order
+﻿@model Washup.Web.Models.Order
 @using Washup.Web.Services
 
 @{
@@ -272,7 +272,22 @@
                                placeholder="Nhập lý do hủy nếu có..." />
                     </div>
 
-                    <button type="submit" class="btn-sm btn-primary" style="width:100%; padding:10px;">
+                    @if ((controllerName == "SellerOrders" || controllerName == "AdminOrders") &&
+    nextStatuses.Contains("Completed") &&
+    Model.Payments.Any(p =>
+        p.PaymentMethod == "COD" &&
+        p.PaymentStatus == "Unpaid"))
+{
+    <label style="display:flex;align-items:center;gap:10px;margin:16px 0;padding:12px;background:#eef7f1;border-radius:8px;">
+        <input type="checkbox"
+               name="codCollected"
+               value="true"
+               style="width:18px;height:18px;accent-color:#15803d;" />
+        Tôi xác nhận đã thu đủ tiền COD.
+    </label>
+}
+
+<button type="submit" class="btn-sm btn-primary" style="width:100%; padding:10px;">
                         Cập nhật trạng thái
                     </button>
                 </form>
