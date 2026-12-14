@@ -1,4 +1,4 @@
-/* WASHUP - TN04, TN05, TN06: Search, Filter, Sorting */
+﻿/* WASHUP - TN04, TN05, TN06: Search, Filter, Sorting */
 
 (function () {
     'use strict';
@@ -100,6 +100,15 @@
         shops.forEach((name, id) => {
             addOption(shop.control, id, name);
         });
+
+        const requestedShop = new URLSearchParams(
+            window.location.search
+        ).get('shopId');
+
+        if (requestedShop &&
+            shops.has(requestedShop)) {
+            shop.control.value = requestedShop;
+        }
 
         // Bộ lọc 4: Thời gian xử lý
         const processing = createControl(

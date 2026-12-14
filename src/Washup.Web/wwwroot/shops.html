@@ -7,6 +7,11 @@
   <title>Danh sách tiệm giặt | WASHUP</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" type="image/png" href="images/washup-logo-full.png">
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<link rel="stylesheet"
+      href="/css/nearby-shops.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua menu để đến nội dung</a>
@@ -71,93 +76,76 @@
 
 
   <main id="main-content">
+
     <section class="page-hero">
-      <div class="container">
-        <span class="section-kicker">WASHUP · Danh sách tiệm giặt</span>
-        <h1>Khám phá các tiệm giặt</h1>
-        <p>WASHUP kết nối nhiều tiệm giặt để bạn thuận tiện tìm hiểu và lựa chọn.</p>
-        <a class="btn btn-secondary" href="products.html">Xem các dịch vụ <span aria-hidden="true">↗</span></a>
-      </div>
+        <div class="container">
+            <span class="section-kicker">
+                WASHUP - KHAM PHA TIEM GIAT
+            </span>
+
+            <h1>Tiệm giặt gần bạn</h1>
+
+            <p>
+                Khám phá các tiệm giặt trên WASHUP,
+                lựa chọn dịch vụ phù hợp và thuận tiện giao nhận.
+            </p>
+        </div>
     </section>
 
-    <section class="shops-section" aria-labelledby="shops-heading">
-      <div class="container">
-        <div class="shops-heading">
-          <span class="section-kicker">KHÁM PHÁ NHÀ CUNG CẤP</span>
-          <h2 id="shops-heading">Các tiệm giặt trên WASHUP</h2>
-          <p>Khám phá các tiệm giặt minh họa và những dịch vụ được giới thiệu trên nền tảng WASHUP.</p>
+    <section class="nearby-section">
+        <div class="container">
+
+            <div class="nearby-heading">
+                <span class="section-kicker">WASHUP NEAR YOU</span>
+                <h2>Tìm tiệm giặt quanh bạn</h2>
+                <p>Bật định vị để xem những tiệm gần nhất.</p>
+            </div>
+
+            <div class="nearby-toolbar">
+                <button id="nearby-locate"
+                        type="button"
+                        class="btn btn-primary">
+                    Sử dụng vị trí của tôi
+                </button>
+
+                <label for="nearby-radius">Bán kính tìm kiếm</label>
+
+                <select id="nearby-radius" disabled>
+                    <option value="">Tất cả khoảng cách</option>
+                    <option value="1">Trong 1 km</option>
+                    <option value="3">Trong 3 km</option>
+                    <option value="5">Trong 5 km</option>
+                    <option value="10">Trong 10 km</option>
+                </select>
+            </div>
+
+            <p id="nearby-status"
+               class="nearby-status"
+               role="status"
+               aria-live="polite">
+                Đang tải danh sách tiệm...
+            </p>
+
+            <div class="nearby-layout">
+                <div id="nearby-map"
+                     aria-label="Bản đồ vị trí tiệm giặt">
+                </div>
+
+                <div id="nearby-list"
+                     class="nearby-list">
+                </div>
+            </div>
+
+            <p class="nearby-status" style="margin-top:18px">
+                WASHUP không lưu vị trí hiện tại của bạn.
+                Khoảng cách hiển thị chỉ mang tính tham khảo.
+                Các cửa hàng demo sử dụng dữ liệu minh họa.
+            </p>
+
         </div>
-
-        <div class="shops-grid">
-          <!-- TIỆM A -->
-          <article class="shop-card">
-            <img
-              src="images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
-              alt="Hình minh họa dịch vụ giặt sấy"
-              loading="lazy"
-            />
-            <div class="shop-card-body">
-              <span class="shop-tag">GIẶT SẤY THƯỜNG NGÀY</span>
-              <h3>Tiệm minh họa A</h3>
-              <p>Nhóm dịch vụ chăm sóc quần áo thường ngày, phù hợp với nhu cầu sinh hoạt của sinh viên và người đi làm.</p>
-              <h4>Dịch vụ cung cấp</h4>
-              <ul>
-                <li>Giặt sấy quần áo</li>
-                <li>Giặt nhanh</li>
-                <li>Ủi quần áo</li>
-              </ul>
-              <a class="btn btn-primary" href="products.html">Xem danh sách dịch vụ</a>
-            </div>
-          </article>
-
-          <!-- TIỆM B -->
-          <article class="shop-card">
-            <img
-              src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
-              alt="Hình minh họa trang phục được chăm sóc"
-              loading="lazy"
-            />
-            <div class="shop-card-body">
-              <span class="shop-tag">CHĂM SÓC CHUYÊN BIỆT</span>
-              <h3>Tiệm minh họa B</h3>
-              <p>Nhóm dịch vụ dành cho trang phục cần chăm sóc riêng và vệ sinh giày thể thao.</p>
-              <h4>Dịch vụ cung cấp</h4>
-              <ul>
-                <li>Giặt hấp quần áo</li>
-                <li>Vệ sinh giày thể thao</li>
-              </ul>
-              <a class="btn btn-primary" href="products.html">Xem danh sách dịch vụ</a>
-            </div>
-          </article>
-
-          <!-- TIỆM C -->
-          <article class="shop-card">
-            <img
-              src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
-              alt="Hình minh họa chăn ga và đồ gia dụng"
-              loading="lazy"
-            />
-            <div class="shop-card-body">
-              <span class="shop-tag">GIẶT ĐỒ GIA DỤNG</span>
-              <h3>Tiệm minh họa C</h3>
-              <p>Nhóm dịch vụ làm sạch chăn mền, rèm cửa và thú bông trong sinh hoạt gia đình.</p>
-              <h4>Dịch vụ cung cấp</h4>
-              <ul>
-                <li>Giặt chăn mền</li>
-                <li>Giặt rèm cửa</li>
-                <li>Giặt thú bông</li>
-              </ul>
-              <a class="btn btn-primary" href="products.html">Xem danh sách dịch vụ</a>
-            </div>
-          </article>
-        </div>
-
-        <p class="shops-disclaimer">
-          Lưu ý: Tên tiệm, thông tin dịch vụ và hình ảnh được sử dụng để minh họa cho bài tập học phần. Đây không phải danh sách đối tác thực tế của WASHUP.
-        </p>
-      </div>
     </section>
-  </main>
+
+</main>
 
   <!-- FOOTER -->
   <footer class="site-footer">
@@ -170,5 +158,8 @@
   <!-- ĐÃ THÊM: TỆP JAVASCRIPT ĐỒNG BỘ GIỎ HÀNG -->
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="/js/nearby-shops.js"></script>
 </body>
 </html>
