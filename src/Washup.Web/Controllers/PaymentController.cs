@@ -44,7 +44,13 @@ public class PaymentController : Controller
             string.IsNullOrWhiteSpace(hashSecret) ||
             !Uri.TryCreate(baseUrl, UriKind.Absolute, out var gateway) ||
             gateway.Scheme != "https" ||
-            gateway.Host != "sandbox.vnpayment.vn" ||
+            (gateway.Host != "sandbox.vnpayment.vn" &&
+             gateway.Host != "sandbox.vnpaytest.vn") ||
+            gateway.AbsolutePath != "/paymentv2/vpcpay.html" ||
+            !gateway.IsDefaultPort ||
+            !string.IsNullOrEmpty(gateway.UserInfo) ||
+            !string.IsNullOrEmpty(gateway.Query) ||
+            !string.IsNullOrEmpty(gateway.Fragment) ||
             !Uri.TryCreate(returnUrl, UriKind.Absolute, out _))
         {
             return Failure("Cấu hình VNPay Sandbox chưa hợp lệ.");
