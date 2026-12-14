@@ -60,6 +60,21 @@
 
             <div class="checkout-field">
                 <label asp-for="Address">Địa chỉ lấy đồ</label>
+
+@if (ViewBag.SavedAddresses is List<Washup.Web.Models.CustomerAddress> savedAddresses && savedAddresses.Any())
+{
+    <select id="saved-address-select"
+            aria-label="Chọn địa chỉ đã lưu"
+            style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="">Chọn địa chỉ đã lưu</option>
+
+        @foreach (var saved in savedAddresses)
+        {
+            <option value="@saved.Address">@saved.Label - @saved.Address</option>
+        }
+    </select>
+}
+
                 <textarea asp-for="Address"
                           rows="3"
                           placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
@@ -275,6 +290,19 @@
         submitting = false;
         button.disabled = false;
         button.textContent = "Xác nhận đặt hàng";
+    });
+})();
+</script>
+
+<script>
+(function () {
+    const select = document.getElementById("saved-address-select");
+    const address = document.getElementById("Address");
+
+    if (!select || !address) return;
+
+    select.addEventListener("change", function () {
+        if (select.value) address.value = select.value;
     });
 })();
 </script>

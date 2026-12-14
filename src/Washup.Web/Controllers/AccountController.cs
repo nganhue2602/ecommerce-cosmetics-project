@@ -31,7 +31,7 @@ public class AccountController : Controller
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model, bool registerAsSeller = false)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -49,7 +49,7 @@ public class AccountController : Controller
         {
             FullName = model.FullName.Trim(),
             Email = email,
-            Role = "Customer",
+            Role = registerAsSeller ? "Seller" : "Customer",
             CreatedAt = DateTime.UtcNow
         };
 

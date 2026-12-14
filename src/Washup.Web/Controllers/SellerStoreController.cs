@@ -127,4 +127,60 @@ public class SellerStoreController : Controller
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegisterShop(
+        string name, string address, string phone,
+        string? description)
+    {
+        if (!await Active()) return Forbid();
+
+        name = name?.Trim() ?? "";
+        address = address?.Trim() ?? "";
+        phone = phone?.Trim() ?? "";
+
+        if (name.Length == 0 || name.Length > 150 ||
+            address.Length == 0 || address.Length > 300 ||
+            phone.Length == 0 || phone.Length > 15 ||
+            (description?.Length ?? 0) > 1000)
+            return BadRequest("Thông tin tiệm không hợp lệ.");
+
+        _db.Shops.Add(new Shop
+        {
+            OwnerId = CurrentId,
+            ShopName = name,
+            Address = address,
+            Phone = phone,
+            Description = description,
+            IsActive = false,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] =
+            "Đã gửi đăng ký tiệm. Vui lòng chờ Admin duyệt.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> PauseService(int id)
+    {
+        if (!await Active()) return Forbid();
+
+        var service = await _db.Services
+            .FirstOrDefaultAsync(x =>
+                x.ServiceId == id &&
+                x.Shop.OwnerId == CurrentId);
+
+        if (service == null) return NotFound();
+
+        service.IsActive = false;
+        service.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
 }
