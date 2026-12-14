@@ -167,6 +167,8 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/index.html", () => Results.Redirect("/"));
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(
