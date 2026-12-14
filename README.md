@@ -112,3 +112,25 @@ WASHUP is deployed on Railway.
 | Customer | customer@washup.test |
 
 Production demo passwords are provided separately to authorized evaluators.
+
+## VNPay Sandbox Payment
+
+WASHUP supports COD and VNPay Sandbox payments.
+
+### Verified online demonstration
+
+- Test date: December 14, 2026.
+- Deployment platform: Railway.
+- Test order: #21.
+- Payment method: VNPay Sandbox - NCB test card.
+- Service amount: 10,000 VND.
+- Shipping fee: 30,000 VND.
+- Total payment: 40,000 VND.
+- Payment status: Paid.
+- Order status: Pending.
+- Payment status is displayed in order history and order details.
+
+The payment integration is for academic demonstration only.
+No real-money transactions are intended.
+Merchant credentials are stored in environment variables.
+

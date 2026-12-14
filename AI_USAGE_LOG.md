@@ -160,3 +160,26 @@ Việc sử dụng AI trong giai đoạn tiếp theo cần tập trung vào phâ
 - Verification: Local build, automated tests, manual functional testing, database inspection and online testing.
 - Human contribution: Reviewed suggested code, executed commands, resolved integration issues, managed pull requests and configured Railway.
 - Known limitations: VNPay signature verification remains unresolved. Public VNPay payment is disabled pending verification.
+
+## December 14, 2026 - VNPay Sandbox Integration
+
+Contributor: Ngan Hue
+
+AI assistance:
+- Reviewed VNPay payment integration.
+- Assisted with gateway URL validation.
+- Assisted with Callback and IPN verification.
+- Provided deployment and testing instructions.
+
+Human verification:
+- Reviewed and merged PR #100 and PR #101.
+- Tested VNPay Sandbox on Railway.
+- Verified order #21 with a total of 40,000 VND.
+- Confirmed Paid status in order history and order details.
+
+Remaining verification:
+- Online cancellation and failed-payment evidence.
+- Callback and IPN timing investigation.
+
+No merchant secrets are included in this documentation.
+
