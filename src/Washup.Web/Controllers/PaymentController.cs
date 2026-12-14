@@ -178,10 +178,8 @@ public class PaymentController : Controller
         if (string.IsNullOrWhiteSpace(reference))
             return Failure("Thiếu mã tham chiếu giao dịch.");
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
-
         var payment = await _context.Payments
+            .AsNoTracking()
             .Include(x => x.Order)
             .FirstOrDefaultAsync(x =>
                 x.PaymentReference == reference &&
@@ -200,13 +198,89 @@ public class PaymentController : Controller
         if (payment.PaymentStatus == "Paid")
             return View("Success");
 
-        payment.ResponseCode = responseCode;
-        payment.UpdatedAt = DateTime.UtcNow;
+        if (payment.PaymentStatus == "Pending")
+            return Failure(
+                "Giao dịch đang chờ VNPay xác nhận. " +
+                "Vui lòng kiểm tra lại trong lịch sử đơn hàng.");
 
-        if (responseCode == "00" &&
-            transactionStatus == "00" &&
-            !string.IsNullOrWhiteSpace(transactionId))
+        return Failure(
+            payment.ResponseMessage ??
+            "Thanh toán chưa hoàn tất.");
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+
+    public async Task<IActionResult> Ipn()
+    {
+        var secret = _configuration["VnPay:HashSecret"];
+        var tmnCode = _configuration["VnPay:TmnCode"];
+
+        if (string.IsNullOrWhiteSpace(secret) ||
+            string.IsNullOrWhiteSpace(tmnCode))
+            return Json(new { RspCode = "99", Message = "Configuration error" });
+
+        var vnpay = new VnPayLibrary();
+
+        foreach (var pair in Request.Query)
         {
+            if (!pair.Key.StartsWith("vnp_", StringComparison.Ordinal))
+                continue;
+
+            if (pair.Value.Count != 1)
+                return Json(new { RspCode = "97", Message = "Invalid signature" });
+
+            vnpay.AddResponseData(pair.Key, pair.Value.ToString());
+        }
+
+        var signature = Request.Query["vnp_SecureHash"].ToString();
+
+        if (!vnpay.ValidateSignature(signature, secret) ||
+            vnpay.GetResponseData("vnp_TmnCode") != tmnCode)
+            return Json(new { RspCode = "97", Message = "Invalid signature" });
+
+        var reference = vnpay.GetResponseData("vnp_TxnRef");
+
+        if (string.IsNullOrWhiteSpace(reference))
+            return Json(new { RspCode = "01", Message = "Order not found" });
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        var payment = await _context.Payments
+            .Include(x => x.Order)
+            .FirstOrDefaultAsync(x =>
+                x.PaymentReference == reference &&
+                x.PaymentMethod == "VNPay");
+
+        if (payment == null)
+            return Json(new { RspCode = "01", Message = "Order not found" });
+
+        if (!long.TryParse(
+                vnpay.GetResponseData("vnp_Amount"),
+                out var rawAmount) ||
+            rawAmount / 100m != payment.Amount ||
+            payment.Amount != payment.Order.TotalAmount)
+            return Json(new { RspCode = "04", Message = "Invalid amount" });
+
+        if (payment.PaymentStatus != "Pending")
+            return Json(new { RspCode = "02", Message = "Order already confirmed" });
+
+        var responseCode = vnpay.GetResponseData("vnp_ResponseCode");
+        var transactionStatus = vnpay.GetResponseData("vnp_TransactionStatus");
+        var transactionId = vnpay.GetResponseData("vnp_TransactionNo");
+
+        if (responseCode == "00" && transactionStatus == "00")
+        {
+            if (string.IsNullOrWhiteSpace(transactionId))
+                return Json(new { RspCode = "99", Message = "Missing transaction ID" });
+
+            if (await _context.Payments.AnyAsync(x =>
+                x.PaymentId != payment.PaymentId &&
+                x.PaymentMethod == "VNPay" &&
+                x.TransactionId == transactionId))
+                return Json(new { RspCode = "99", Message = "Duplicate transaction" });
+
             payment.PaymentStatus = "Paid";
             payment.TransactionId = transactionId;
             payment.PaidAt = DateTime.UtcNow;
@@ -217,18 +291,16 @@ public class PaymentController : Controller
             payment.PaymentStatus = responseCode == "24"
                 ? "Cancelled" : "Failed";
 
-            payment.ResponseMessage = responseCode == "24"
-                ? "Khách hàng đã hủy giao dịch."
-                : "Thanh toán chưa thành công.";
+            payment.ResponseMessage = "Thanh toán chưa thành công.";
         }
+
+        payment.ResponseCode = responseCode;
+        payment.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        if (payment.PaymentStatus == "Paid")
-            return View("Success");
-
-        return Failure(payment.ResponseMessage);
+        return Json(new { RspCode = "00", Message = "Confirm success" });
     }
 
     private IActionResult Failure(string message)
