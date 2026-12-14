@@ -1,0 +1,33 @@
+﻿@model List<Washup.Web.Models.CustomerAddress>
+@{
+    ViewData["Title"] = "Sổ địa chỉ";
+}
+<section class="container" style="max-width:800px;padding-block:40px;">
+    <a href="/Account/Profile">← Tài khoản</a>
+    <h1>Sổ địa chỉ giao nhận</h1>
+    <form asp-action="Save" method="post" class="upgrade-card">
+        <input type="hidden" name="id" value="0" />
+        <label>Tên địa chỉ</label>
+        <input name="label" maxlength="80" placeholder="Nhà riêng, Văn phòng..." required />
+        <label>Địa chỉ</label>
+        <textarea name="address" maxlength="300" required></textarea>
+        <button class="btn btn-primary">Thêm địa chỉ</button>
+    </form>
+    @foreach (var item in Model)
+    {
+        <div class="upgrade-card">
+            <form asp-action="Save" method="post">
+                <input type="hidden" name="id" value="@item.CustomerAddressId" />
+                <input name="label" value="@item.Label" maxlength="80" required />
+                <textarea name="address" maxlength="300" required>@item.Address</textarea>
+                <button class="btn btn-secondary">Lưu chỉnh sửa</button>
+            </form>
+            <form asp-action="SetDefault" asp-route-id="@item.CustomerAddressId" method="post">
+                <button class="btn btn-primary">Dùng làm địa chỉ mặc định</button>
+            </form>
+            <form asp-action="Delete" asp-route-id="@item.CustomerAddressId" method="post">
+                <button class="btn btn-secondary">Xóa địa chỉ</button>
+            </form>
+        </div>
+    }
+</section>

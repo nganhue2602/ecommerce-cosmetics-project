@@ -49,6 +49,32 @@ namespace Washup.Web.Data.Migrations
                     b.ToTable("AdminReply", (string)null);
                 });
 
+            modelBuilder.Entity("Washup.Web.Models.CustomerAddress", b =>
+                {
+                    b.Property<int>("CustomerAddressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CustomerAddressId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CustomerAddresses");
+                });
+
             modelBuilder.Entity("Washup.Web.Models.HelpfulVote", b =>
                 {
                     b.Property<int>("HelpfulVoteId")
@@ -79,6 +105,14 @@ namespace Washup.Web.Data.Migrations
                     b.Property<int>("OrderId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("AfterWashCondition")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BeforeWashCondition")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("CancelReason")
                         .HasMaxLength(500)
@@ -733,6 +767,17 @@ namespace Washup.Web.Data.Migrations
                     b.Navigation("Admin");
 
                     b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("Washup.Web.Models.CustomerAddress", b =>
+                {
+                    b.HasOne("Washup.Web.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Washup.Web.Models.HelpfulVote", b =>

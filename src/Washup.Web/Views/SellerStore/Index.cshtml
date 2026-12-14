@@ -1,0 +1,61 @@
+﻿@model List<Washup.Web.Models.Service>
+@{
+    ViewData["Title"] = "Tiệm của tôi";
+    var shops = (List<Washup.Web.Models.Shop>)ViewBag.Shops;
+}
+<section class="container" style="padding-block:40px;">
+    <a href="/SellerOrders">← Quản lý đơn hàng</a>
+    <h1>Quản lý tiệm và dịch vụ</h1>
+
+    @foreach (var shop in shops)
+    {
+        <div class="upgrade-card">
+            <h2>@shop.ShopName</h2>
+            <form asp-action="SaveShop" method="post">
+                <input type="hidden" name="id" value="@shop.ShopId" />
+                <label>Tên tiệm</label>
+                <input name="name" value="@shop.ShopName" required />
+                <label>Địa chỉ</label>
+                <input name="address" value="@shop.Address" required />
+                <label>Điện thoại</label>
+                <input name="phone" value="@shop.Phone" required />
+                <label>Mô tả</label>
+                <textarea name="description">@shop.Description</textarea>
+                <button class="btn btn-primary">Lưu thông tin tiệm</button>
+            </form>
+        </div>
+
+        @if (shop.IsActive)
+        {
+            <div class="upgrade-card">
+                <h3>Thêm dịch vụ mới</h3>
+                <form asp-action="SaveService" method="post">
+                    <input type="hidden" name="id" value="0" />
+                    <input type="hidden" name="shopId" value="@shop.ShopId" />
+                    <input name="name" placeholder="Tên dịch vụ" required />
+                    <input name="price" type="number" min="1" step="1" placeholder="Giá" required />
+                    <input name="unit" placeholder="Đơn vị" />
+                    <textarea name="description" placeholder="Mô tả"></textarea>
+                    <button class="btn btn-primary">Thêm dịch vụ</button>
+                </form>
+            </div>
+        }
+
+        @foreach (var service in Model.Where(x => x.ShopId == shop.ShopId))
+        {
+            <div class="upgrade-card">
+                <h3>@service.ServiceName</h3>
+                <form asp-action="SaveService" method="post">
+                    <input type="hidden" name="id" value="@service.ServiceId" />
+                    <input type="hidden" name="shopId" value="@shop.ShopId" />
+                    <input name="name" value="@service.ServiceName" required />
+                    <input name="price" type="number" step="0.01" min="0.01"
+                           value="@service.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
+                    <input name="unit" value="@service.Unit" />
+                    <textarea name="description">@service.Description</textarea>
+                    <button class="btn btn-secondary">Lưu dịch vụ</button>
+                </form>
+            </div>
+        }
+    }
+</section>

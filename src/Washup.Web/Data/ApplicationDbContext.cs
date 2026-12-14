@@ -12,6 +12,8 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
+
     // User and store
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
@@ -202,4 +204,3 @@ public class ApplicationDbContext : DbContext
         }
     }
 }
-
