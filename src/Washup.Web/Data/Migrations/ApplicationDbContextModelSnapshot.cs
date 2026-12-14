@@ -49,6 +49,41 @@ namespace Washup.Web.Data.Migrations
                     b.ToTable("AdminReply", (string)null);
                 });
 
+            modelBuilder.Entity("Washup.Web.Models.ChatMessage", b =>
+                {
+                    b.Property<int>("ChatMessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("FromSeller")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ShopId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ChatMessageId");
+
+                    b.HasIndex("ShopId");
+
+                    b.HasIndex("CustomerId", "ShopId", "ChatMessageId");
+
+                    b.ToTable("ChatMessages");
+                });
+
             modelBuilder.Entity("Washup.Web.Models.CustomerAddress", b =>
                 {
                     b.Property<int>("CustomerAddressId")
@@ -775,6 +810,25 @@ namespace Washup.Web.Data.Migrations
                     b.Navigation("Admin");
 
                     b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("Washup.Web.Models.ChatMessage", b =>
+                {
+                    b.HasOne("Washup.Web.Models.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Washup.Web.Models.Shop", "Shop")
+                        .WithMany()
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Shop");
                 });
 
             modelBuilder.Entity("Washup.Web.Models.CustomerAddress", b =>

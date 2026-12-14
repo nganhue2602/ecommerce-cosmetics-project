@@ -127,6 +127,17 @@
 </div>
 
 <div class="service-detail-actions">
+
+                @if (User.Identity?.IsAuthenticated != true ||
+                     User.IsInRole("Customer"))
+                {
+                    <a asp-controller="Chat"
+                       asp-action="Index"
+                       asp-route-shopId="@service.ShopId"
+                       class="btn btn-secondary">
+                        Chat với tiệm
+                    </a>
+                }
                 <button type="button"
                         class="btn btn-primary"
                         onclick="window.addToCart(@service.ServiceId, Number(document.getElementById('detail-quantity').value))">
@@ -349,11 +360,3 @@
             asp-append-version="true"
             defer></script>
 }
-
-
-
-
-
-
-
-
