@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/css/header-fix.css?v=2" />
 <link rel="stylesheet" href="/css/washup-upgrade.css?v=1" />
 <link rel="stylesheet" href="/css/washup-chat.css" asp-append-version="true" />
+<link rel="stylesheet" href="/css/marketplace-header.css" asp-append-version="true" />
 </head>
 
 <body>
@@ -24,6 +25,7 @@
     </a>
 
     <!-- HEADER -->
+<div class="market-sticky-header">
     <header class="site-header">
         <div class="container header-inner">
 
@@ -107,19 +109,96 @@ else
         </div>
     </header>
 
-    <!-- NOI DUNG RIENG CUA TUNG TRANG -->
+    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ||
+     ViewContext.RouteData.Values["controller"]?.ToString() == "Store" ||
+     ViewContext.RouteData.Values["controller"]?.ToString() == "Services")
+{
+    <div class="market-search-bar">
+        <form action="/products.html" method="get"
+              class="container market-header-search">
+            <input type="search"
+                   name="q"
+                   placeholder="Bạn cần giặt gì hôm nay?"
+                   aria-label="Tìm kiếm dịch vụ hoặc tiệm giặt" />
+            <button type="submit">Tìm kiếm</button>
+        </form>
+    </div>
+}
+
+</div>
+<!-- NOI DUNG RIENG CUA TUNG TRANG -->
     <main id="main-content">
         @RenderBody()
     </main>
 
     <!-- FOOTER -->
-    <footer class="site-footer">
-        <div class="container">
-            <strong>WASHUP</strong>
-            <p>Nền tảng kết nối khách hàng và các tiệm giặt ủi.</p>
-            <p>© 2026 WASHUP – Dự án học phần Nhóm 6.</p>
+    <footer class="site-footer market-footer">
+    <div class="container market-footer-grid">
+
+        <div class="market-footer-brand">
+            <img src="/images/washup-logo-full.png"
+                 alt="WASHUP" />
+
+            <h3>Giặt nhẹ tênh. Sống thảnh thơi.</h3>
+
+            <p>
+                Nền tảng kết nối khách hàng với nhiều tiệm giặt ủi,
+                giúp bạn dễ dàng lựa chọn dịch vụ và đặt lịch giao nhận.
+            </p>
         </div>
-    </footer>
+
+        <div>
+            <h3>Khám phá WASHUP</h3>
+            <a href="/">Trang chủ</a>
+            <a href="/shops.html">Khám phá tiệm giặt</a>
+            <a href="/products.html">Danh mục dịch vụ</a>
+            <a href="/about.html">Về WASHUP</a>
+            <a href="/#home-voucher-list">Ưu đãi hiện có</a>
+        </div>
+
+        <div>
+            <h3>Dành cho khách hàng</h3>
+            <a href="/Account/Profile">Tài khoản của tôi</a>
+
+            @if (User.IsInRole("Customer"))
+            {
+                <a href="/Orders">Đơn hàng của tôi</a>
+                <a href="/Addresses">Sổ địa chỉ</a>
+                <a href="/Chat">Tin nhắn</a>
+            }
+
+            <a href="/cart.html">Giỏ hàng</a>
+        </div>
+
+        <div>
+            <h3>Dành cho đối tác</h3>
+
+            @if (User.IsInRole("Seller"))
+            {
+                <a href="/SellerStore">Quản lý gian hàng</a>
+                <a href="/SellerOrders">Quản lý đơn hàng</a>
+                <a href="/Chat">Tin nhắn khách hàng</a>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a href="/Account/Register">Đăng ký người bán</a>
+                <a href="/Account/Login">Đăng nhập</a>
+            }
+
+            <p>Phát triển gian hàng trực tuyến cùng WASHUP.</p>
+        </div>
+
+    </div>
+
+    <div class="container market-footer-bottom">
+        <p>© 2026 WASHUP – Dự án học phần Nhóm 6.</p>
+
+        <div class="market-payment-labels">
+            <span>COD</span>
+            <span>VNPay Sandbox</span>
+        </div>
+    </div>
+</footer>
 
     <script src="~/js/cart.js" asp-append-version="true"></script>
 
@@ -137,5 +216,6 @@ else
     <script src="/js/washup-chat-badge.js"
             asp-append-version="true" defer></script>
 }
+<script src="/js/market-shop-images.js" asp-append-version="true" defer></script>
 </body>
 </html>

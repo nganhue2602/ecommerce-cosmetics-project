@@ -93,3 +93,12 @@
         </a>
     </div>
 }
+
+@if (User.IsInRole("Customer"))
+{
+    <div class="container" style="padding-block:16px;">
+        <a href="/Membership/MyPlans" class="btn btn-secondary">
+            Gói thành viên của tôi
+        </a>
+    </div>
+}

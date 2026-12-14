@@ -1,4 +1,4 @@
-/* WASHUP - TN02: Dynamic Homepage */
+﻿/* WASHUP - TN02: Dynamic Homepage */
 
 (function () {
 
@@ -440,19 +440,20 @@ loadHomePromotions();
                     Number(a.reviewCount || 0) ||
                     (b.rating ?? -1) - (a.rating ?? -1)
                 )
-                .slice(0, 3);
+                .slice(0, 10);
 
             // Dich vu danh gia cao: chi chon dich vu
             // co diem trung binh tu 4 sao tro len.
 const bestSelling = [...services]
-    .filter(service =>
-        Number(service.soldCount || 0) > 0
-    )
     .sort((a, b) =>
-        Number(b.soldCount) -
-        Number(a.soldCount)
+        Number(b.soldCount || 0) -
+        Number(a.soldCount || 0) ||
+        Number(b.reviewCount || 0) -
+        Number(a.reviewCount || 0) ||
+        Number(b.rating || 0) -
+        Number(a.rating || 0)
     )
-    .slice(0, 3);
+    .slice(0, 10);
 
 renderServices(
     'home-selling-list',
@@ -471,7 +472,7 @@ renderServices(
                     Number(b.reviewCount) -
                     Number(a.reviewCount)
                 )
-                .slice(0, 3);
+                .slice(0, 10);
 
             renderServices(
                 'home-featured-list',

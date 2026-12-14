@@ -57,6 +57,14 @@
         );
 
         search.control.type = 'search';
+
+        const requestedKeyword = new URLSearchParams(
+            window.location.search
+        ).get('q');
+
+        if (requestedKeyword) {
+            search.control.value = requestedKeyword;
+        }
         search.control.placeholder = 'Ví dụ: giặt, ủi, giày...';
 
         // Bộ lọc 1: Danh mục
@@ -202,7 +210,7 @@ addOption(processing.control, '72', 'Trong vòng 72 giờ');
             let result = products.filter(product => {
                 const matchesSearch =
                     normalizeText(product.name).includes(keyword) ||
-                    normalizeText(product.description).includes(keyword);
+                    normalizeText(product.description).includes(keyword) || normalizeText(product.shopName).includes(keyword);
 
                 const matchesCategory =
                     !category.control.value ||

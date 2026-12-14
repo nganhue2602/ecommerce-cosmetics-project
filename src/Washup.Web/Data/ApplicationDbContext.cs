@@ -16,6 +16,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
+    public DbSet<MembershipSubscription> MembershipSubscriptions => Set<MembershipSubscription>();
+
     // User and store
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
