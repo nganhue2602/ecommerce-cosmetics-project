@@ -209,7 +209,56 @@
 
         <aside class="checkout-card checkout-summary">
 
-            <h2>Chi phí đơn hàng</h2>
+
+@if (TempData["CancelSuccess"] != null)
+{
+    <p style="color:#15803d;">
+        @TempData["CancelSuccess"]
+    </p>
+}
+
+@if (TempData["CancelError"] != null)
+{
+    <p style="color:#dc3545;">
+        @TempData["CancelError"]
+    </p>
+}
+
+@if (Model.Status == "Pending" &&
+    Model.Payments.Any() &&
+    Model.Payments.All(p =>
+        p.PaymentMethod == "COD" &&
+        p.PaymentStatus == "Unpaid"))
+{
+    <form asp-controller="Orders"
+          asp-action="Cancel"
+          asp-route-id="@Model.OrderId"
+          method="post"
+          onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');"
+          style="padding:16px;margin-bottom:20px;background:#fff5f5;border:1px solid #fecaca;border-radius:12px;">
+
+        @Html.AntiForgeryToken()
+
+        <label for="cancelReason">
+            Lý do hủy đơn
+        </label>
+
+        <textarea id="cancelReason"
+                  name="cancelReason"
+                  maxlength="300"
+                  rows="3"
+                  placeholder="Nhập lý do nếu có..."
+                  style="width:100%;padding:10px;box-sizing:border-box;margin:10px 0;"></textarea>
+
+        <button type="submit"
+                class="btn"
+                style="background:#dc3545;color:white;border:0;width:100%;">
+            Hủy đơn hàng
+        </button>
+    </form>
+}
+
+<h2>Chi phí đơn hàng</h2>
 
             <div class="checkout-row">
                 <span>Tiền dịch vụ</span>

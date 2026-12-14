@@ -120,7 +120,7 @@ public class CheckoutController : Controller
             return Redirect("/cart.html");
         }
 
-        
+
 
         if (!int.TryParse(
             User.FindFirstValue(ClaimTypes.NameIdentifier),
@@ -144,6 +144,8 @@ public class CheckoutController : Controller
             CheckoutToken = Guid.NewGuid().ToString("N"),
             SelectedIds = string.Join(",", cart.Items.Select(x => x.ServiceId)),
             FullName = user.FullName,
+            PhoneNumber = user.PhoneNumber ?? "",
+            Address = user.DefaultAddress ?? "",
             Cart = cart,
             Shops = shops,
             VoucherCode = shops.Any(x => x.VoucherApplied)
@@ -207,7 +209,7 @@ PrepareView();
         if (cart == null || !cart.Items.Any())
             return Redirect("/cart.html");
 
-        
+
 
         model.Cart = cart;
 
