@@ -324,3 +324,8 @@
     <p>Trước giặt: @(Model.BeforeWashCondition ?? "Chưa ghi nhận")</p>
     <p>Sau giặt: @(Model.AfterWashCondition ?? "Chưa ghi nhận")</p>
 </section>
+
+<section class="container upgrade-card">
+    <h2>Hình ảnh quần áo trước và sau giặt</h2>
+    <partial name="_LaundryPhotos" model="Model" />
+</section>
