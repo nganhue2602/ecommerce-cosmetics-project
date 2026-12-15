@@ -7,7 +7,7 @@ Các công việc chính được tập trung triển khai gồm:
 
 - Rà soát và xây dựng Model `Payment.cs`, định nghĩa cấu trúc bảng dữ liệu thanh toán trong SQLite (`washup.db`) và cấu hình ánh xạ Entity Framework Core trong `ApplicationDbContext.cs`.
 - Tích hợp thành công **Cổng thanh toán VNPay Sandbox** hỗ trợ 02 phương thức thanh toán trong phạm vi MVP: Thanh toán khi nhận hàng (COD) và Thanh toán trực tuyến qua cổng VNPay.
-- Phát triển thư viện xử lý mã hóa bảo mật `VnPayLibrary.cs`, thực hiện chuẩn hóa danh sách tham số \\(vnp\_*\\), băm chữ ký số **HMAC-SHA512** chống gian lận và sửa đổi dữ liệu (Tampering).
+- Phát triển thư viện xử lý mã hóa bảo mật `VnPayLibrary.cs`, thực hiện chuẩn hóa danh sách tham số, băm chữ ký số **HMAC-SHA512** chống gian lận và sửa đổi dữ liệu (Tampering).
 - Xây dựng `PaymentController.cs` để quản lý luồng khởi tạo yêu cầu thanh toán (`CreatePaymentUrl`) và tiếp nhận phản hồi kết quả giao dịch (`Callback`).
 - Quản lý các chuỗi mã xác thực nhạy cảm (`TmnCode`, `HashSecret`) thông qua **biến môi trường (Environment Variables)** tuân thủ tiêu chuẩn an toàn thông tin (NFR-11).
 - Xây dựng cơ chế chống lặp giao dịch (**Idempotency**) xử lý thông báo ngầm IPN (Instant Payment Notification) từ máy chủ VNPay.
