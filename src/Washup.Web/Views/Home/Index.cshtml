@@ -5,42 +5,78 @@
 @section Styles {
     <link rel="stylesheet" href="/css/home-dynamic.css" asp-append-version="true" />
     <link rel="stylesheet" href="/css/marketplace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/hero-floating.css" asp-append-version="true" />
 }
 
 <div class="marketplace-home">
 
-    <section class="market-hero container">
-        <div class="market-hero-copy">
-            <span class="market-kicker">
+    <section class="wu-hero">
+    <div class="wu-stage">
+        <div class="wu-wordmark" aria-hidden="true">
+            WASHUP
+        </div>
+
+        <div class="wu-orbit"></div>
+        <div class="wu-shadow"></div>
+
+        <img class="wu-object wu-washer"
+             src="/images/hero/washer.png"
+             alt="Máy giặt WASHUP" />
+
+        <img class="wu-object wu-spray"
+             src="/images/hero/spray.png" alt="" />
+
+        <img class="wu-object wu-towels"
+             src="/images/hero/towels.png" alt="" />
+
+        <img class="wu-object wu-basket"
+             src="/images/hero/basket.png" alt="" />
+
+        <img class="wu-object wu-detergent"
+             src="/images/hero/detergent.png" alt="" />
+
+        <img class="wu-object wu-peg"
+             src="/images/hero/peg.png" alt="" />
+
+        <img class="wu-object wu-bubble b1"
+             src="/images/hero/bubble.png" alt="" />
+
+        <img class="wu-object wu-bubble b2"
+             src="/images/hero/bubble.png" alt="" />
+
+        <img class="wu-object wu-bubble b3"
+             src="/images/hero/bubble.png" alt="" />
+
+        <img class="wu-object wu-bubble b4"
+             src="/images/hero/bubble.png" alt="" />
+    </div>
+
+    <div class="wu-intro">
+        <div>
+            <span class="wu-kicker">
                 THE LAUNDRY MARKETPLACE
             </span>
 
-            <h1>Giặt nhẹ tênh.<br />
+            <h1>
+                Giặt nhẹ tênh.<br />
                 <span>Sống thảnh thơi.</span>
             </h1>
-
-            <p>
-                Khám phá nhiều tiệm giặt, so sánh dịch vụ
-                và đặt lịch giao nhận trên cùng một nền tảng.
-            </p>
-
-            <a href="/products.html" class="market-button">
-                Khám phá dịch vụ →
-            </a>
-
-            <small>YOUR LAUNDRY. YOUR CHOICE.</small>
         </div>
 
-        <div class="market-hero-image">
-            <img src="/images/marketplace/hero.jpg"
-                 onerror="this.onerror=null;this.src='/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg';"
-                 alt="Dịch vụ giặt ủi WASHUP" />
+        <p>
+            Khám phá nhiều tiệm giặt, so sánh dịch vụ
+            và đặt lịch giao nhận trên cùng một nền tảng.
+        </p>
 
-            <a href="/shops.html" class="market-image-label">
-                Khám phá các tiệm đối tác ↗
-            </a>
-        </div>
-    </section>
+        <a href="/products.html" class="wu-cta">
+            Khám phá dịch vụ →
+        </a>
+
+        <a href="/shops.html" class="wu-partner-link">
+            Khám phá các tiệm đối tác →
+        </a>
+    </div>
+</section>
 
     <section class="container market-categories">
         <a href="/products.html?q=giặt+sấy">

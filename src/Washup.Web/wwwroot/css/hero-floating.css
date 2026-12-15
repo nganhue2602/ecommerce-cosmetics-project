@@ -1,0 +1,528 @@
+/* =================================
+   WASHUP - FLOATING HERO BANNER
+   ================================= */
+
+.wu-hero {
+    width: 100%;
+    background: radial-gradient(
+        ellipse at 50% 45%,
+        #f7fcff 0%,
+        #e4f3ff 50%,
+        #c9e3f7 100%
+    );
+    color: #15335c;
+    overflow: hidden;
+    margin-bottom: 32px;
+}
+
+/* Khung banner */
+
+.wu-hero .wu-stage {
+    position: relative;
+    width: min(100%, 1600px);
+    aspect-ratio: 2.65 / 1;
+    margin: 0 auto;
+    isolation: isolate;
+}
+
+/* Chu WASHUP phia sau */
+
+.wu-hero .wu-wordmark {
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(55px, 17vw, 260px);
+    font-weight: 900;
+    letter-spacing: -0.065em;
+    line-height: 1;
+    white-space: nowrap;
+    color: #14335c;
+    z-index: 1;
+    user-select: none;
+}
+
+/* Hinh anh chuyen dong */
+
+.wu-hero .wu-object {
+    position: absolute;
+    display: block;
+    height: auto;
+    max-width: none;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 3;
+
+    --tilt: 0deg;
+    --lift: -12px;
+
+    animation: wu-float 6s ease-in-out infinite;
+
+    filter: drop-shadow(
+        0 12px 10px rgba(25, 62, 105, 0.15)
+    );
+}
+
+/* May giat trung tam */
+
+.wu-hero .wu-washer {
+    width: 23%;
+    height: 82%;
+    left: 38.5%;
+    top: 5%;
+    z-index: 5;
+
+    --tilt: -2deg;
+    --lift: -10px;
+
+    animation-duration: 6.5s;
+}
+
+/* Chai xit */
+
+.wu-hero .wu-spray {
+    width: 9%;
+    left: 25%;
+    top: 38%;
+
+    --tilt: -5deg;
+
+    animation-delay: -1.5s;
+    animation-duration: 5s;
+}
+
+/* Khan gap */
+
+.wu-hero .wu-towels {
+    width: 12%;
+    left: 18%;
+    top: 65%;
+
+    --tilt: -3deg;
+
+    animation-delay: -2.5s;
+    animation-duration: 7s;
+}
+
+/* Gio quan ao */
+
+.wu-hero .wu-basket {
+    width: 15%;
+    left: 71%;
+    top: 43%;
+
+    --tilt: 4deg;
+
+    animation-delay: -3s;
+    animation-duration: 6s;
+}
+
+/* Chai nuoc giat */
+
+.wu-hero .wu-detergent {
+    width: 9%;
+    left: 63%;
+    top: 62%;
+
+    --tilt: 5deg;
+
+    animation-delay: -1s;
+    animation-duration: 5.5s;
+}
+
+/* Kep quan ao */
+
+.wu-hero .wu-peg {
+    width: 5%;
+    left: 68%;
+    top: 24%;
+
+    animation-delay: -4s;
+    animation-duration: 7s;
+}
+
+/* Bong bong */
+
+.wu-hero .wu-bubble {
+    filter: none;
+    animation-duration: 8s;
+}
+
+.wu-hero .wu-bubble.b1 {
+    width: 3%;
+    left: 23%;
+    top: 51%;
+}
+
+.wu-hero .wu-bubble.b2 {
+    width: 4.5%;
+    left: 33%;
+    top: 65%;
+    animation-delay: -2s;
+}
+
+.wu-hero .wu-bubble.b3 {
+    width: 3.5%;
+    left: 62%;
+    top: 45%;
+    animation-delay: -4s;
+}
+
+.wu-hero .wu-bubble.b4 {
+    width: 2.5%;
+    left: 87%;
+    top: 65%;
+    animation-delay: -6s;
+}
+
+/* Bong do ben duoi may giat */
+
+.wu-hero .wu-shadow {
+    position: absolute;
+    left: 40%;
+    bottom: 5%;
+    width: 20%;
+    height: 4%;
+    background: rgba(40, 85, 130, 0.23);
+    border-radius: 50%;
+    filter: blur(15px);
+    z-index: 2;
+}
+
+/* Vong sang trang tri */
+
+.wu-hero .wu-orbit {
+    position: absolute;
+    left: 13%;
+    top: 43%;
+    width: 74%;
+    height: 36%;
+    border: 1.5px solid rgba(255,255,255,.8);
+    border-radius: 50%;
+    transform: rotate(-7deg);
+    z-index: 2;
+}
+
+/* Hieu ung troi noi */
+
+@keyframes wu-float {
+    0%, 100% {
+        transform:
+            translateY(0)
+            rotate(var(--tilt));
+    }
+
+    50% {
+        transform:
+            translateY(var(--lift))
+            rotate(calc(var(--tilt) + 3deg));
+    }
+}
+
+/* Slogan ben duoi banner */
+
+.wu-hero .wu-intro {
+    width: min(90%, 1320px);
+    margin: 0 auto;
+    padding: 20px 0 40px;
+
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto;
+    align-items: center;
+    gap: 24px 32px;
+}
+
+.wu-hero .wu-kicker {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    font-weight: 700;
+    color: #15335c;
+}
+
+.wu-hero .wu-intro h1 {
+    margin: 12px 0 0;
+    font-size: clamp(26px, 3.2vw, 48px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: #15335c;
+}
+
+.wu-hero .wu-intro h1 span {
+    color: #2878d4;
+}
+
+.wu-hero .wu-intro p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #375779;
+}
+
+/* Nut kham pha dich vu */
+
+.wu-hero .wu-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 26px;
+    border-radius: 50px;
+    background: #15335c;
+    color: white !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .25s;
+}
+
+.wu-hero .wu-cta:hover {
+    background: #2878d4;
+}
+
+.wu-hero .wu-partner-link {
+    grid-column: 3;
+    justify-self: center;
+    color: #15335c;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .wu-hero .wu-intro {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .wu-hero .wu-partner-link {
+        grid-column: auto;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+    .wu-hero .wu-stage {
+        aspect-ratio: 1.65 / 1;
+    }
+
+    .wu-hero .wu-wordmark {
+        font-size: 18vw;
+        top: 43%;
+    }
+
+    .wu-hero .wu-washer {
+        width: 34%;
+        height: 78%;
+        left: 33%;
+        top: 8%;
+    }
+
+    .wu-hero .wu-spray {
+        width: 12%;
+        left: 17%;
+    }
+
+    .wu-hero .wu-towels {
+        width: 16%;
+        left: 9%;
+    }
+
+    .wu-hero .wu-basket {
+        width: 19%;
+        left: 74%;
+    }
+
+    .wu-hero .wu-detergent {
+        width: 11%;
+        left: 68%;
+    }
+
+    .wu-hero .wu-intro {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding-bottom: 30px;
+        text-align: center;
+    }
+
+    .wu-hero .wu-cta {
+        justify-self: center;
+    }
+
+    .wu-hero .wu-partner-link {
+        grid-column: 1;
+    }
+}
+
+/* Ho tro nguoi dung han che chuyen dong */
+
+@media (prefers-reduced-motion: reduce) {
+    .wu-hero .wu-object {
+        animation: none;
+        transform: rotate(var(--tilt));
+    }
+}
+/* Smooth floating loop */
+
+.wu-hero .wu-object {
+    --lift: -16px;
+    --sway: 5px;
+
+    animation-name: wu-gentle-float;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: normal;
+    will-change: transform;
+}
+
+/* Main washing machine */
+
+.wu-hero .wu-washer {
+    --lift: -14px;
+    --sway: 3px;
+
+    animation-duration: 5s;
+}
+
+/* Individual floating icons */
+
+.wu-hero .wu-spray {
+    animation-duration: 4.5s;
+    animation-delay: -1s;
+}
+
+.wu-hero .wu-towels {
+    animation-duration: 5.5s;
+    animation-delay: -2s;
+}
+
+.wu-hero .wu-basket {
+    animation-duration: 6s;
+    animation-delay: -3s;
+}
+
+.wu-hero .wu-detergent {
+    animation-duration: 4.8s;
+    animation-delay: -1.5s;
+}
+
+.wu-hero .wu-peg {
+    animation-duration: 4s;
+    animation-delay: -2.5s;
+}
+
+.wu-hero .wu-bubble {
+    --lift: -22px;
+    --sway: 7px;
+
+    animation-duration: 6s;
+}
+
+/* Continuous floating movement */
+
+@keyframes wu-gentle-float {
+    0%, 100% {
+        transform: translate(0, 0)
+                   rotate(var(--tilt));
+    }
+
+    25% {
+        transform: translate(var(--sway), -7px)
+                   rotate(calc(var(--tilt) + 1deg));
+    }
+
+    50% {
+        transform: translate(0, var(--lift))
+                   rotate(calc(var(--tilt) + 2deg));
+    }
+
+    75% {
+        transform: translate(calc(var(--sway) * -1), -7px)
+                   rotate(calc(var(--tilt) - 1deg));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wu-hero .wu-object {
+        animation: none;
+        transform: rotate(var(--tilt));
+    }
+}
+/* FORCE FLOATING ANIMATION */
+
+.wu-hero .wu-stage img.wu-object {
+    animation: washup-floating-v3 3s ease-in-out infinite !important;
+    animation-play-state: running !important;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.wu-hero .wu-stage img.wu-washer {
+    animation-duration: 4s !important;
+}
+
+.wu-hero .wu-stage img.wu-spray {
+    animation-delay: -0.8s !important;
+}
+
+.wu-hero .wu-stage img.wu-towels {
+    animation-delay: -1.5s !important;
+}
+
+.wu-hero .wu-stage img.wu-basket {
+    animation-delay: -2s !important;
+}
+
+.wu-hero .wu-stage img.wu-detergent {
+    animation-delay: -1.2s !important;
+}
+
+.wu-hero .wu-stage img.wu-peg {
+    animation-delay: -2.5s !important;
+}
+
+.wu-hero .wu-stage img.wu-bubble {
+    animation-duration: 4.5s !important;
+}
+
+@keyframes washup-floating-v3 {
+    0%, 100% {
+        transform: translateY(0) rotate(-2deg);
+    }
+
+    50% {
+        transform: translateY(-20px) rotate(2deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wu-hero .wu-stage img.wu-object {
+        animation: none !important;
+    }
+}
+/* Gentle floating animation */
+
+@media (prefers-reduced-motion: no-preference) {
+    .wu-hero .wu-stage img.wu-object {
+        animation-name: wu-final-float !important;
+        animation-duration: 5s !important;
+        animation-timing-function: ease-in-out !important;
+        animation-iteration-count: infinite !important;
+    }
+
+    .wu-hero .wu-stage img.wu-washer {
+        animation-duration: 6s !important;
+    }
+}
+
+@keyframes wu-final-float {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-6px) rotate(0.5deg);
+    }
+}
