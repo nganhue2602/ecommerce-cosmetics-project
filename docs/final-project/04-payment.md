@@ -47,7 +47,7 @@ Chức năng đóng gói dữ liệu giao dịch hoàn toàn phía Server (Backe
 
 Chức năng tiếp nhận phản hồi từ cổng VNPay khi trình duyệt khách hàng chuyển hướng về địa chỉ `/Payment/Callback`:
 
-- Trích xuất toàn bộ tham số phản hồi \\(vnp\_*\\), tự băm lại HMAC-SHA512 phía Server để đối soát chữ ký số `vnp_SecureHash`.
+- Trích xuất toàn bộ tham số phản hồi, tự băm lại HMAC-SHA512 phía Server để đối soát chữ ký số `vnp_SecureHash`.
 - **Trường hợp chữ ký KHÔNG hợp lệ (Invalid Checksum):** Cảnh báo giả mạo, **tuyệt đối giữ nguyên CSDL ở trạng thái `Pending`** và trả về thông báo lỗi.
 - **Trường hợp chữ ký HỢP LỆ:** Đối soát mã kết quả `vnp_ResponseCode`:
   - Mã **`00`**: Giao dịch thành công \\(\rightarrow\\) Cập nhật `PaymentStatus = Paid` và lưu mã giao dịch `vnp_TransactionNo`.
