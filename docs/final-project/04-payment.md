@@ -1,8 +1,6 @@
 
 ## 1. Mục tiêu
 
-Trong quá trình xây dựng hệ thống thương mại điện tử dịch vụ giặt ủi WASHUP theo mô hình **Sàn thương mại điện tử dịch vụ trung gian (Multi-vendor Service Marketplace)**, tôi phụ trách nghiên cứu, thiết kế và phát triển phân hệ **Thanh toán (Payment)**.
-
 Mục tiêu chính là tự động hóa quy trình xác nhận giao dịch tài chính cho đơn hàng, nâng cao trải nghiệm người dùng, đảm bảo tính minh bạch giữa khách hàng, chủ tiệm giặt và sàn WASHUP; đồng thời đáp ứng yêu cầu bắt buộc của đồ án môn học về việc tích hợp cổng thanh toán trực tuyến thử nghiệm (**VNPay Sandbox**).
 
 Các công việc chính được tập trung triển khai gồm:
