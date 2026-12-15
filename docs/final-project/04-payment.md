@@ -30,8 +30,8 @@ Chức năng thanh toán COD cho phép khách hàng thanh toán trực tiếp b�
 Chức năng cho phép khách hàng thực hiện giao dịch thử nghiệm thông qua cổng VNPay Sandbox bằng tài khoản thẻ nội địa ngân hàng NCB giả lập:
 
 - Tiếp nhận yêu cầu thanh toán trực tuyến từ giỏ hàng / trang Checkout.
-- Tự động quy đổi mệnh giá tiền tệ sang đơn vị Đồng nhân với \\(100\\) theo chuẩn API VNPay 2.1.0 (ví dụ: \\(60.000 \text{ VNĐ} \rightarrow 6.000.000\\)).
-- Chuyển hướng người dùng sang giao diện cổng thanh toán an toàn `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`.
+- Tự động quy đổi mệnh giá tiền tệ sang đơn vị Đồng nhân với 100 theo chuẩn API VNPay 2.1.0
+- Chuyển hướng người dùng sang giao diện cổng thanh toán an toàn `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html.
 - Hỗ trợ tài khoản thẻ kiểm thử: Ngân hàng NCB (`9704198526191432198`, ngày phát hành `07/15`, OTP `123456`).
 
 ### 2.3. Khởi tạo yêu cầu thanh toán (Payment Request Generation)
