@@ -1,4 +1,5 @@
-﻿@model Washup.Web.ViewModels.CheckoutViewModel
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@model Washup.Web.ViewModels.CheckoutViewModel
 
 @{
     ViewData["Title"] = "Đặt dịch vụ";
@@ -59,6 +60,21 @@
 
             <div class="checkout-field">
                 <label asp-for="Address">Địa chỉ lấy đồ</label>
+
+@if (ViewBag.SavedAddresses is List<Washup.Web.Models.CustomerAddress> savedAddresses && savedAddresses.Any())
+{
+    <select id="saved-address-select"
+            aria-label="Chọn địa chỉ đã lưu"
+            style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="">Chọn địa chỉ đã lưu</option>
+
+        @foreach (var saved in savedAddresses)
+        {
+            <option value="@saved.Address">@saved.Label - @saved.Address</option>
+        }
+    </select>
+}
+
                 <textarea asp-for="Address"
                           rows="3"
                           placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
@@ -175,6 +191,7 @@
 
             <input asp-for="VoucherCode" type="hidden" />
                 <input asp-for="CheckoutToken" type="hidden" />
+                <input asp-for="SelectedIds" type="hidden" />
 
             @if (!string.IsNullOrEmpty(Model.VoucherCode))
             {
@@ -205,20 +222,22 @@
                 <span>Thanh toán khi nhận hàng (COD)</span>
             </label>
 
-            <label class="checkout-payment payment-vnpay">
-                <input type="radio"
-                       name="PaymentMethod"
-                       value="VNPay"
-                       disabled />
+            @if (string.Equals(Configuration["VnPay:Enabled"], "true", System.StringComparison.OrdinalIgnoreCase))
+{
+<label class="checkout-payment payment-vnpay">
+                <input asp-for="PaymentMethod"
+                       type="radio"
+                       value="VNPay" />
 
                 <span>
                     <strong>VNPay</strong>
                     <small>
                         Thanh toán trực tuyến qua VNPay Sandbox.
-                        Đang hoàn thiện tích hợp.
+                        Thanh toán riêng cho từng đơn hàng sau khi đặt dịch vụ.
                     </small>
                 </span>
             </label>
+}
 
             <span asp-validation-for="PaymentMethod"
       class="checkout-error"></span>
@@ -275,7 +294,15 @@
 })();
 </script>
 
+<script>
+(function () {
+    const select = document.getElementById("saved-address-select");
+    const address = document.getElementById("Address");
 
+    if (!select || !address) return;
 
-
-
+    select.addEventListener("change", function () {
+        if (select.value) address.value = select.value;
+    });
+})();
+</script>

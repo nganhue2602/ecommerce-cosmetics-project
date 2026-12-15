@@ -1,0 +1,132 @@
+﻿.nearby-section {
+    padding: 48px 0 64px;
+    background: #f5f9f6;
+}
+
+.nearby-heading {
+    margin-bottom: 24px;
+}
+
+.nearby-heading h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    color: #174c3c;
+    margin: 8px 0;
+}
+
+.nearby-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.nearby-toolbar select {
+    padding: 12px 16px;
+    border: 1px solid #cddfd4;
+    border-radius: 12px;
+    background: white;
+    color: #174c3c;
+}
+
+.nearby-status {
+    color: #52685e;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.nearby-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+#nearby-map {
+    width: 100%;
+    height: 510px;
+    border-radius: 20px;
+    border: 1px solid #dce8df;
+    background: #e8f0ea;
+    z-index: 1;
+}
+
+.nearby-list {
+    display: grid;
+    gap: 16px;
+    max-height: 510px;
+    overflow-y: auto;
+}
+
+.nearby-card {
+    padding: 22px;
+    background: white;
+    border: 1px solid #dce8df;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(24,76,60,.05);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.nearby-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(24,76,60,.10);
+}
+
+.nearby-card h3 {
+    color: #174c3c;
+    margin: 10px 0;
+    font-size: 20px;
+}
+
+.nearby-card p {
+    color: #52685e;
+    font-size: 14px;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.nearby-distance {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #e5f3e9;
+    color: #216744;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nearby-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.nearby-empty {
+    padding: 24px;
+    background: white;
+    border-radius: 16px;
+    color: #52685e;
+}
+
+@media (max-width: 768px) {
+    .nearby-section {
+        padding: 30px 0;
+    }
+
+    .nearby-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #nearby-map {
+        height: 320px;
+    }
+
+    .nearby-list {
+        max-height: none;
+    }
+
+    .nearby-toolbar > * {
+        width: 100%;
+    }
+}

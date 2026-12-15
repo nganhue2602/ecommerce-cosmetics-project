@@ -73,7 +73,15 @@
                 (!appliedCode || data.voucherApplied);
 
             if (checkoutButton)
+                {
                 checkoutButton.disabled = !checkoutReady;
+
+                const count = (window.getCart?.() || [])
+                    .filter(x => x.selected !== false).length;
+
+                checkoutButton.textContent =
+                    "Tiến hành đặt hàng (" + count + ")";
+            }
 
             shipping.textContent = money(data.shippingFee);
             discount.textContent = money(data.discount);
@@ -133,5 +141,3 @@
         refreshQuote
     );
 })();
-
-

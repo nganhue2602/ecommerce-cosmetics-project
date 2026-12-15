@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Tin nhắn";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="/css/washup-chat.css" asp-append-version="true" />
+}
+
+<section class="container chat-page">
+    <h1>Tin nhắn WASHUP</h1>
+    <p>Trao đổi trực tiếp về dịch vụ và lịch giao nhận.</p>
+
+    <div id="washup-chat"
+         class="chat-shell"
+         data-shop="@ViewBag.ShopId"
+         data-customer="@ViewBag.CustomerId">
+
+        <aside class="chat-sidebar">
+            <h3>Cuộc trò chuyện</h3>
+            <div id="chat-threads"></div>
+        </aside>
+
+        <div class="chat-main">
+            <header class="chat-top">
+                <strong id="chat-name">
+                    Chọn một cuộc trò chuyện
+                </strong>
+            </header>
+
+            <div id="chat-messages"
+                 class="chat-messages"
+                 role="log"
+                 aria-live="polite"></div>
+
+            <p id="chat-error" role="alert"></p>
+
+            <form id="chat-form" class="chat-form">
+                @Html.AntiForgeryToken()
+
+                <textarea id="chat-input"
+                          placeholder="Nhập tin nhắn..."
+                          maxlength="2000"
+                          aria-label="Nội dung tin nhắn"
+                          rows="2"
+                          required
+                          disabled></textarea>
+
+                <button id="chat-send"
+                        type="submit"
+                        class="btn btn-primary"
+                        disabled>
+                    Gửi
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/washup-chat.js" asp-append-version="true" defer></script>
+}

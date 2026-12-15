@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -35,20 +35,26 @@
       background-color: #0056b3;
     }
   </style>
+<link rel="stylesheet" href="/css/washup-font.css" />
+<link rel="stylesheet" href="/css/header-fix.css?v=2" />
+<link rel="stylesheet" href="/css/marketplace-header.css?v=7" />
+<link rel="stylesheet" href="/css/marketplace-navigation.css?v=1" />
+<link rel="stylesheet" href="/css/washup-chat.css" />
 </head>
 
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua menu để đến nội dung</a>
 
-  
+
 <!-- HEADER -->
+<div class="market-sticky-header">
 <header class="site-header">
   <div class="container header-inner">
 
     <!-- Logo -->
-    <a class="brand" href="index.html" aria-label="WASHUP – Về trang chủ">
+    <a class="brand" href="/" aria-label="WASHUP – Về trang chủ">
       <img
-        src="images/washup-logo-wordmark.png"
+        src="images/washup-logo-full.png"
         width="176"
         height="52"
         alt="WASHUP"
@@ -57,21 +63,23 @@
 
     <!-- Menu điều hướng chính -->
     <nav class="main-nav" aria-label="Điều hướng chính">
-      <a href="index.html">Trang chủ</a>
-      <a href="shops.html">Tiệm giặt</a>
-      <a href="products.html">Dịch vụ</a>
-      <a href="about.html">Giới thiệu</a>
-    </nav>
+      <a href="/">Trang chủ</a>
+      <a href="/shops.html">Tiệm giặt</a>
+      <a href="/products.html">Dịch vụ</a>
+      <a href="/about.html">Giới thiệu</a>
+
+<a href="/Account/Profile">Tài khoản</a>
+</nav>
 
     <!-- Nút tìm tiệm giặt -->
-    <a class="header-cta" href="shops.html">
+    <a class="header-cta" href="/shops.html">
       Tìm tiệm giặt
       <span aria-hidden="true">↗</span>
     </a>
 
     <!-- Biểu tượng giỏ hàng -->
     <a
-      href="cart.html"
+      href="/cart.html"
       class="nav-cart"
       aria-label="Giỏ hàng"
       title="Giỏ hàng"
@@ -97,6 +105,17 @@
 
   </div>
 </header>
+<div class="market-search-bar">
+    <form action="/products.html" method="get"
+          class="container market-header-search">
+        <input type="search"
+               name="q"
+               placeholder="Bạn cần giặt gì hôm nay?"
+               aria-label="Tìm kiếm dịch vụ" />
+        <button type="submit">Tìm kiếm</button>
+    </form>
+</div>
+</div>
 
 
   <main id="main-content">
@@ -331,7 +350,7 @@
 
         <div class="products-grid products-grid-featured">
           <article class="product-card">
-            <a class="product-image-link" href="shops.html">
+            <a class="product-image-link" href="/shops.html">
               <img
                 src="images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
                 alt="Quần áo sạch trong giỏ giặt"
@@ -347,13 +366,13 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Giá theo tiệm</p>
-                <a class="product-link" href="shops.html">Tìm tiệm áp dụng →</a>
+                <a class="product-link" href="/shops.html">Tìm tiệm áp dụng →</a>
               </div>
             </div>
           </article>
 
           <article class="product-card">
-            <a class="product-image-link" href="shops.html">
+            <a class="product-image-link" href="/shops.html">
               <img
                 src="https://images.unsplash.com/photo-1489274495757-95c7c837b101?auto=format&amp;fit=crop&amp;w=700&amp;q=80"
                 alt="Combo giặt sấy kết hợp ủi đồ"
@@ -369,13 +388,13 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Giá theo tiệm</p>
-                <a class="product-link" href="shops.html">Tìm tiệm áp dụng →</a>
+                <a class="product-link" href="/shops.html">Tìm tiệm áp dụng →</a>
               </div>
             </div>
           </article>
 
           <article class="product-card">
-            <a class="product-image-link" href="shops.html">
+            <a class="product-image-link" href="/shops.html">
               <img
                 src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&amp;fit=crop&amp;w=700&amp;q=80"
                 alt="Chăn ga trên giường"
@@ -391,7 +410,7 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Giá theo tiệm</p>
-                <a class="product-link" href="shops.html">Tìm tiệm áp dụng →</a>
+                <a class="product-link" href="/shops.html">Tìm tiệm áp dụng →</a>
               </div>
             </div>
           </article>
@@ -421,7 +440,7 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Theo giá gói</p>
-                <a class="product-link" href="shops.html">Tìm hiểu thêm →</a>
+                <a class="product-link" href="/Membership?type=monthly">Tìm hiểu thêm</a>
               </div>
             </div>
           </article>
@@ -436,7 +455,7 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Theo giá gói</p>
-                <a class="product-link" href="shops.html">Tìm hiểu thêm →</a>
+                <a class="product-link" href="/Membership?type=visits">Tìm hiểu thêm</a>
               </div>
             </div>
           </article>
@@ -451,7 +470,7 @@
               </p>
               <div class="product-bottom">
                 <p class="product-price">Theo giá gói</p>
-                <a class="product-link" href="shops.html">Tìm hiểu thêm →</a>
+                <a class="product-link" href="/Membership?type=family">Tìm hiểu thêm</a>
               </div>
             </div>
           </article>
@@ -472,30 +491,64 @@
           <h2>Bắt đầu với tiệm giặt phù hợp</h2>
           <p>Khám phá các tiệm đối tác và tìm dịch vụ dành cho bạn.</p>
         </div>
-        <a class="btn" href="shops.html">Khám phá tiệm giặt →</a>
+        <a class="btn" href="/shops.html">Khám phá tiệm giặt →</a>
       </div>
     </section>
 
   </main>
 
   <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>WASHUP</strong>
-        <p>Nền tảng kết nối khách hàng và các tiệm giặt ủi.</p>
-      </div>
-      <p class="footer-note">
-        Giao diện minh họa cho bài tập HTML5, CSS3 &amp; JavaScript · Buổi 3
-      </p>
+  <footer class="site-footer market-footer">
+    <div class="container market-footer-grid">
+
+        <div class="market-footer-brand">
+            <img src="/images/washup-logo-full.png"
+                 alt="WASHUP" />
+            <h3>Giặt nhẹ tênh. Sống thảnh thơi.</h3>
+            <p>Nền tảng kết nối khách hàng với nhiều tiệm giặt ủi.</p>
+        </div>
+
+        <div>
+            <h3>Khám phá WASHUP</h3>
+            <a href="/">Trang chủ</a>
+            <a href="/shops.html">Khám phá tiệm giặt</a>
+            <a href="/products.html">Danh mục dịch vụ</a>
+            <a href="/about.html">Về WASHUP</a>
+            <a href="/#home-voucher-list">Ưu đãi hiện có</a>
+        </div>
+
+        <div>
+            <h3>Dành cho khách hàng</h3>
+            <a href="/Account/Profile">Tài khoản của tôi</a>
+            <a href="/cart.html">Giỏ hàng</a>
+            <a href="/Membership">Gói thành viên</a>
+            <a href="/Chat" data-market-chat hidden>Tin nhắn</a>
+        </div>
+
+        <div>
+            <h3>Dành cho đối tác</h3>
+            <a href="/Account/Register">Đăng ký người bán</a>
+            <a href="/Account/Login">Đăng nhập</a>
+            <p>Phát triển gian hàng trực tuyến cùng WASHUP.</p>
+        </div>
+
     </div>
-  </footer>
+
+    <div class="container market-footer-bottom">
+        <p>© 2026 WASHUP – Dự án học phần Nhóm 6.</p>
+        <div class="market-payment-labels">
+            <span>COD</span>
+            <span>VNPay Sandbox</span>
+        </div>
+    </div>
+</footer>
 
   <!-- JAVASCRIPT -->
   <script src="js/products.js" defer></script>
   <script src="js/common.js" defer></script>
-  <script src="js/catalog.js" defer></script>
-  <script src="js/catalog-filters.js" defer></script>
-  <script src="js/cart.js" defer></script>
+  <script src="js/catalog.js?v=20261213" defer></script>
+  <script src="js/catalog-filters.js?v=20261213" defer></script>
+  <script src="js/cart.js?v=20261213" defer></script>
+<script src="/js/marketplace-navigation.js?v=1" defer></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ public class CheckoutController : Controller
         _multiShop = multiShop;
     }
 
-    private async Task<CartViewModel?> GetCartAsync()
+    private async Task<CartViewModel?> GetCartAsync(string? selectedIds = null)
     {
         var json = HttpContext.Session.GetString("WashupCart");
 
@@ -35,6 +35,30 @@ public class CheckoutController : Controller
             ? new List<CartSessionItem>()
             : JsonSerializer.Deserialize<List<CartSessionItem>>(json)
                 ?? new List<CartSessionItem>();
+
+        if (selectedIds == null)
+        {
+            cart = cart.Where(x => x.Selected).ToList();
+        }
+        else
+        {
+            var idsToBuy = new HashSet<int>();
+
+            foreach (var value in selectedIds.Split(','))
+            {
+                if (!int.TryParse(value, out var id) || id <= 0)
+                    return null;
+
+                idsToBuy.Add(id);
+            }
+
+            if (idsToBuy.Any(id =>
+                !cart.Any(x => x.ServiceId == id)))
+                return null;
+
+            cart = cart.Where(x =>
+                idsToBuy.Contains(x.ServiceId)).ToList();
+        }
 
         var ids = cart.Select(x => x.ServiceId).ToList();
 
@@ -73,8 +97,19 @@ public class CheckoutController : Controller
         return model;
     }
 
-    private void PrepareView()
+    private async Task PrepareView()
     {
+        if (int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var addressUserId))
+        {
+            ViewBag.SavedAddresses = await _db.CustomerAddresses
+                .AsNoTracking()
+                .Where(x => x.UserId == addressUserId)
+                .OrderBy(x => x.Label)
+                .ToListAsync();
+        }
+
         ViewBag.PickupTimeSlots = new[]
         {
             "08:00 - 10:00",
@@ -96,7 +131,7 @@ public class CheckoutController : Controller
             return Redirect("/cart.html");
         }
 
-        
+
 
         if (!int.TryParse(
             User.FindFirstValue(ClaimTypes.NameIdentifier),
@@ -118,7 +153,10 @@ public class CheckoutController : Controller
         var model = new CheckoutViewModel
         {
             CheckoutToken = Guid.NewGuid().ToString("N"),
+            SelectedIds = string.Join(",", cart.Items.Select(x => x.ServiceId)),
             FullName = user.FullName,
+            PhoneNumber = user.PhoneNumber ?? "",
+            Address = user.DefaultAddress ?? "",
             Cart = cart,
             Shops = shops,
             VoucherCode = shops.Any(x => x.VoucherApplied)
@@ -132,7 +170,7 @@ public class CheckoutController : Controller
             shops.Where(x => !string.IsNullOrEmpty(x.VoucherMessage))
                 .Select(x => x.ShopName + ": " + x.VoucherMessage));
 
-PrepareView();
+await PrepareView();
 
         return View(model);
     }
@@ -140,7 +178,7 @@ PrepareView();
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PlaceOrder(
-        [Bind("FullName,PhoneNumber,Address,Note,PickupDate,PickupTimeSlot,VoucherCode,PaymentMethod,CheckoutToken")]
+        [Bind("FullName,PhoneNumber,Address,Note,PickupDate,PickupTimeSlot,VoucherCode,PaymentMethod,CheckoutToken,SelectedIds")]
         CheckoutViewModel model)
     {
         if (!int.TryParse(
@@ -177,12 +215,12 @@ PrepareView();
         }
 
 
-        var cart = await GetCartAsync();
+        var cart = await GetCartAsync(model.SelectedIds);
 
         if (cart == null || !cart.Items.Any())
             return Redirect("/cart.html");
 
-        
+
 
         model.Cart = cart;
 
@@ -224,7 +262,17 @@ PrepareView();
             }
         }
 
-        if (model.PaymentMethod != "COD")
+        if (model.PaymentMethod == "VNPay" &&
+            !HttpContext.RequestServices
+                .GetRequiredService<IConfiguration>()
+                .GetValue<bool>("VnPay:Enabled"))
+        {
+            ModelState.AddModelError(
+                nameof(model.PaymentMethod),
+                "VNPay đang tạm ngừng. Vui lòng chọn COD.");
+        }
+
+        if (model.PaymentMethod != "COD" && model.PaymentMethod != "VNPay")
         {
             ModelState.AddModelError(
                 nameof(model.PaymentMethod),
@@ -246,7 +294,7 @@ PrepareView();
                 "", "Voucher không áp dụng được cho đơn hàng.");
         }
 
-        PrepareView();
+        await PrepareView();
 
         if (!ModelState.IsValid)
             return View("Index", model);
@@ -345,7 +393,7 @@ PrepareView();
                 _db.Payments.Add(new Payment
                 {
                     Order = order,
-                    PaymentMethod = "COD",
+                    PaymentMethod = model.PaymentMethod,
                     PaymentStatus = "Unpaid",
                     Amount = order.TotalAmount,
                     CreatedAt = DateTime.UtcNow
@@ -372,7 +420,28 @@ PrepareView();
             return View("Index", model);
         }
 
-        HttpContext.Session.Remove("WashupCart");
+        var purchased = cart.Items
+            .ToDictionary(x => x.ServiceId, x => x.Quantity);
+
+        var remainingJson =
+            HttpContext.Session.GetString("WashupCart");
+
+        var remaining = string.IsNullOrEmpty(remainingJson)
+            ? new List<CartSessionItem>()
+            : JsonSerializer.Deserialize<List<CartSessionItem>>(remainingJson)
+                ?? new List<CartSessionItem>();
+
+        foreach (var item in remaining)
+        {
+            if (purchased.TryGetValue(item.ServiceId, out var quantity))
+                item.Quantity -= quantity;
+        }
+
+        remaining.RemoveAll(x => x.Quantity <= 0);
+
+        HttpContext.Session.SetString(
+            "WashupCart",
+            JsonSerializer.Serialize(remaining));
 
         return RedirectToAction(
             nameof(MultiSuccess),
@@ -405,6 +474,7 @@ PrepareView();
         var orders = await _db.Orders
             .AsNoTracking()
             .Include(x => x.Shop)
+            .Include(x => x.Payments)
             .Where(x => orderIds.Contains(x.OrderId)
                 && x.UserId == userId)
             .ToListAsync();
@@ -438,11 +508,3 @@ PrepareView();
         return View(order);
     }
 }
-
-
-
-
-
-
-
-

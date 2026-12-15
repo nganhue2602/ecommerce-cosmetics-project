@@ -44,7 +44,35 @@
                     <strong>@order.TotalAmount.ToString("N0") đ</strong>
                 </div>
 
-                <a href="/Orders/Details/@order.OrderId">
+                @if (order.Payments.Any(x => x.PaymentMethod == "VNPay"))
+{
+    var payment = order.Payments
+        .OrderByDescending(x => x.PaymentId)
+        .First(x => x.PaymentMethod == "VNPay");
+
+    <p>Thanh toán: @payment.PaymentStatus</p>
+
+    @if (payment.PaymentStatus == "Unpaid" &&
+         order.Status == "Pending")
+    {
+        <form asp-controller="Payment"
+              asp-action="CreatePaymentUrl"
+              method="post"
+              style="margin:15px 0;">
+
+            <input type="hidden"
+                   name="orderId"
+                   value="@order.OrderId" />
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Thanh toán VNPay
+            </button>
+        </form>
+    }
+}
+
+<a href="/Orders/Details/@order.OrderId">
                     Xem chi tiết đơn hàng
                 </a>
 

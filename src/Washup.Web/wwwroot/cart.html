@@ -116,17 +116,44 @@
             width: 100%;
         }
     }
-</style></head>
+</style><link rel="stylesheet" href="/css/washup-font.css" />
+<style>
+.cart-select-cell {
+    text-align: center !important;
+}
+.cart-select-cell input,
+#cart-select-all {
+    width: 19px;
+    height: 19px;
+    accent-color: #237a57;
+    cursor: pointer;
+}
+.cart-table tr.cart-unselected {
+    background: #f8fafc;
+}
+#checkout-button:disabled {
+    opacity: .55;
+    cursor: not-allowed !important;
+}
+</style>
+<link rel="stylesheet" href="/css/cart-recommendations.css?v=2" />
+<link rel="stylesheet" href="/css/cart-mobile.css?v=1" />
+<link rel="stylesheet" href="/css/header-fix.css?v=2" />
+<link rel="stylesheet" href="/css/marketplace-header.css?v=7" />
+<link rel="stylesheet" href="/css/marketplace-navigation.css?v=1" />
+<link rel="stylesheet" href="/css/washup-chat.css" />
+</head>
 <body>
 
   <!-- HEADER -->
-  <header class="site-header">
+  <div class="market-sticky-header">
+<header class="site-header">
     <div class="container header-inner">
 
       <!-- Logo -->
-      <a class="brand" href="index.html" aria-label="WASHUP – Về trang chủ">
+      <a class="brand" href="/" aria-label="WASHUP – Về trang chủ">
         <img
-          src="images/washup-logo-wordmark.png"
+          src="images/washup-logo-full.png"
           width="176"
           height="52"
           alt="WASHUP"
@@ -135,21 +162,23 @@
 
       <!-- Menu điều hướng chính -->
       <nav class="main-nav" aria-label="Điều hướng chính">
-        <a href="index.html">Trang chủ</a>
-        <a href="shops.html">Tiệm giặt</a>
-        <a href="products.html">Dịch vụ</a>
-        <a href="about.html">Giới thiệu</a>
-      </nav>
+        <a href="/">Trang chủ</a>
+        <a href="/shops.html">Tiệm giặt</a>
+        <a href="/products.html">Dịch vụ</a>
+        <a href="/about.html">Giới thiệu</a>
+
+<a href="/Account/Profile">Tài khoản</a>
+</nav>
 
       <!-- Nút tìm tiệm giặt -->
-      <a class="header-cta" href="shops.html">
+      <a class="header-cta" href="/shops.html">
         Tìm tiệm giặt
         <span aria-hidden="true">↗</span>
       </a>
 
       <!-- Biểu tượng giỏ hàng -->
       <a
-        href="cart.html"
+        href="/cart.html"
         class="nav-cart"
         aria-label="Giỏ hàng"
         title="Giỏ hàng"
@@ -175,15 +204,30 @@
 
     </div>
   </header>
+<div class="market-search-bar">
+    <form action="/products.html" method="get"
+          class="container market-header-search">
+        <input type="search"
+               name="q"
+               placeholder="Bạn cần giặt gì hôm nay?"
+               aria-label="Tìm kiếm dịch vụ" />
+        <button type="submit">Tìm kiếm</button>
+    </form>
+</div>
+</div>
 
   <!-- NỘI DUNG GIỎ HÀNG -->
   <main class="cart-container">
     <h2>Giỏ hàng của bạn</h2>
+<p id="cart-selected-count"
+   style="color:#64748b;margin:12px 0;">
+    Đang tải giỏ hàng...
+</p>
 
     <!-- HIỂN THỊ TRẠNG THÁI GIỎ HÀNG TRỐNG (EMPTY STATE) KHI CHƯA CÓ DỊCH VỤ -->
     <div id="empty-cart-message" class="empty-box" style="display: none;">
       <p style="font-size: 18px; color: #64748b; margin-bottom: 15px;">Giỏ hàng của bạn hiện đang rỗng!</p>
-      <a href="products.html" style="display: inline-block; padding: 10px 20px; background-color: #0645ad; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Tiếp tục xem dịch vụ</a>
+      <a href="/products.html" style="display: inline-block; padding: 10px 20px; background-color: #0645ad; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Tiếp tục xem dịch vụ</a>
     </div>
 
     <!-- KHUNG BẢNG GIỎ HÀNG (HIỂN THỊ KHI CÓ DỊCH VỤ) -->
@@ -191,7 +235,12 @@
       <div class="cart-table-scroll"><table id="cart-table" class="cart-table">
         <thead>
           <tr>
-            <th style="width: 80px;">Hình ảnh</th>
+            <th style="width:48px;text-align:center;">
+    <input type="checkbox"
+           id="cart-select-all"
+           aria-label="Chọn tất cả dịch vụ">
+</th>
+<th style="width: 80px;">Hình ảnh</th>
             <th>Tên dịch vụ</th>
             <th>Đơn giá</th>
             <th>Số lượng</th>
@@ -239,17 +288,22 @@
         </div>
       </section>
     </div>
-  </main>
+  <section class="recommendations-section">
+    <span class="section-kicker">WASHUP PICKS</span>
+    <h2>Có thể bạn cũng cần</h2>
+    <p>Khám phá thêm dịch vụ phù hợp với giỏ hàng của bạn.</p>
+
+    <div id="cart-recommendations"
+         class="recommendations-grid"></div>
+</section>
+</main>
 
   <!-- Nhúng dữ liệu dịch vụ dùng chung và logic xử lý nghiệp vụ giỏ hàng -->
   <script src="js/products.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/cart-voucher.js?v=4"></script>
+  <script src="js/cart.js?v=5"></script>
+  <script src="js/cart-voucher.js?v=5"></script>
+<script src="/js/cart-recommendations.js?v=2"></script>
+<script src="/js/saved-vouchers.js?v=1" defer></script>
+<script src="/js/marketplace-navigation.js?v=1" defer></script>
 </body>
 </html>
-
-
-
-
-
-

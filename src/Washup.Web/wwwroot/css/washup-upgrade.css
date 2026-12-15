@@ -1,0 +1,138 @@
+﻿.upgrade-card {
+    display: grid;
+    gap: 14px;
+    padding: 24px;
+    margin: 20px auto;
+    border: 1px solid #dce5f3;
+    border-radius: 16px;
+    background: #f8faff;
+    box-sizing: border-box;
+}
+
+.upgrade-card form {
+    display: grid;
+    gap: 12px;
+}
+
+.upgrade-card input,
+.upgrade-card textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    box-sizing: border-box;
+}
+
+.upgrade-card textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.upgrade-card label {
+    font-weight: 600;
+}
+
+.washup-home-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px;
+    margin-block: 32px;
+    border-radius: 20px;
+    background: #eaf1ff;
+    border: 1px solid #dce5f3;
+    box-sizing: border-box;
+}
+
+.washup-home-strip h2 {
+    color: #14213d;
+    margin-block: 10px;
+}
+
+.washup-home-strip .btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .upgrade-card {
+        padding: 16px;
+    }
+
+    .washup-home-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+    }
+}
+
+.laundry-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.laundry-photo-grid img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #dce5f3;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    .laundry-photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.washup-slider {
+    margin-block: 32px;
+    padding: 32px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #eaf1ff, #f7fbff);
+    border: 1px solid #dce5f3;
+    box-sizing: border-box;
+}
+
+.washup-slide {
+    min-height: 200px;
+}
+
+.washup-slide[hidden] {
+    display: none !important;
+}
+
+.washup-slide h2 {
+    color: #14213d;
+    margin-block: 14px;
+}
+
+.washup-slide p {
+    margin-bottom: 22px;
+}
+
+.washup-slider-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.washup-slider-controls button {
+    border: 1px solid #b7c9e6;
+    background: white;
+    color: #14213d;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .washup-slider {
+        padding: 20px;
+    }
+}

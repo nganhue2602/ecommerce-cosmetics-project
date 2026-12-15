@@ -1,4 +1,4 @@
-@model Washup.Web.Models.Order
+﻿@model Washup.Web.Models.Order
 @using Washup.Web.Services
 
 @{
@@ -272,11 +272,96 @@
                                placeholder="Nhập lý do hủy nếu có..." />
                     </div>
 
-                    <button type="submit" class="btn-sm btn-primary" style="width:100%; padding:10px;">
+                    @if ((controllerName == "SellerOrders" || controllerName == "AdminOrders") &&
+    nextStatuses.Contains("Completed") &&
+    Model.Payments.Any(p =>
+        p.PaymentMethod == "COD" &&
+        p.PaymentStatus == "Unpaid"))
+{
+    <label style="display:flex;align-items:center;gap:10px;margin:16px 0;padding:12px;background:#eef7f1;border-radius:8px;">
+        <input type="checkbox"
+               name="codCollected"
+               value="true"
+               style="width:18px;height:18px;accent-color:#15803d;" />
+        Tôi xác nhận đã thu đủ tiền COD.
+    </label>
+}
+
+<button type="submit" class="btn-sm btn-primary" style="width:100%; padding:10px;">
                         Cập nhật trạng thái
                     </button>
                 </form>
             }
         </div>
     </aside>
+</div>
+
+<div class="upgrade-card">
+    <h2>Tình trạng quần áo</h2>
+    <p>Trước giặt: @(Model.BeforeWashCondition ?? "Chưa ghi nhận")</p>
+    <p>Sau giặt: @(Model.AfterWashCondition ?? "Chưa ghi nhận")</p>
+
+    @if (controllerName == "SellerOrders" &&
+        (Model.Status == "PickedUp" ||
+         Model.Status == "Processing" ||
+         Model.Status == "Delivering"))
+    {
+        <form asp-controller="SellerOrders"
+              asp-action="SaveCondition"
+              asp-route-id="@Model.OrderId"
+              method="post">
+
+            @if (Model.Status == "PickedUp")
+            {
+                <label>Tình trạng trước giặt</label>
+                <textarea name="before" maxlength="1000">@Model.BeforeWashCondition</textarea>
+            }
+            else
+            {
+                <label>Tình trạng sau giặt</label>
+                <textarea name="after" maxlength="1000">@Model.AfterWashCondition</textarea>
+            }
+
+            <button class="btn btn-primary">Lưu tình trạng</button>
+        </form>
+    }
+</div>
+
+<div class="upgrade-card">
+    <h2>Hình ảnh quần áo</h2>
+
+    <partial name="_LaundryPhotos" model="Model" />
+
+    @if (controllerName == "SellerOrders" &&
+        (Model.Status == "PickedUp" ||
+         Model.Status == "Processing" ||
+         Model.Status == "Delivering"))
+    {
+        var stage = Model.Status == "PickedUp"
+            ? "before" : "after";
+
+        <form asp-controller="LaundryImages"
+              asp-action="Upload"
+              asp-route-id="@Model.OrderId"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="stage" value="@stage" />
+
+            <label>
+                @(stage == "before" ? "Ảnh trước giặt" : "Ảnh sau giặt")
+            </label>
+
+            <input type="file"
+                   name="image"
+                   accept="image/jpeg,image/png,image/webp"
+                   required />
+
+            <small>JPG, PNG hoặc WEBP. Tối đa 5 MB.</small>
+
+            <button class="btn btn-primary">
+                Lưu hình ảnh
+            </button>
+        </form>
+    }
 </div>

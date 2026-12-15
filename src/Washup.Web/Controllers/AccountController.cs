@@ -31,7 +31,7 @@ public class AccountController : Controller
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model, bool registerAsSeller = false)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -49,7 +49,7 @@ public class AccountController : Controller
         {
             FullName = model.FullName.Trim(),
             Email = email,
-            Role = "Customer",
+            Role = registerAsSeller ? "Seller" : "Customer",
             CreatedAt = DateTime.UtcNow
         };
 
@@ -142,6 +142,77 @@ public class AccountController : Controller
     {
         return View();
     }
+    [Authorize(Roles = "Customer")]
+    [HttpGet]
+    public async Task<IActionResult> EditProfile()
+    {
+        if (!int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var id))
+            return Challenge();
+
+        var user = await _db.Users.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.UserId == id && x.IsActive);
+
+        if (user == null) return Forbid();
+
+        return View(new EditProfileViewModel
+        {
+            FullName = user.FullName,
+            PhoneNumber = user.PhoneNumber,
+            DefaultAddress = user.DefaultAddress
+        });
+    }
+
+    [Authorize(Roles = "Customer")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditProfile(
+        EditProfileViewModel model)
+    {
+        if (!int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var id))
+            return Challenge();
+
+        var user = await _db.Users
+            .FirstOrDefaultAsync(x => x.UserId == id && x.IsActive);
+
+        if (user == null) return Forbid();
+
+        if (string.IsNullOrWhiteSpace(model.FullName))
+            ModelState.AddModelError(nameof(model.FullName),
+                "Vui long nhap ho ten.");
+
+        if (!ModelState.IsValid) return View(model);
+
+        user.FullName = model.FullName.Trim();
+        user.PhoneNumber = model.PhoneNumber?.Trim();
+        user.DefaultAddress = model.DefaultAddress?.Trim();
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        var auth = await HttpContext.AuthenticateAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var identity = new ClaimsIdentity(
+            User.Claims.Where(x => x.Type != ClaimTypes.Name),
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        identity.AddClaim(new Claim(
+            ClaimTypes.Name, user.FullName));
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            auth.Properties);
+
+        TempData["Success"] = "Cap nhat ho so thanh cong.";
+
+        return RedirectToAction(nameof(Profile));
+    }
+
 
     [Authorize]
     [HttpPost]

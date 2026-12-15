@@ -1,4 +1,4 @@
-# AI_USAGE_LOG – Dự án WASHUP
+﻿# AI_USAGE_LOG – Dự án WASHUP
 
 > **Bản rà soát theo mô hình sàn TMĐT trung gian.** Tài liệu này phân biệt thông tin dự án đã được xác nhận, đề xuất cập nhật của AI và nội dung cần nhóm kiểm chứng. Không coi các đề xuất mới hoặc prompt viết lại là bằng chứng cho những thao tác AI đã thực sự diễn ra trong quá khứ.
 
@@ -151,3 +151,51 @@ Việc sử dụng AI trong giai đoạn tiếp theo cần tập trung vào phâ
 - [ ] Phản biện Gemini về **mô hình marketplace** đã thực sự được thực hiện trước khi ghi là “hoàn thành”.
 - [ ] Nhóm đã thống nhất quy tắc chọn tiệm, giao nhận, voucher, thanh toán và quyền dữ liệu đối tác.
 - [ ] Không đưa mật khẩu, token, API key hoặc thông tin cá nhân thật vào log/repository công khai.
+
+## Ngân Huệ - Final Integration and Deployment
+
+- AI tool: ChatGPT.
+- Purpose: Support debugging, integration, deployment configuration and technical documentation.
+- Tasks: Cart, Checkout, Order, multi-shop checkout, checkout idempotency, service detail integration, VNPay Sandbox and Railway deployment.
+- Verification: Local build, automated tests, manual functional testing, database inspection and online testing.
+- Human contribution: Reviewed suggested code, executed commands, resolved integration issues, managed pull requests and configured Railway.
+- Known limitations: At that stage, VNPay signature verification remained unresolved. The successful Sandbox payment flow was subsequently verified on December 14, 2026, using order #21.
+
+## December 14, 2026 - VNPay Sandbox Integration
+
+Contributor: Ngan Hue
+
+AI assistance:
+- Reviewed VNPay payment integration.
+- Assisted with gateway URL validation.
+- Assisted with Callback and IPN verification.
+- Provided deployment and testing instructions.
+
+Human verification:
+- Reviewed and merged PR #100 and PR #101.
+- Tested VNPay Sandbox on Railway.
+- Verified order #21 with a total of 40,000 VND.
+- Confirmed Paid status in order history and order details.
+
+Remaining verification:
+- Online cancellation and failed-payment evidence.
+- Callback and IPN timing investigation.
+
+No merchant secrets are included in this documentation.
+
+## Final VNPay Sandbox Acceptance - December 14, 2026
+
+Verified results:
+- Order #21: Paid, 40,000 VND, response code 00.
+- Order #22: Cancelled, 90,000 VND, response code 24.
+- Order #24: Insufficient funds rejected by VNPay Sandbox.
+- IPN and Callback HTTP requests verified on Railway.
+- Production SQLite payment records inspected in read-only mode.
+
+Known limitations:
+- Order #24 remains Pending without a final IPN confirmation.
+- QueryDR reconciliation is deferred to future development.
+- Failed-payment handling is covered by automated tests.
+
+The system is intended for academic Sandbox demonstration only.
+

@@ -1,4 +1,4 @@
-
+﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -88,6 +88,16 @@ public class AdminShopsController : Controller
                 "Vui lòng chọn tài khoản người bán đang hoạt động.");
         }
 
+        if (model.Latitude.HasValue != model.Longitude.HasValue ||
+            (model.Latitude.HasValue &&
+             !double.IsFinite(model.Latitude.Value)) ||
+            (model.Longitude.HasValue &&
+             !double.IsFinite(model.Longitude.Value)))
+        {
+            ModelState.AddModelError(nameof(model.Latitude),
+                "Vui long nhap day du toa do hop le.");
+        }
+
         if (!ModelState.IsValid)
         {
             await LoadOwnersAsync();
@@ -143,6 +153,16 @@ public class AdminShopsController : Controller
                 "Vui lòng chọn tài khoản người bán hợp lệ.");
         }
 
+        if (model.Latitude.HasValue != model.Longitude.HasValue ||
+            (model.Latitude.HasValue &&
+             !double.IsFinite(model.Latitude.Value)) ||
+            (model.Longitude.HasValue &&
+             !double.IsFinite(model.Longitude.Value)))
+        {
+            ModelState.AddModelError(nameof(model.Latitude),
+                "Vui long nhap day du toa do hop le.");
+        }
+
         if (!ModelState.IsValid)
         {
             await LoadOwnersAsync();
@@ -153,6 +173,8 @@ public class AdminShopsController : Controller
         shop.ShopName = model.ShopName;
         shop.Description = model.Description;
         shop.Address = model.Address;
+        shop.Latitude = model.Latitude;
+        shop.Longitude = model.Longitude;
         shop.Phone = model.Phone;
         shop.Email = model.Email;
         shop.LogoUrl = model.LogoUrl;

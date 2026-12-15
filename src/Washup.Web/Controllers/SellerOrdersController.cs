@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -120,7 +120,7 @@ public class SellerOrdersController : Controller
     public async Task<IActionResult> UpdateStatus(
         int id,
         string newStatus,
-        string? cancelReason = null)
+        string? cancelReason = null, bool codCollected = false)
     {
         if (!TryGetCurrentUserId(out var sellerId))
             return Challenge();
@@ -128,6 +128,7 @@ public class SellerOrdersController : Controller
         var order = await _db.Orders
             .Include(x => x.Shop)
             .Include(x => x.ShippingDetail)
+            .Include(x => x.Payments)
             .FirstOrDefaultAsync(x => x.OrderId == id);
 
         if (order == null)
@@ -136,14 +137,107 @@ public class SellerOrdersController : Controller
         if (order.Shop.OwnerId != sellerId)
             return Forbid();
 
+        newStatus = OrderStatusHelper.AllStatuses
+            .FirstOrDefault(x => string.Equals(
+                x, newStatus?.Trim(),
+                StringComparison.OrdinalIgnoreCase)) ?? "";
+
+        // VNPay fulfillment guard
+        var onlinePayments = order.Payments
+            .Where(x => x.PaymentMethod == "VNPay")
+            .ToList();
+
+        if (onlinePayments.Any())
+        {
+            var paid = onlinePayments.Any(
+                x => x.PaymentStatus == "Paid");
+
+            var pending = onlinePayments.Any(
+                x => x.PaymentStatus == "Pending");
+
+            if ((!paid && newStatus != "Cancelled") ||
+                (newStatus == "Cancelled" && (paid || pending)))
+            {
+                return BadRequest(
+                    "Đơn VNPay chưa đủ điều kiện xử lý. Vui lòng kiểm tra trạng thái thanh toán.");
+            }
+        }
+
+        var unpaidCod = order.Payments
+            .Where(x => x.PaymentMethod == "COD" &&
+                        x.PaymentStatus == "Unpaid")
+            .ToList();
+
+        if (newStatus == "Completed" &&
+            unpaidCod.Any() && !codCollected)
+        {
+            TempData["Error"] =
+                "Vui long xac nhan da thu tien COD.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         if (!OrderStatusHelper.TryApplyTransition(order, newStatus, cancelReason, out var error))
         {
             TempData["Error"] = error;
             return RedirectToAction(nameof(Details), new { id });
         }
 
+        if (newStatus == "Completed" && codCollected)
+        {
+            foreach (var payment in unpaidCod)
+            {
+                payment.PaymentStatus = "Paid";
+                payment.PaidAt = DateTime.UtcNow;
+                payment.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+
         await _db.SaveChangesAsync();
         TempData["Success"] = $"Đã cập nhật đơn hàng #{order.OrderId} sang trạng thái '{OrderStatusHelper.GetLabel(order.Status)}'.";
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveCondition(
+        int id, string? before, string? after)
+    {
+        if (!TryGetCurrentUserId(out var sellerId))
+            return Challenge();
+
+        if (!await _db.Users.AnyAsync(x =>
+            x.UserId == sellerId && x.IsActive))
+            return Forbid();
+
+        var order = await _db.Orders
+            .Include(x => x.Shop)
+            .FirstOrDefaultAsync(x =>
+                x.OrderId == id &&
+                x.Shop.OwnerId == sellerId);
+
+        if (order == null) return NotFound();
+
+        if ((before?.Length ?? 0) > 1000 ||
+            (after?.Length ?? 0) > 1000)
+            return BadRequest("Ghi chu qua dai.");
+
+        if (order.Status == "PickedUp")
+        {
+            order.BeforeWashCondition = before?.Trim();
+        }
+        else if (order.Status == "Processing" ||
+                 order.Status == "Delivering")
+        {
+            order.AfterWashCondition = after?.Trim();
+        }
+        else
+        {
+            return BadRequest("Trang thai don khong phu hop.");
+        }
+
+        order.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
 
         return RedirectToAction(nameof(Details), new { id });
     }

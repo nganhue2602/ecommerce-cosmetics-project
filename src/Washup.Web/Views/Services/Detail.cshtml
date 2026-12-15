@@ -5,6 +5,7 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/service-detail.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-reports.css" />
     <link rel="stylesheet"
           href="~/css/helpful-vote.css"
@@ -14,55 +15,254 @@
           asp-append-version="true" />
 }
 
-<section class="products-section">
-    <div class="container">
+@{
+    var service = Model.Service;
 
-        <a href="/products.html" class="product-link">
-            ← Quay lại danh sách dịch vụ
-        </a>
+    var image = string.IsNullOrWhiteSpace(service.ImageUrl)
+        ? "/images/dich-vu-giat-say-chuyen-nghiep-cua-chung-toi.jpg"
+        : service.ImageUrl;
+
+    var rating = Model.Reviews.Any()
+        ? Model.Reviews.Average(x => x.Rating)
+        : 0;
+}
+
+<nav class="detail-breadcrumb container"
+     aria-label="Breadcrumb">
+    <a href="/">Trang chủ</a>
+    <span>›</span>
+    <a href="/products.html">Dịch vụ</a>
+    <span>›</span>
+    <strong>@service.ServiceName</strong>
+</nav>
+
+<section class="service-detail-section">
+    <div class="container service-detail-layout">
+
+        <div class="service-detail-image">
+            <img src="@Url.Content(image.StartsWith("images/") ? "~/" + image : image)"
+                 alt="@service.ServiceName" />
+        </div>
+
+        <div class="service-detail-content">
+
+            <span class="section-kicker">
+                @service.Shop.ShopName
+            </span>
+
+            <h2>@service.ServiceName</h2>
+
+            @if (Model.Reviews.Any())
+            {
+                <p style="color:#b7791f;font-weight:600;">
+                    ★ @rating.ToString("0.0")/5
+                    (@Model.Reviews.Count đánh giá)
+                </p>
+            }
+            else
+            {
+                <p>Chưa có đánh giá</p>
+            }
+
+            <p>@service.Description</p>
+
+            <div class="service-detail-price">
+                <span>Giá dịch vụ</span>
+                <strong>
+                    @service.Price.ToString("N0",
+                        System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ
+                </strong>
+            </div>
+
+            <div class="service-detail-info">
+                <div>
+                    <span>Thời gian xử lý</span>
+                    <strong>
+                        @(service.ProcessingTime ?? "Liên hệ tiệm")
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Đơn vị tính</span>
+                    <strong>
+                        @(service.Unit ?? "Theo dịch vụ")
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Tiệm cung cấp</span>
+                    <strong>@service.Shop.ShopName</strong>
+                </div>
+            </div>
+
+            <div class="detail-quantity-panel">
+
+    <div class="detail-quantity-row">
+        <strong>Số lượng</strong>
+
+        <div class="detail-quantity-control">
+            <button type="button" id="qty-minus">−</button>
+
+            <input type="number"
+                   id="detail-quantity"
+                   value="1"
+                   min="1"
+                   max="100"
+                   step="1"
+                   aria-label="Số lượng" />
+
+            <button type="button" id="qty-plus">+</button>
+        </div>
+    </div>
+
+    <div class="detail-estimate">
+        <span>Tạm tính dịch vụ</span>
+
+        <strong id="detail-estimate"
+                data-price="@service.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+        </strong>
+    </div>
+
+    <small>Chưa bao gồm phí giao nhận và ưu đãi.</small>
+</div>
+
+<div class="service-detail-actions">
+
+    <a href="/Store/Index/@service.ShopId"
+       class="btn btn-secondary">
+        Xem gian hàng
+    </a>
+
+                @if (User.Identity?.IsAuthenticated != true ||
+                     User.IsInRole("Customer"))
+                {
+                    <a asp-controller="Chat"
+                       asp-action="Index"
+                       asp-route-shopId="@service.ShopId"
+                       class="btn btn-secondary">
+                        Chat với tiệm
+                    </a>
+                }
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="window.addToCart(@service.ServiceId, Number(document.getElementById('detail-quantity').value))">
+                    + Thêm vào giỏ hàng
+                </button>
+
+                <a class="btn btn-secondary"
+                   href="/cart.html">
+                    Xem giỏ hàng →
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="service-process-section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">
+                    HOW IT WORKS
+                </span>
+                <h2>Quy trình sử dụng dịch vụ</h2>
+            </div>
+        </div>
+
+        <div class="service-process-grid">
+            <div class="service-process-card">
+                <span>01</span>
+                <h3>Chọn dịch vụ</h3>
+                <p>Thêm dịch vụ phù hợp vào giỏ hàng.</p>
+            </div>
+
+            <div class="service-process-card">
+                <span>02</span>
+                <h3>Đặt lịch giao nhận</h3>
+                <p>Chọn địa chỉ và thời gian nhận đồ.</p>
+            </div>
+
+            <div class="service-process-card">
+                <span>03</span>
+                <h3>Theo dõi đơn hàng</h3>
+                <p>Kiểm tra tiến độ xử lý trên WASHUP.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="detail-related-section">
+    <div class="container">
 
         <div class="section-heading">
             <div>
                 <span class="section-kicker">
-                    WASHUP · CHI TIẾT DỊCH VỤ
+                    EXPLORE MORE
                 </span>
-
-                <h1>@Model.Service.ServiceName</h1>
+                <h2>Dịch vụ liên quan</h2>
             </div>
+
+            <a href="/products.html"
+               class="product-link">
+                Xem tất cả →
+            </a>
         </div>
 
-        <article class="product-card">
-            <div class="product-info">
+        <div class="detail-related-grid">
 
-                <h2>@Model.Service.ServiceName</h2>
-
-                <p class="product-shop">
-                    <strong>Tiệm cung cấp:</strong>
-                    @Model.Service.Shop.ShopName
-                </p>
-
-                <p class="product-description">
-                    @Model.Service.Description
-                </p>
-
-                <p class="product-price">
-                    @Model.Service.Price.ToString("N0") đ
-                </p>
-            </div>
-        </article>
-
-        <h3>Khám phá dịch vụ khác</h3>
-
-        <div style="display:flex;flex-wrap:wrap;gap:16px;">
-            @foreach (var service in Model.Services)
+            @foreach (var item in Model.Services
+                .Where(x => x.ServiceId != service.ServiceId)
+                .Take(4))
             {
-                <a asp-controller="Services"
-                   asp-action="Detail"
-                   asp-route-id="@service.ServiceId"
-                   class="product-link">
-                    @service.ServiceName
-                </a>
+                var itemImage = string.IsNullOrWhiteSpace(item.ImageUrl)
+                    ? "/images/washup-logo-full.png"
+                    : item.ImageUrl;
+
+                <article class="detail-related-card">
+
+                    <a asp-controller="Services"
+                       asp-action="Detail"
+                       asp-route-id="@item.ServiceId">
+
+                        <img src="@Url.Content(itemImage.StartsWith("images/") ? "~/" + itemImage : itemImage)"
+                             alt="@item.ServiceName"
+                             loading="lazy" />
+                    </a>
+
+                    <div class="detail-related-body">
+
+                        <small>@item.Shop.ShopName</small>
+
+                        <h3>@item.ServiceName</h3>
+
+                        <p>@item.Description</p>
+
+                        <strong class="detail-related-price">
+                            @item.Price.ToString("N0",
+                                System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ
+                        </strong>
+
+                        <div class="detail-related-actions">
+
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    onclick="window.addToCart(@item.ServiceId)">
+                                + Giỏ hàng
+                            </button>
+
+                            <a asp-controller="Services"
+                               asp-action="Detail"
+                               asp-route-id="@item.ServiceId"
+                               class="btn btn-secondary">
+                                Chi tiết
+                            </a>
+
+                        </div>
+                    </div>
+                </article>
             }
+
         </div>
     </div>
 </section>
@@ -82,6 +282,32 @@
         </p>
     }
 </div>
+
+<section id="recently-viewed-section"
+         class="detail-related-section"
+         hidden>
+
+    <div class="container">
+
+        <span class="section-kicker">
+            RECENTLY VIEWED
+        </span>
+
+        <h2>Dịch vụ đã xem gần đây</h2>
+
+        <div id="recently-viewed-list"
+             class="detail-related-grid">
+        </div>
+
+    </div>
+</section>
+
+<div id="current-service-data"
+     data-id="@Model.Service.ServiceId"
+     hidden>
+</div>
+
+<div id="service-reviews"></div>
 
 @await Html.PartialAsync("_ReviewList", Model.Reviews)
 
@@ -130,6 +356,8 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/service-detail-dynamic.js" asp-append-version="true" defer></script>
+    <script src="~/js/service-detail.js" asp-append-version="true" defer></script>
     <script src="~/js/helpful-vote.js"
             asp-append-version="true"
             defer></script>
@@ -137,5 +365,3 @@
             asp-append-version="true"
             defer></script>
 }
-
-

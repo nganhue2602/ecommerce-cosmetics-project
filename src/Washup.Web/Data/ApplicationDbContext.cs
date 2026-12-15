@@ -12,6 +12,12 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
+
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+
+    public DbSet<MembershipSubscription> MembershipSubscriptions => Set<MembershipSubscription>();
+
     // User and store
     public DbSet<User> Users => Set<User>();
     public DbSet<Shop> Shops => Set<Shop>();
@@ -40,6 +46,20 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ChatMessage>()
+            .HasOne(x => x.Customer)
+            .WithMany()
+            .HasForeignKey(x => x.CustomerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ChatMessage>()
+            .HasIndex(x => new
+            {
+                x.CustomerId,
+                x.ShopId,
+                x.ChatMessageId
+            });
 
         // Table names
         modelBuilder.Entity<User>().ToTable("User");
@@ -202,4 +222,3 @@ public class ApplicationDbContext : DbContext
         }
     }
 }
-

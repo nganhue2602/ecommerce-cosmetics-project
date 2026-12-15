@@ -75,3 +75,30 @@
 }
 
 
+
+@if (User.IsInRole("Customer"))
+{
+    <section class="container" style="padding-block:20px;">
+        <a href="/Account/EditProfile" class="btn btn-primary">
+            Chỉnh sửa hồ sơ và địa chỉ
+        </a>
+    </section>
+}
+
+@if (User.IsInRole("Customer"))
+{
+    <div class="container" style="padding-block:16px;">
+        <a href="/Addresses" class="btn btn-secondary">
+            Sổ địa chỉ giao nhận
+        </a>
+    </div>
+}
+
+@if (User.IsInRole("Customer"))
+{
+    <div class="container" style="padding-block:16px;">
+        <a href="/Membership/MyPlans" class="btn btn-secondary">
+            Gói thành viên của tôi
+        </a>
+    </div>
+}

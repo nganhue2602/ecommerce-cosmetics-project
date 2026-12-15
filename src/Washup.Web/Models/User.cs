@@ -27,6 +27,9 @@ public class User
     [StringLength(15)]
     public string? PhoneNumber { get; set; }
 
+    [StringLength(300)]
+    public string? DefaultAddress { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

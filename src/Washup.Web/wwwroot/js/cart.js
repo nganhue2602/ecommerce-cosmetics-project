@@ -76,7 +76,9 @@
             };
         });
 
-        subtotal = data.subtotal;
+        subtotal = cart
+            .filter(x => x.selected !== false)
+            .reduce((sum, x) => sum + Number(x.totalPrice), 0);
         renderCartPage();
 
         document.dispatchEvent(new CustomEvent("washup:cart-updated", {
@@ -129,6 +131,30 @@
         cart.forEach((item, index) => {
             const row = tbody.insertRow();
 
+            const selectCell = row.insertCell();
+            selectCell.className = "cart-select-cell";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = item.selected !== false;
+            checkbox.setAttribute(
+                "aria-label", "Chọn " + item.name);
+
+            row.classList.toggle(
+                "cart-unselected", !checkbox.checked);
+
+            checkbox.addEventListener("change", () => {
+                const ids = cart
+                    .filter(x => x.serviceId === item.serviceId
+                        ? checkbox.checked
+                        : x.selected !== false)
+                    .map(x => x.serviceId);
+
+                selectItems(ids);
+            });
+
+            selectCell.appendChild(checkbox);
+
             const imageCell = row.insertCell();
             const image = document.createElement("img");
 
@@ -173,8 +199,58 @@
         const total = document.querySelector("#total-price")
             || document.querySelector("#cart-total");
 
+        const selectedCount = cart.filter(
+            x => x.selected !== false).length;
+
+        const countLabel = document.querySelector(
+            "#cart-selected-count");
+
+        if (countLabel)
+            countLabel.textContent =
+                "Đã chọn " + selectedCount +
+                "/" + cart.length + " dịch vụ";
+
+        const selectAll = document.querySelector(
+            "#cart-select-all");
+
+        if (selectAll) {
+            selectAll.checked =
+                cart.length > 0 &&
+                selectedCount === cart.length;
+
+            selectAll.indeterminate =
+                selectedCount > 0 &&
+                selectedCount < cart.length;
+
+            selectAll.onchange = () => {
+                selectItems(selectAll.checked
+                    ? cart.map(x => x.serviceId)
+                    : []);
+            };
+        }
+
         if (total)
             total.textContent = formatMoney(subtotal);
+    }
+
+    function selectItems(ids) {
+        const controls = document.querySelectorAll(
+            "#cart-table input, #cart-table button, #checkout-button");
+
+        controls.forEach(x => x.disabled = true);
+
+        return run(async () => {
+            try {
+                applyCart(await api("/select", ids));
+            } catch (error) {
+                renderCartPage();
+                throw error;
+            } finally {
+                document.querySelectorAll(
+                    "#cart-table input, #cart-table button"
+                ).forEach(x => x.disabled = false);
+            }
+        });
     }
 
     function run(action) {
@@ -213,7 +289,7 @@
         return matches[0];
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, quantity = 1) {
         return run(async () => {
             const service = await resolveService(productId);
 
@@ -222,7 +298,7 @@
 
             applyCart(await api("/add", {
                 serviceId: service.serviceId,
-                quantity: 1
+                quantity: Number(quantity)
             }));
 
             alert("Đã thêm " + service.serviceName + " vào giỏ hàng!");

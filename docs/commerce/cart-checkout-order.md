@@ -206,3 +206,18 @@ AddCheckoutIdempotency
 
 Different checkout tokens represent separate checkout requests.
 
+
+## 14. Unified Service Detail Integration
+
+- Unified legacy and MVC service detail pages.
+- Preserved WASHUP visual identity.
+- Added quantity selection and estimated cost.
+- Integrated database-driven service information.
+- Added breadcrumbs and related service cards.
+- Preserved Review, Helpful and Report functionality.
+- Integrated Recently Viewed from PR #95.
+- Integrated Seller Shipping from PR #94.
+- Redirected legacy detail URLs to MVC.
+- Verified 20 manual integration scenarios.
+- Added catalog script versioning to reduce stale cache issues.
+
