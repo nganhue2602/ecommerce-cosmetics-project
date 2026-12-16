@@ -1,3 +1,37 @@
+# WASHUP – Hướng dẫn phát triển phiên bản cuối kỳ
+
+## Công nghệ chính thức
+
+| Thành phần | Công nghệ |
+|---|---|
+| Backend | ASP.NET Core MVC – .NET 10 |
+| Ngôn ngữ | C# |
+| Frontend | HTML5, CSS3, JavaScript, Razor |
+| Database | SQLite |
+| ORM | Entity Framework Core |
+| Authentication | Cookie Authentication |
+| Payment | COD, VNPay Sandbox |
+| Maps | Leaflet, OpenStreetMap |
+| Testing | xUnit |
+| Deployment | Docker, Railway |
+
+## Quy tắc phát triển hiện tại
+
+- Mã nguồn chính thức nằm trong src/Washup.Web/.
+- Kiểm thử tự động nằm trong tests/Washup.Tests/.
+- Tài liệu dự án nằm trong docs/.
+- Kiểm tra Build và Test trước khi tích hợp.
+- Bảo toàn lịch sử đóng góp của các thành viên.
+- Không công khai mật khẩu và khóa bí mật.
+- Ghi nhận việc sử dụng AI trong AI_USAGE_LOG.md.
+
+---
+
+## Hồ sơ hướng dẫn ban đầu
+
+> Các chỉ dẫn công nghệ cũ bên dưới được lưu để tham khảo lịch sử. Khi có mâu thuẫn, áp dụng công nghệ chính thức phía trên.
+
+
 # Project Instructions for AI
 
 ## 1. Bối cảnh Dự án

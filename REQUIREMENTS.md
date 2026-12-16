@@ -1,3 +1,39 @@
+# WASHUP – Yêu cầu hệ thống phiên bản cuối kỳ
+
+## 1. Phạm vi chức năng hiện tại
+
+| Phân hệ | Chức năng |
+|---|---|
+| Guest | Tra cứu dịch vụ, tìm kiếm, bộ lọc, bản đồ, đánh giá |
+| Customer | Giỏ hàng đa tiệm, Checkout, thanh toán, quản lý đơn hàng |
+| Seller | Quản lý gian hàng, dịch vụ, đơn hàng và giao nhận |
+| Admin | Quản trị tài khoản, tiệm giặt, dịch vụ, voucher và đánh giá |
+| Membership | Đăng ký và quản lý gói thành viên |
+| Chat | Trao đổi giữa khách hàng và chủ tiệm |
+| Dashboard | Thống kê và trực quan hóa dữ liệu |
+
+## 2. Công nghệ triển khai
+
+- ASP.NET Core MVC và C#.
+- Entity Framework Core và SQLite.
+- HTML5, CSS3, JavaScript và Razor.
+- Leaflet và OpenStreetMap.
+- COD và VNPay Sandbox.
+- Docker và Railway.
+
+## 3. Giới hạn hiện tại
+
+- Thanh toán trực tuyến sử dụng môi trường Sandbox.
+- QueryDR thuộc phạm vi phát triển tiếp theo.
+- Membership chưa hỗ trợ gia hạn tự động.
+
+---
+
+## Hồ sơ yêu cầu ban đầu
+
+> Nội dung bên dưới được lưu để đối chiếu quá trình phát triển. Công nghệ và phạm vi thực tế được cập nhật tại phần phía trên.
+
+
 
 # REQUIREMENTS – WASHUP
 
