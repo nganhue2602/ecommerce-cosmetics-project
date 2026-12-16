@@ -33,8 +33,10 @@ public static class ReviewTestData
             var order = new Order
             {
                 UserId = user.UserId,
+                ShopId = service.ShopId,
                 OrderDate = date,
                 Status = "Completed",
+                Subtotal = service.Price,
                 TotalAmount = service.Price
             };
 
