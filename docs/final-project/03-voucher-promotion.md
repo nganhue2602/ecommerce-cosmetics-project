@@ -2,62 +2,61 @@
 
 ## 1. Mục tiêu
 
-Thùy Duyên phụ trách chức năng voucher và chương trình khuyến mãi theo [issue #74](https://github.com/nganhue2602/ecommerce-cosmetics-project/issues/74). Phạm vi gồm kiểm tra điều kiện sử dụng, tính ưu đãi, hiển thị dự toán trong giỏ hàng, ghi nhận lượt dùng khi tạo đơn và quản lý voucher trong khu vực Admin. Nội dung tương ứng với mục 3.6 của báo cáo nhóm.
+Phần em phụ trách là voucher và chương trình khuyến mãi, tương ứng mục 3.6 của báo cáo nhóm. Em làm phần áp mã trong giỏ hàng, tính lại ưu đãi khi đặt đơn và quản lý mã trong trang Admin. [Issue bàn giao #74](https://github.com/nganhue2602/ecommerce-cosmetics-project/issues/74)
 
 ## 2. Chức năng
 
-### 2.1. Xem trước và áp dụng voucher
+### 2.1. Áp mã trong giỏ hàng
 
-Khách có thể lưu mã từ trang chủ và nhập mã trong giỏ hàng. Máy chủ chuẩn hóa mã thành chữ hoa rồi kiểm tra trạng thái, thời hạn, số lượt còn lại và mức chi tiêu tối thiểu. Nếu mã thuộc một chương trình khuyến mãi, hệ thống kiểm tra cả trạng thái và thời hạn của chương trình.
+Khách có thể lưu mã từ trang chủ rồi nhập mã ở giỏ hàng để xem số tiền phải trả. Khi nhận mã, máy chủ bỏ khoảng trắng ở hai đầu, đổi mã thành chữ hoa rồi kiểm tra hạn dùng, số lượt còn lại và tiền dịch vụ tối thiểu. Nếu mã gắn với một chương trình khuyến mãi, hệ thống kiểm tra thêm chương trình đó có đang hoạt động và còn hạn hay không.
 
-| Mã mẫu | Điều kiện và cách tính |
+| Mã mẫu | Điều kiện áp dụng |
 | --- | --- |
 | GIAM10 | Giảm 10% tiền dịch vụ, tối đa 50.000 đồng. |
 | GIAM20K | Giảm 20.000 đồng khi tiền dịch vụ từ 150.000 đồng. |
-| FREESHIP | Miễn phí giao nhận khi tiền dịch vụ từ 200.000 đồng. Phí giao nhận về 0 đồng và trường tiền giảm dịch vụ vẫn bằng 0. |
+| FREESHIP | Miễn phí giao nhận khi tiền dịch vụ từ 200.000 đồng. Hệ thống đưa phí giao nhận về 0 đồng. |
 
-Các ngưỡng trên thuộc dữ liệu mẫu. Mã đã tồn tại sử dụng cấu hình đang lưu trong cơ sở dữ liệu. Tiền giảm được giới hạn theo tiền dịch vụ và mức giảm tối đa của mã nếu có.
+Bảng trên ghi cấu hình của ba mã mẫu. Khi Admin chỉnh điều kiện của mã, giỏ hàng sẽ tính theo cấu hình mới lưu trong cơ sở dữ liệu.
 
-### 2.2. Tạo đơn và cập nhật lượt sử dụng
+### 2.2. Áp mã khi đặt đơn
 
-CartQuoteController dựng lại giỏ hàng phía máy chủ. MultiShopCheckoutService nhóm dịch vụ theo tiệm, tính phí giao nhận và xét voucher dựa trên tiền dịch vụ của từng tiệm. Thao tác xem trước giữ nguyên UsedCount.
+Nếu giỏ có dịch vụ của nhiều tiệm, hệ thống tách giỏ theo từng tiệm rồi tính phí giao nhận và kiểm tra điều kiện áp mã trên phần tiền dịch vụ của tiệm đó. Ví dụ, với GIAM20K, một tiệm có 160.000 đồng tiền dịch vụ thì được giảm 20.000 đồng, còn tiệm có 100.000 đồng thì chưa đủ điều kiện.
 
-Khi khách xác nhận đặt hàng, CheckoutController tính lại số tiền và gọi ApplyToNewOrderAsync trong giao dịch SQLite. Lượt dùng chỉ tăng khi voucher còn lượt. Đơn hàng, chi tiết đơn và lượt dùng được lưu trong cùng giao dịch. Nếu việc tạo đơn bị hoàn tác thì lượt dùng cũng được hoàn tác.
+Số lượt dùng vẫn giữ nguyên khi khách xem dự toán. Lúc khách xác nhận, máy chủ kiểm tra lại mã và tổng tiền trước khi lưu. Đơn hàng và lượt dùng được ghi trong cùng một giao dịch SQLite. Nếu lưu đơn lỗi và giao dịch bị hoàn tác, lượt dùng cũng được hoàn tác.
 
-### 2.3. Quản lý voucher và khuyến mãi
+### 2.3. Quản lý mã và chương trình khuyến mãi
 
-Admin có thể tạo, chỉnh sửa, bật hoặc tắt voucher và chương trình khuyến mãi. Hệ thống kiểm tra mã trùng, thời gian hiệu lực, ngưỡng sử dụng và giới hạn lượt trước khi lưu.
+Admin có thể tạo, sửa, bật hoặc tắt voucher và chương trình khuyến mãi. Khi lưu mã, ứng dụng kiểm tra trùng mã, ngày hiệu lực, mức sử dụng tối thiểu và giới hạn lượt dùng.
 
 ## 3. Cơ sở dữ liệu và mã nguồn
 
-| Thành phần | Vai trò |
+| Bảng | Dữ liệu lưu |
 | --- | --- |
-| Promotion | Lưu thông tin, thời hạn và trạng thái của chương trình. Một chương trình có thể liên kết nhiều voucher. |
-| Voucher | Lưu mã duy nhất, loại ưu đãi, ngưỡng sử dụng, giá trị giảm, mức giảm tối đa và số lượt đã dùng. PromotionId có thể để trống. |
-| Order | Lưu mã voucher tùy chọn, tiền dịch vụ, tiền giảm, phí giao nhận và tổng tiền đã chốt. |
+| Promotion | Tên, thời hạn và trạng thái của chương trình. Một chương trình có thể gắn nhiều voucher. |
+| Voucher | Mã, loại và mức giảm, tiền dịch vụ tối thiểu, mức giảm tối đa và số lượt đã dùng. Voucher có thể tạo riêng hoặc gắn với Promotion. |
+| Order | Voucher đã dùng nếu có, tiền dịch vụ, phí giao nhận, tiền giảm và tổng tiền lúc đặt đơn. |
 
-- [VoucherService](../../src/Washup.Web/Services/VoucherService.cs)
-- [MultiShopCheckoutService](../../src/Washup.Web/Services/MultiShopCheckoutService.cs)
-- [CartQuoteController](../../src/Washup.Web/Controllers/CartQuoteController.cs)
-- [CheckoutController](../../src/Washup.Web/Controllers/CheckoutController.cs)
-- [AdminVouchersController](../../src/Washup.Web/Controllers/AdminVouchersController.cs)
-- [Ghi chú kỹ thuật của PR voucher](../voucher-promotion.md)
+- [VoucherService](../../src/Washup.Web/Services/VoucherService.cs) kiểm tra điều kiện, tính số tiền và tăng lượt dùng khi lưu đơn.
+- [CartQuoteController](../../src/Washup.Web/Controllers/CartQuoteController.cs) lấy lại thông tin giỏ và trả dự toán.
+- [MultiShopCheckoutService](../../src/Washup.Web/Services/MultiShopCheckoutService.cs) chia giỏ theo tiệm và xét ưu đãi riêng.
+- [CheckoutController](../../src/Washup.Web/Controllers/CheckoutController.cs) kiểm tra lại chi phí trước khi tạo đơn.
+- [AdminVouchersController](../../src/Washup.Web/Controllers/AdminVouchersController.cs) quản lý cấu hình mã và chương trình.
 
 ## 4. Kiểm thử và minh chứng
 
-| Tình huống | Kết quả đã ghi nhận |
+| Ca thử | Kết quả ghi nhận |
 | --- | --- |
-| GIAM10 trên giỏ 100.000 đồng, phí giao nhận 20.000 đồng | Giảm 10.000 đồng, tổng dự kiến 110.000 đồng. |
-| GIAM20K trên giỏ 100.000 đồng | Hiện thông báo chưa đạt mức tối thiểu 150.000 đồng, tổng dự kiến vẫn là 120.000 đồng. |
-| GIAM20K trên giỏ 200.000 đồng, phí giao nhận 20.000 đồng | Giảm 20.000 đồng, tổng dự kiến 200.000 đồng. |
-| FREESHIP khi tiền dịch vụ đạt 200.000 đồng | Phí giao nhận về 0 đồng, tổng dự kiến 200.000 đồng. |
-| Nhập mã không tồn tại | Giỏ hàng báo lỗi và giữ nguyên các khoản tiền. |
-| Đặt đơn COD trên bản tích hợp tại commit 3cfb05b | Đơn demo số 17 lưu tổng 245.000 đồng. UsedCount vẫn bằng 0 khi xem trước và tăng lên 1 sau khi lưu đơn. |
+| GIAM10 với 100.000 đồng tiền dịch vụ và 20.000 đồng phí giao nhận | Giảm 10.000 đồng, tổng còn 110.000 đồng. |
+| GIAM20K với 100.000 đồng tiền dịch vụ | Báo chưa đạt ngưỡng 150.000 đồng, tổng dự kiến vẫn là 120.000 đồng. |
+| GIAM20K với 200.000 đồng tiền dịch vụ và 20.000 đồng phí giao nhận | Giảm 20.000 đồng, tổng còn 200.000 đồng. |
+| FREESHIP với 200.000 đồng tiền dịch vụ | Phí giao nhận về 0 đồng, tổng dự kiến còn 200.000 đồng. |
+| Nhập mã không tồn tại | Giỏ hàng báo lỗi và giữ nguyên tổng tiền. |
+| Đặt đơn COD ở commit 3cfb05b | Đơn demo số 17 lưu tổng 245.000 đồng. UsedCount bằng 0 lúc xem trước và tăng lên 1 sau khi lưu đơn. |
 
-Theo [comment bàn giao của Duyên](https://github.com/nganhue2602/ecommerce-cosmetics-project/issues/74#issuecomment-7606198529), bộ kiểm thử voucher đạt **16/16 ca** tại lần kiểm tra tích hợp đó. Comment đính kèm ảnh giỏ hàng, kết quả đặt đơn, chi tiết đơn và bản Word. Mã kiểm thử nằm trong [VoucherTests.cs](../../tests/Washup.Tests/VoucherTests.cs).
+Ở lần kiểm tra sau tích hợp, em ghi nhận 16/16 ca trong bộ kiểm thử voucher đạt. Em đã đính kèm ảnh giỏ hàng trước và sau khi áp mã, kết quả đặt đơn COD và chi tiết đơn trong [comment bàn giao](https://github.com/nganhue2602/ecommerce-cosmetics-project/issues/74#issuecomment-7606198529). Các ca tự động nằm trong [VoucherTests.cs](../../tests/Washup.Tests/VoucherTests.cs).
 
-## 5. Tích hợp và bàn giao
+## 5. Link bàn giao
 
-- [PR #82 về voucher và schema chung](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/82)
-- [PR #87 về tích hợp checkout](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/87)
-- [Issue bàn giao #74](https://github.com/nganhue2602/ecommerce-cosmetics-project/issues/74)
+- [PR #82 về voucher và cấu trúc dữ liệu chung](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/82)
+- [PR #87 tích hợp checkout](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/87)
+- [Ghi chú kỹ thuật về voucher](../voucher-promotion.md)
