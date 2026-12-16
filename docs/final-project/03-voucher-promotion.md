@@ -59,4 +59,4 @@ Admin có thể tạo, sửa, bật hoặc tắt voucher và chương trình khu
 
 - [PR #82 về voucher và cấu trúc dữ liệu chung](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/82)
 - [PR #87 tích hợp checkout](https://github.com/nganhue2602/ecommerce-cosmetics-project/pull/87)
-- [Ghi chú kỹ thuật về voucher](../voucher-promotion.md)
+- [Ghi chú kỹ thuật về voucher](../commerce/voucher-promotion.md)

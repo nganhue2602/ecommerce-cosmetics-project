@@ -76,4 +76,4 @@ Chức năng đánh giá, xếp hạng và nhận xét tiệm sau khi hoàn thà
 
 ## 2. Tài liệu tham chiếu
 
-- [README.md – Giới thiệu, vai trò và chức năng của WASHUP](../README.md)
+- [README.md – Giới thiệu, vai trò và chức năng của WASHUP](../../README.md)

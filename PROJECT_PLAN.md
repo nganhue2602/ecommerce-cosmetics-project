@@ -1,3 +1,44 @@
+# WASHUP – Kế hoạch phát triển đồ án cuối kỳ
+
+## 1. Thông tin chung
+
+| Nội dung | Chi tiết |
+|---|---|
+| Nhóm | Nhóm 06 |
+| Thành viên | 08 |
+| Dự án | WASHUP |
+| Giai đoạn | Hoàn thiện đồ án cuối kỳ |
+| Công nghệ | ASP.NET Core MVC, EF Core, SQLite |
+| Triển khai | Docker và Railway |
+
+## 2. Các giai đoạn phát triển
+
+| Giai đoạn | Nội dung |
+|---|---|
+| 01 | Phân tích yêu cầu và mô hình kinh doanh |
+| 02 | Thiết kế Figma, nghiệp vụ và cơ sở dữ liệu |
+| 03 | Phát triển giao diện Front-end |
+| 04 | Xây dựng Backend và cơ sở dữ liệu |
+| 05 | Tích hợp các chức năng thương mại điện tử |
+| 06 | Tích hợp thanh toán và chức năng mở rộng |
+| 07 | Kiểm thử và xử lý lỗi |
+| 08 | Triển khai Docker và Railway |
+| 09 | Hoàn thiện tài liệu và báo cáo |
+
+## 3. Quản lý đóng góp
+
+- [Lịch sử Commit](https://github.com/nganhue2602/ecommerce-cosmetics-project/commits/main/)
+- [Pull Requests](https://github.com/nganhue2602/ecommerce-cosmetics-project/pulls?q=is%3Apr+is%3Aclosed)
+- [Contributors](https://github.com/nganhue2602/ecommerce-cosmetics-project/graphs/contributors)
+- [Website Railway](https://ecommerce-cosmetics-project-production.up.railway.app/)
+
+---
+
+## Hồ sơ kế hoạch MVP và phân công ban đầu
+
+> Nội dung bên dưới lưu giữ kế hoạch và phân công của giai đoạn MVP để đối chiếu với quá trình phát triển thực tế.
+
+
 # PROJECT PLAN – WASHUP
 
 | Thông tin | Chi tiết |
@@ -156,11 +197,11 @@ Nhóm tổ chức giai đoạn hoàn thiện MVP trong 5 ngày.
 |---|---|---|---|---|---|
 | **CV01** | Lựa chọn đề tài và xác định vấn đề kinh doanh | Quỳnh Như | Nội dung giới thiệu đề tài, khách hàng mục tiêu và giải pháp trong README.md, REQUIREMENTS.md. | 18/10/2026 | Đã hoàn thành |
 | **CV02** | Xác định phạm vi dự án | Hà My | Danh sách chức năng trong và ngoài phạm vi MVP trong REQUIREMENTS.md. | 18/10/2026 | Đã hoàn thành |
-| **CV03** | Phân tích tối thiểu 3 website tương tự | Anh Thư | docs/competitor-analysis.md, gồm URL, bảng so sánh và đề xuất cho WASHUP. | 19/10/2026 | Đã hoàn thành |
+| **CV03** | Phân tích tối thiểu 3 website tương tự | Anh Thư | docs/01-analysis/competitor-analysis.md, gồm URL, bảng so sánh và đề xuất cho WASHUP. | 19/10/2026 | Đã hoàn thành |
 | **CV04** | Phân tích yêu cầu bằng AI | Thảo Nguyên | Kết quả phân tích yêu cầu và nội dung ghi nhận trong AI_USAGE_LOG.md. | 19/10/2026 | Đã hoàn thành |
 | **CV05** | Phản biện yêu cầu bằng AI | Kim Thư | Bảng tổng hợp đề xuất, phản biện và quyết định của nhóm. | 19/10/2026 | Đã hoàn thành |
 | **CV06** | Xác định vai trò người dùng và chức năng | Thùy Duyên | Bảng vai trò người dùng, chức năng, mức ưu tiên và tiêu chí nghiệm thu trong REQUIREMENTS.md. | 20/10/2026 | Đã hoàn thành |
-| **CV07** | Mô tả quy trình nghiệp vụ | Yến Trân | docs/business-workflow.md, gồm quy trình và sơ đồ nghiệp vụ. | 20/10/2026 | Đã hoàn thành |
+| **CV07** | Mô tả quy trình nghiệp vụ | Yến Trân | docs/01-analysis/business-workflow.md, gồm quy trình và sơ đồ nghiệp vụ. | 20/10/2026 | Đã hoàn thành |
 | **CV08** | Lập kế hoạch và phân công công việc | Ngân Huệ | PROJECT_PLAN.md, gồm thành viên, giai đoạn, công việc và rủi ro. | 20/10/2026 | Đã hoàn thành |
 | **CV09** | Xây dựng quy định làm việc với AI | Anh Thư | AGENTS.md, gồm nguyên tắc sử dụng AI, bảo mật và quy trình phối hợp. | 21/10/2026 | Đã hoàn thành |
 | **CV10** | Tổ chức GitHub dùng chung | Ngân Huệ | Repository Public, các tài liệu dự án và GitHub Issues. | 21/10/2026 | Đã hoàn thành |
@@ -235,9 +276,9 @@ Các trạng thái theo dõi công việc gồm:
 | **RS02** | Điều chỉnh phạm vi theo mô hình nhiều tiệm; phân biệt mô hình kinh doanh với mức độ triển khai từng chức năng. | Hà My | Mục phạm vi trong REQUIREMENTS.md; loại bỏ giới hạn một tiệm nếu còn. | Chưa chốt | Đề xuất rà soát |
 | **RS03** | Rà soát phân tích yêu cầu bằng AI theo mô hình marketplace và ghi nhận lần cập nhật thực tế. | Thảo Nguyên | AI_USAGE_LOG.md và các đề xuất yêu cầu được nhóm xem xét. | Chưa chốt | Đề xuất rà soát |
 | **RS04** | Phản biện các yêu cầu sau điều chỉnh; đánh giá phạm vi, khả năng triển khai và điểm chưa rõ. | Kim Thư | Kết quả phản biện, quyết định của nhóm và nhật ký sử dụng AI. | Chưa chốt | Đề xuất rà soát |
-| **RS05** | Bổ sung chủ tiệm giặt, quyền theo từng tiệm và yêu cầu chức năng phù hợp. | Thùy Duyên | REQUIREMENTS.md và docs/user-roles.md. | Chưa chốt | Đề xuất rà soát |
-| **RS06** | Cập nhật quy trình khách chọn tiệm, đặt dịch vụ, tiệm xử lý đơn và Admin giám sát. | Yến Trân | docs/business-workflow.md và các sơ đồ liên quan. | Chưa chốt | Đề xuất rà soát |
-| **RS07** | Cập nhật quy định AI theo mô hình nhiều tiệm; rà soát sự phù hợp của đề xuất rút ra từ khảo sát website. | Anh Thư | AGENTS.md và phần đề xuất cho WASHUP trong docs/competitor-analysis.md. | Chưa chốt | Đề xuất rà soát |
+| **RS05** | Bổ sung chủ tiệm giặt, quyền theo từng tiệm và yêu cầu chức năng phù hợp. | Thùy Duyên | REQUIREMENTS.md và docs/01-analysis/user-roles.md. | Chưa chốt | Đề xuất rà soát |
+| **RS06** | Cập nhật quy trình khách chọn tiệm, đặt dịch vụ, tiệm xử lý đơn và Admin giám sát. | Yến Trân | docs/01-analysis/business-workflow.md và các sơ đồ liên quan. | Chưa chốt | Đề xuất rà soát |
+| **RS07** | Cập nhật quy định AI theo mô hình nhiều tiệm; rà soát sự phù hợp của đề xuất rút ra từ khảo sát website. | Anh Thư | AGENTS.md và phần đề xuất cho WASHUP trong docs/01-analysis/competitor-analysis.md. | Chưa chốt | Đề xuất rà soát |
 | **RS08** | Cập nhật kế hoạch, phân công vai trò toàn đồ án và các Issues bị ảnh hưởng. | Ngân Huệ | PROJECT_PLAN.md, thông tin phân công trong README.md và GitHub Issues. | Chưa chốt | Đề xuất rà soát |
 
 **Nguyên tắc cập nhật:**
@@ -412,9 +453,9 @@ Thứ tự tích hợp chính:
 - [Yêu cầu dự án](REQUIREMENTS.md)
 - [Quy định sử dụng AI](AGENTS.md)
 - [Nhật ký sử dụng AI](AI_USAGE_LOG.md)
-- [Phân tích website tương tự](docs/competitor-analysis.md)
-- [Vai trò và quyền hạn người dùng](docs/user-roles.md)
-- [Quy trình nghiệp vụ](docs/business-workflow.md)
+- [Phân tích website tương tự](docs/01-analysis/competitor-analysis.md)
+- [Vai trò và quyền hạn người dùng](docs/01-analysis/user-roles.md)
+- [Quy trình nghiệp vụ](docs/01-analysis/business-workflow.md)
 
 
 Khi phát hiện nội dung còn mô tả hệ thống như website của một tiệm duy nhất, nhóm ghi nhận và cập nhật theo các công việc rà soát tại mục 3.4.
