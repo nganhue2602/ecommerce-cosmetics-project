@@ -99,8 +99,113 @@ Chi tiết tại [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 - [Source Inventory phân hệ đánh giá](docs/review-system/4.11-ai-source-inventory-appendix.md)
 - [Nhật ký thay đổi](CHANGELOG.md)
 
-## 8. Phạm vi cần đối chiếu bổ sung
+## 8. Mã nguồn nền tảng kế thừa (Baseline)
 
-- Nguồn và quyền sử dụng của từng ảnh dịch vụ, ảnh tiệm giặt và logo bên ngoài.
-- Nguồn mã mẫu của thư viện tích hợp thanh toán nếu có kế thừa.
-- Mã nguồn baseline do giảng viên cung cấp nếu nhóm có sử dụng.
+### 8.1. Thông tin nguồn kế thừa
+
+| Nội dung | Thông tin |
+|---|---|
+| Nguồn cung cấp | Giảng viên hướng dẫn |
+| Giảng viên | TS. Nguyễn Mạnh Tuấn |
+| Học phần | Phát triển ứng dụng Thương mại điện tử |
+| Đơn vị | Đại học Kinh tế TP.HCM |
+| Loại tài nguyên | Mã nguồn mẫu ASP.NET Core |
+| Mục đích | Nền tảng học tập và phát triển đồ án |
+| Nhóm phát triển tiếp | Nhóm 06 – WASHUP |
+
+Nhóm sử dụng mã nguồn mẫu do giảng viên cung cấp làm cơ sở ban đầu để nghiên cứu kiến trúc, phân tích nghiệp vụ và phát triển hệ thống WASHUP.
+
+Trong quá trình thực hiện, nhóm điều chỉnh mô hình dữ liệu, xây dựng giao diện và tích hợp các nghiệp vụ phù hợp với mô hình sàn thương mại điện tử dịch vụ giặt ủi đa gian hàng.
+
+### 8.2. Phạm vi phát triển và điều chỉnh của nhóm
+
+| STT | Thành phần | Nội dung thực hiện |
+|---|---|---|
+| 01 | Mô hình kinh doanh | Điều chỉnh theo mô hình sàn trung gian đa gian hàng |
+| 02 | Giao diện | Xây dựng nhận diện thương hiệu và giao diện Desktop, Mobile |
+| 03 | Database | Điều chỉnh và mở rộng dữ liệu nghiệp vụ giặt ủi |
+| 04 | Tài khoản | Hoàn thiện phân quyền Customer, Seller và Admin |
+| 05 | Gian hàng | Quản lý thông tin và dịch vụ từng tiệm giặt |
+| 06 | Danh mục | Tìm kiếm, lọc và sắp xếp đa tiêu chí |
+| 07 | Giỏ hàng | Quản lý dịch vụ từ nhiều tiệm |
+| 08 | Checkout | Tách đơn theo ShopId và hạn chế tạo đơn trùng |
+| 09 | Payment | Tích hợp COD và VNPay Sandbox |
+| 10 | Shipping | Quản lý địa chỉ và chi phí giao nhận |
+| 11 | Voucher | Kiểm tra điều kiện và tính toán ưu đãi |
+| 12 | Maps | Tích hợp Leaflet và OpenStreetMap |
+| 13 | Reviews | Kiểm duyệt và thống kê đánh giá |
+| 14 | Dashboard | Trực quan hóa dữ liệu quản trị |
+| 15 | Chat | Trao đổi giữa Customer và Seller |
+| 16 | Membership | Đăng ký gói thành viên |
+| 17 | Testing | Kiểm thử tự động và kiểm thử nghiệp vụ |
+| 18 | Deployment | Cấu hình Docker và triển khai Railway |
+
+Danh sách trên tổng hợp phạm vi phát triển và điều chỉnh của nhóm. Các thành phần có sẵn trong baseline cần được đối chiếu với mã nguồn gốc khi đánh giá mức độ đóng góp.
+
+### 8.3. Minh chứng phát triển
+
+- [Mã nguồn chính thức](src/Washup.Web/)
+- [Lịch sử Commit](https://github.com/nganhue2602/ecommerce-cosmetics-project/commits/main/)
+- [Pull Requests](https://github.com/nganhue2602/ecommerce-cosmetics-project/pulls?q=is%3Apr+is%3Amerged)
+- [Nhật ký thay đổi](CHANGELOG.md)
+- [Kiểm thử tự động](tests/Washup.Tests/)
+
+---
+
+## 9. Nguồn tài nguyên hình ảnh và thiết kế
+
+### 9.1. Danh sách tài nguyên
+
+| STT | Tài nguyên | Nguồn và công cụ | Phạm vi sử dụng |
+|---|---|---|---|
+| 01 | Logo WASHUP | Nhóm tự thiết kế bằng Canva | Nhận diện thương hiệu |
+| 02 | Hình ảnh tiệm giặt | Google Images và AI | Danh sách tiệm giặt |
+| 03 | Hình ảnh dịch vụ | Google Images và AI | Danh mục và chi tiết dịch vụ |
+| 04 | Máy giặt 3D | ChatGPT hỗ trợ tạo hình ảnh | Banner trang chủ |
+| 05 | Biểu tượng giặt ủi | ChatGPT hỗ trợ tạo và tách nền | Hiệu ứng chuyển động |
+| 06 | Giao diện Desktop | Nhóm thiết kế bằng Figma | Giao diện máy tính |
+| 07 | Giao diện Mobile | Nhóm thiết kế bằng Figma | Giao diện điện thoại |
+| 08 | Hình ảnh minh chứng | Nhóm chụp trong quá trình kiểm thử | Báo cáo và tài liệu |
+
+### 9.2. Công cụ sử dụng
+
+| Công cụ | Nhà cung cấp | Đường dẫn |
+|---|---|---|
+| Canva | Canva Pty Ltd | [Canva](https://www.canva.com/) |
+| Figma | Figma Inc. | [Figma](https://www.figma.com/) |
+| Google Images | Google | [Google Images](https://images.google.com/) |
+| ChatGPT | OpenAI | [ChatGPT](https://chatgpt.com/) |
+| draw.io | JGraph | [diagrams.net](https://app.diagrams.net/) |
+
+### 9.3. Vị trí lưu trữ tài nguyên
+
+- [Hình ảnh website](src/Washup.Web/wwwroot/images/)
+- [Hình ảnh tiệm giặt và dịch vụ](src/Washup.Web/wwwroot/images/marketplace/)
+- [Tài nguyên banner](src/Washup.Web/wwwroot/images/hero/)
+- [Thiết kế giao diện](docs/02-design/ui-design.md)
+- [Hình ảnh minh chứng](docs/YT-MinhChung/)
+
+### 9.4. Phạm vi sử dụng
+
+Logo WASHUP được nhóm tự thiết kế bằng Canva. Một số hình ảnh minh họa được tạo với sự hỗ trợ của AI, sau đó được nhóm lựa chọn và chỉnh sửa để phù hợp với giao diện website.
+
+Các hình ảnh tìm kiếm thông qua Google Images được sử dụng phục vụ minh họa đồ án học phần. Quyền tác giả thuộc về chủ sở hữu tương ứng.
+
+Nguồn gốc và giấy phép của từng hình ảnh bên ngoài cần được đối chiếu với trang cung cấp ban đầu.
+
+---
+
+## 10. Trách nhiệm sử dụng mã nguồn và AI
+
+Nhóm thực hiện đồ án trên cơ sở kế thừa mã nguồn mẫu của giảng viên, kết hợp các thư viện, tài liệu tham khảo và công cụ AI hỗ trợ quá trình phát triển.
+
+Các thành viên chịu trách nhiệm kiểm tra, điều chỉnh, tích hợp, kiểm thử và giải thích phần mã nguồn được phân công.
+
+- [AI Usage Log](AI_USAGE_LOG.md)
+- [Project Plan](PROJECT_PLAN.md)
+- [Change Log](CHANGELOG.md)
+- [Documentation](docs/README.md)
+
+---
+
+**WASHUP – Nhóm 06 | Đại học Kinh tế Thành phố Hồ Chí Minh**
