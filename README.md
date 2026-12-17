@@ -292,27 +292,8 @@ WASHUP is deployed on Railway.
 - Payment: Cash on Delivery (COD)
 - VNPay Sandbox: Integrated but temporarily disabled pending verification
 
-### Demo Accounts
-
-| Role | Email |
-|---|---|
-| Admin | admin@washup.test |
-| Seller 1 | seller1@washup.test |
-| Seller 2 | seller2@washup.test |
-| Customer | customer@washup.test |
-
-Production demo passwords are provided separately to authorized evaluators.
-
 ## VNPay Sandbox Payment
 WASHUP supports COD and VNPay Sandbox payments.
-| **Thông tin**  | **Nội dung**        |
-| -------------- | ------------------- |
-| Ngân hàng      | NCB                 |
-| Số thẻ         | 9704198526191432198 |
-| Tên chủ thẻ    | NGUYEN VAN A        |
-| Ngày phát hành | 07/15               |
-| Mật khẩu OTP   | 123456              |
-
 
 ### Verified online demonstration
 
