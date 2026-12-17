@@ -1,3 +1,4 @@
+using System.Text;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -39,12 +40,41 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
         LEFT JOIN "User" u ON u.UserId=r.AuthorId
         """);
 
+    private IQueryable<NewsPost> PublicPosts() =>
+        Posts().Where(p => p.Published && p.State == "Approved");
+
+    private static async Task<List<NewsPost>> Previews(IQueryable<NewsPost> query)
+    {
+        var rows = await query.Select(p => new
+        {
+            p.Id, p.Title, p.AuthorName, p.HasPhoto, p.Revision,
+            Excerpt = p.Body.Substring(0, 181)
+        }).ToListAsync();
+        return rows.Select(p => new NewsPost
+        {
+            Id = p.Id, Title = p.Title, AuthorName = p.AuthorName,
+            HasPhoto = p.HasPhoto, Revision = p.Revision, Published = true, State = "Approved",
+            Body = string.Concat(p.Excerpt.EnumerateRunes().Take(180).Select(r => r.ToString())).TrimEnd()
+                   + (p.Excerpt.EnumerateRunes().Count() > 180 ? "…" : "")
+        }).ToList();
+    }
+
     [HttpGet, AllowAnonymous]
     public async Task<IActionResult> Index()
     {
         await EnsureTable();
-        return View(await Posts().Where(p => p.Published && p.State == "Approved")
-            .OrderByDescending(p => p.Id).ToListAsync());
+        return View(await Previews(PublicPosts().OrderByDescending(p => p.Id)));
+    }
+
+    [HttpGet, AllowAnonymous]
+    public async Task<IActionResult> Details(int id)
+    {
+        await EnsureTable();
+        var article = await PublicPosts().SingleOrDefaultAsync(p => p.Id == id);
+        if (article == null) return NotFound();
+        var others = await Previews(PublicPosts().Where(p => p.Id != id)
+            .OrderByDescending(p => p.Id).Take(3));
+        return View(new ArticleDetails(article, others));
     }
 
     [HttpGet, AllowAnonymous]

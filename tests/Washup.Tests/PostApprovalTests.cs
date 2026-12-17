@@ -38,7 +38,7 @@ public class PostApprovalTests
         var other = Actor(5,"Seller");
         var admin = Actor(1,"Admin");
         var guest = Actor(0,"Guest");
-        var item = new NewsPost { Title="Test", Body="Content", Published=true };
+        var item = new NewsPost { Title="Test", Body=new string('a', 220), Published=true };
         using var stream = new MemoryStream(Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="));
         var file = new FormFile(stream,0,stream.Length,"photo","cover.png");
@@ -54,14 +54,28 @@ public class PostApprovalTests
         Assert.IsType<ConflictObjectResult>(await admin.Moderate(item.Id,pending.Revision,"approve"));
         var current = Assert.Single(Rows(await admin.Manage()));
         await admin.Moderate(item.Id,current.Revision,"approve");
-        var published = Assert.Single(Rows(await guest.Index()));
+        var preview = Assert.Single(Rows(await guest.Index()));
+        Assert.Equal(new string('a', 180) + "…", preview.Body);
+        var detail = Assert.IsType<ArticleDetails>(Assert.IsType<ViewResult>(await guest.Details(item.Id)).Model);
+        var published = detail.Article;
+        Assert.Equal(item.Body, published.Body);
+        Assert.Empty(detail.Others);
         Assert.IsType<FileContentResult>(await guest.Photo(item.Id,published.Revision));
         await writer.Save(published,"submit",null);
         Assert.Empty(Rows(await guest.Index()));
         Assert.IsType<NotFoundResult>(await guest.Photo(item.Id,published.Revision));
+        Assert.IsType<NotFoundResult>(await guest.Details(item.Id));
         var last = Assert.Single(Rows(await admin.Manage()));
         await admin.Moderate(item.Id,last.Revision,"reject");
+        Assert.IsType<NotFoundResult>(await guest.Details(item.Id));
         Assert.Equal("Rejected", Assert.Single(Rows(await writer.Manage())).State);
         Assert.Empty(Rows(await guest.Index()));
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO NewsPosts(Title,Body,Published) VALUES
+            ('One','First',1),('Two','Second',1),('Three','Third',1),('Four','Fourth',1),('Five','Fifth',1),('Draft','Hidden',0)
+            """);
+        var feed = Rows(await guest.Index());
+        var page = Assert.IsType<ArticleDetails>(Assert.IsType<ViewResult>(await guest.Details(feed[0].Id)).Model);
+        Assert.Equal(new[] { "Four", "Three", "Two" }, page.Others.Select(x => x.Title).ToArray());
     }
 }

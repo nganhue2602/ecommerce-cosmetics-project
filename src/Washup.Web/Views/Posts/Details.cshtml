@@ -1,0 +1,36 @@
+@model ArticleDetails
+@{
+    Layout = "_Layout";
+    var post = Model.Article;
+    ViewData["Title"] = post.Title;
+}
+@section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
+<section class="wp-news journal">
+    <article class="journal-reader">
+        <a href="/Posts">← Góc giặt ủi</a>
+        <h1>@post.Title</h1>
+        <small>@post.AuthorName</small>
+        @if (post.HasPhoto)
+        {
+            <img src="@Url.Action("Photo", "Posts", new { id = post.Id, revision = post.Revision })" alt="@post.Title" />
+        }
+        <div class="journal-body">@post.Body</div>
+    </article>
+    @if (Model.Others.Count > 0)
+    {
+        <div class="journal-head">
+            <h2>Các bài viết khác</h2>
+            <a href="/Posts">Xem tất cả →</a>
+        </div>
+        <div class="journal-grid">
+            @foreach (var other in Model.Others)
+            {
+                <partial name="_PostPreview" model="other" />
+            }
+        </div>
+    }
+    else
+    {
+        <a href="/Posts">← Quay lại danh sách bài viết</a>
+    }
+</section>
