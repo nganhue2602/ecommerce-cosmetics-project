@@ -4,8 +4,9 @@
     ViewData["Title"] = "Bài viết";
 }
 @section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
-<section class="wp-news wp-public">
-    <div class="wp-banner">WASHUP / BÀI VIẾT<h1>Góc giặt ủi</h1></div>
+<section class="wp-news journal">
+    <div class="journal-head">
+    <div><span class="journal-label">WASHUP / BÀI VIẾT</span><h1>Góc giặt ủi</h1></div>
     <div class="wp-actions">
     @if (User.Identity?.IsAuthenticated == true)
     {
@@ -17,17 +18,25 @@
         <a class="wp-btn wp-primary" href="/Posts/Edit">Đăng nhập để viết bài →</a>
     }
     </div>
-    @if (Model.Count == 0) { <p>Chưa có bài viết được đăng.</p> }
-    @foreach (var p in Model)
+    </div>
+    @if (Model.Count == 0)
     {
-        <article class="wp-paper">
-            @if (p.HasPhoto)
-            {
-                <img class="wp-img" loading="lazy" src="@Url.Action("Photo","Posts",new { id = p.Id, revision = p.Revision })" alt="@p.Title" />
-            }
-            <small>@p.AuthorName</small>
-            <h2>@p.Title</h2>
-            <p>@p.Body</p>
-        </article>
+        <p>Chưa có bài viết được đăng.</p>
+    }
+    else
+    {
+        <div class="journal-lead">
+            <partial name="_PostPreview" model="Model[0]" />
+        </div>
+        @if (Model.Count > 1)
+        {
+            <h2 class="journal-more">Các bài viết khác</h2>
+            <div class="journal-grid">
+                @foreach (var post in Model.Skip(1))
+                {
+                    <partial name="_PostPreview" model="post" />
+                }
+            </div>
+        }
     }
 </section>

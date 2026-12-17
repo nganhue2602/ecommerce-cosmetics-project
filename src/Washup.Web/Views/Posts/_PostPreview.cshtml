@@ -1,0 +1,21 @@
+@model NewsPost
+<article class="journal-entry">
+    <a class="journal-link" asp-controller="Posts" asp-action="Details" asp-route-id="@Model.Id">
+        <div class="journal-art">
+            @if (Model.HasPhoto)
+            {
+                <img src="@Url.Action("Photo", "Posts", new { id = Model.Id, revision = Model.Revision })" loading="lazy" alt="" />
+            }
+            else
+            {
+                <img class="journal-logo" src="/images/washup-logo-full.png" loading="lazy" alt="" />
+            }
+        </div>
+        <div class="journal-copy">
+            <small>@Model.AuthorName</small>
+            <h3>@Model.Title</h3>
+            <p>@Model.Body</p>
+            <span>Đọc tiếp <b aria-hidden="true">→</b></span>
+        </div>
+    </a>
+</article>

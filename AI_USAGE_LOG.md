@@ -208,3 +208,7 @@ ChatGPT hỗ trợ soạn mã lọc dịch vụ theo trạng thái đơn và qu�
 ## 17/12/2026 – Bài viết cộng đồng
 
 ChatGPT hỗ trợ thêm ảnh bìa, phân quyền tác giả và luồng duyệt bài trước khi công khai.
+
+## 17/12/2026 – Góc giặt ủi
+
+ChatGPT hỗ trợ rút gọn nội dung danh sách, tạo trang đọc và gợi ý bài viết đã duyệt.
