@@ -1,14 +1,15 @@
 @model NewsPost
 @{
-    Layout = "_AdminLayout";
+    Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_Layout";
     ViewData["Title"] = Model.Id == 0 ? "Viết bài mới" : "Chỉnh sửa bài viết";
 }
 @section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
 <section class="wp-news">
-    <div class="wp-line"><a href="/Posts/Manage">← Quản lý bài viết</a>
-        <span class="wp-tag">@(Model.Published ? "Đang công khai" : Model.Id == 0 ? "Chưa lưu" : "Bản nháp")</span>
+    <div class="wp-line"><a href="/Posts/Manage">← Danh sách bài viết</a>
+        <span class="wp-tag">@(Model.Id == 0 ? "Chưa lưu" : Model.Label)</span>
     </div>
-    <form asp-action="Save" method="post" class="wp-compose">
+    <form asp-action="Save" method="post" enctype="multipart/form-data" class="wp-compose">
+        <input asp-for="Revision" type="hidden" />
         <input asp-for="Id" type="hidden" />
         <div class="wp-paper">
             <div asp-validation-summary="All" role="alert"></div>
@@ -16,13 +17,26 @@
             <input asp-for="Title" required maxlength="160" placeholder="Đặt tiêu đề cho bài viết…" />
             <div class="wp-line"><label for="Body">Nội dung</label><small id="wp-words"></small></div>
             <textarea asp-for="Body" required maxlength="20000" rows="13" placeholder="Chia sẻ mẹo giặt ủi, ưu đãi hoặc tin mới từ WASHUP…"></textarea>
+            <div class="wp-upload">
+                <label for="wp-photo">＋ Thêm ảnh bìa</label>
+                <input id="wp-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" />
+                <small>JPG, PNG hoặc WebP · Tối đa 5 MB · Không bắt buộc</small>
+                @if (Model.HasPhoto)
+                {
+                    <label><input type="checkbox" name="removePhoto" id="wp-remove" value="true" /> Xóa ảnh hiện tại</label>
+                }
+                <span role="alert" id="wp-error"></span>
+            </div>
+            <p class="wp-hint">@(Model.State == "Approved" ? "Lưu thay đổi sẽ tạm ẩn bài. Bạn cần gửi lại để Admin duyệt." : "Bài viết và ảnh chỉ hiển thị công khai sau khi Admin duyệt.")</p>
             <div class="wp-actions">
-                <button name="Published" value="false" class="wp-btn" type="submit">@(Model.Published ? "Gỡ về nháp" : "Lưu nháp")</button>
-                <button name="Published" value="true" class="wp-btn wp-primary" type="submit">@(Model.Published ? "Cập nhật bài" : "Đăng bài") ↗</button>
+                <button name="intent" value="draft" class="wp-btn" type="submit">Lưu nháp</button>
+                <button name="intent" value="submit" class="wp-btn wp-primary" type="submit">Gửi duyệt ↗</button>
             </div>
         </div>
         <aside class="wp-paper wp-preview">
             <div class="wp-banner">XEM TRƯỚC</div>
+            <img id="wp-cover" class="wp-img" alt="Xem trước ảnh bìa" hidden
+                 data-src="@(Model.HasPhoto ? Url.Action("Photo","Posts",new { id = Model.Id, revision = Model.Revision }) : "")" />
             <h2 id="wp-heading"></h2><p id="wp-text"></p>
         </aside>
     </form>
@@ -31,6 +45,24 @@
 <script>
 (() => {
     const el = id => document.getElementById(id);
+    const file = el('wp-photo'), cover = el('wp-cover'), remove = el('wp-remove');
+    let local;
+    function preview() {
+        if (local) URL.revokeObjectURL(local);
+        const pic = file.files[0];
+        const error = pic && (pic.size > 5242880 || !pic.size || !['image/jpeg','image/png','image/webp'].includes(pic.type))
+            ? 'Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.' : '';
+        file.setCustomValidity(error);
+        el('wp-error').textContent = error;
+        local = pic && !error ? URL.createObjectURL(pic) : '';
+        const src = local || (remove?.checked ? '' : cover.dataset.src);
+        cover.hidden = !src;
+        if (src) cover.src = src;
+        else cover.removeAttribute('src');
+    }
+    file.onchange = () => { if (remove && file.files.length) remove.checked = false; preview(); };
+    if (remove) remove.onchange = () => { if (remove.checked) file.value = ''; preview(); };
+    preview();
     const update = () => {
         const title = el('Title').value, body = el('Body').value.trim();
         el('wp-counter').textContent = title.length + ' / 160';

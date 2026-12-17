@@ -204,3 +204,7 @@ The system is intended for academic Sandbox demonstration only.
 ## 17/12/2026 – Dashboard và bài viết
 
 ChatGPT hỗ trợ soạn mã lọc dịch vụ theo trạng thái đơn và quản lý bài viết. Cần kiểm tra build, quyền Admin, bản nháp và đối chiếu dữ liệu trước khi tích hợp.
+
+## 17/12/2026 – Bài viết cộng đồng
+
+ChatGPT hỗ trợ thêm ảnh bìa, phân quyền tác giả và luồng duyệt bài trước khi công khai.

@@ -6,11 +6,26 @@
 @section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
 <section class="wp-news wp-public">
     <div class="wp-banner">WASHUP / BÀI VIẾT<h1>Góc giặt ủi</h1></div>
-    @if (User.IsInRole("Admin")) { <a class="wp-btn" href="/Posts/Manage">Quản lý bài viết →</a> }
+    <div class="wp-actions">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="wp-btn" href="/Posts/Manage">@(User.IsInRole("Admin") ? "Quản lý & duyệt bài" : "Bài của tôi")</a>
+        <a class="wp-btn wp-primary" href="/Posts/Edit">＋ Viết bài</a>
+    }
+    else
+    {
+        <a class="wp-btn wp-primary" href="/Posts/Edit">Đăng nhập để viết bài →</a>
+    }
+    </div>
     @if (Model.Count == 0) { <p>Chưa có bài viết được đăng.</p> }
     @foreach (var p in Model)
     {
         <article class="wp-paper">
+            @if (p.HasPhoto)
+            {
+                <img class="wp-img" loading="lazy" src="@Url.Action("Photo","Posts",new { id = p.Id, revision = p.Revision })" alt="@p.Title" />
+            }
+            <small>@p.AuthorName</small>
             <h2>@p.Title</h2>
             <p>@p.Body</p>
         </article>

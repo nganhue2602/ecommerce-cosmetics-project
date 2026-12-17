@@ -1,30 +1,54 @@
 @model List<NewsPost>
 @{
-    Layout = "_AdminLayout";
-    ViewData["Title"] = "Quản lý bài viết";
+    var admin = User.IsInRole("Admin");
+    var uid = (int)ViewBag.Viewer;
+    Layout = admin ? "_AdminLayout" : "_Layout";
+    ViewData["Title"] = admin ? "Quản lý bài viết" : "Bài của tôi";
 }
 @section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
 <section class="wp-news">
     <div class="wp-line">
-        <a href="/Posts">Xem trang công khai ↗</a>
+        <a href="/Posts">← Góc giặt ủi</a>
         <a class="wp-btn wp-primary" href="/Posts/Edit">＋ Viết bài mới</a>
     </div>
     <div class="wp-paper">
-        <div class="wp-line"><h2>Thư viện bài viết</h2>
+        <div class="wp-line"><h2>@ViewData["Title"]</h2>
             <select id="wp-filter" aria-label="Lọc bài viết">
                 <option value="">Tất cả (@Model.Count)</option>
-                <option value="live">Đã đăng (@Model.Count(p => p.Published))</option>
-                <option value="draft">Bản nháp (@Model.Count(p => !p.Published))</option>
+                <option value="Pending">Chờ duyệt (@Model.Count(p => p.State == "Pending"))</option>
+                <option value="Approved">Đã đăng (@Model.Count(p => p.State == "Approved"))</option>
+                <option value="Draft">Bản nháp (@Model.Count(p => p.State == "Draft"))</option>
+                <option value="Rejected">Từ chối (@Model.Count(p => p.State == "Rejected"))</option>
             </select>
         </div>
         @foreach (var p in Model)
         {
-            <article class="wp-row" data-state="@(p.Published ? "live" : "draft")">
-                <div><span class="wp-tag">@(p.Published ? "Đã đăng" : "Bản nháp")</span>
-                <h3><a href="/Posts/Edit/@p.Id">@p.Title</a></h3></div>
+            <article class="wp-row" data-state="@p.State">
+                <div class="wp-review">
+                    <span class="wp-tag">@p.Label</span> · @p.AuthorName
+                    <h3>@p.Title</h3>
+                    @if (p.HasPhoto)
+                    {
+                        <img loading="lazy" class="wp-img" src="@Url.Action("Photo","Posts",new { id = p.Id, revision = p.Revision })" alt="@p.Title" />
+                    }
+                    <p>@p.Body</p>
+                </div>
+                @if (admin && p.State == "Pending")
+                {
+                    <form asp-action="Moderate" method="post" class="wp-actions">
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="revision" value="@p.Revision" />
+                        <button class="wp-btn wp-primary" name="decision" value="approve">Duyệt &amp; đăng</button>
+                        <button class="wp-btn wp-danger" name="decision" value="reject">Từ chối</button>
+                    </form>
+                }
                 <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa vĩnh viễn bài viết này?')" class="wp-actions">
                     <input type="hidden" name="id" value="@p.Id" />
-                    <a class="wp-btn" href="/Posts/Edit/@p.Id">Chỉnh sửa</a>
+                    <input type="hidden" name="revision" value="@p.Revision" />
+                    @if (p.AuthorId == uid || (admin && p.AuthorId == null))
+                    {
+                        <a class="wp-btn" href="/Posts/Edit/@p.Id">Chỉnh sửa</a>
+                    }
                     <button type="submit" class="wp-btn wp-danger">Xóa</button>
                 </form>
             </article>
