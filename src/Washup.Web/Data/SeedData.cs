@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Washup.Web.Models;
 
@@ -6,7 +6,7 @@ namespace Washup.Web.Data;
 
 public static class SeedData
 {
-    public static async Task InitializeAsync(ApplicationDbContext db)
+    public static async Task InitializeAsync(ApplicationDbContext db, string? catalogPath = null)
     {
         await using var transaction =
             await db.Database.BeginTransactionAsync();
@@ -17,6 +17,7 @@ public static class SeedData
             Environment.GetEnvironmentVariable("WASHUP_DEMO_PASSWORD")
             ?? "WashupDemo@2026";
 
+        var emptyCatalog = catalogPath != null && !await db.Shops.AnyAsync();
         // 1. USER
 
         string GetDemoPassword(string role)
@@ -569,6 +570,61 @@ public static class SeedData
         }
 
         await db.SaveChangesAsync();
+        // Optional public demo catalog, only supplied by the Development --seed-demo path.
+        if (catalogPath != null)
+        {
+            using var demoDoc = System.Text.Json.JsonDocument.Parse(
+                await System.IO.File.ReadAllTextAsync(catalogPath));
+            var demoRoot = demoDoc.RootElement;
+            var demoShops = demoRoot.GetProperty("shops").EnumerateArray().ToArray();
+            var demoServices = demoRoot.GetProperty("services").EnumerateArray().ToArray();
+            if (demoShops.Length != 6 || demoServices.Length != 36)
+                throw new InvalidOperationException("Incomplete catalog.");
+            foreach (var location in demoShops)
+            {
+                var label = location.GetProperty("shopName").GetString()!;
+                var place = location.GetProperty("address").GetString()!;
+                Shop target;
+                if (label == shop1.ShopName) target = shop1;
+                else if (label == shop2.ShopName) target = shop2;
+                else
+                {
+                    var key = location.GetProperty("shopId").GetInt32();
+                    var demoOwner = await GetUser($"Demo Seller {key}",
+                        $"catalog-{key}@washup.test", "Seller");
+                    target = await GetShop(demoOwner, label, place);
+                }
+                target.Latitude ??= location.GetProperty("latitude").GetDouble();
+                target.Longitude ??= location.GetProperty("longitude").GetDouble();
+                target.Description ??= location.GetProperty("description").GetString();
+                var offers = demoServices.Where(x =>
+                    x.GetProperty("shopName").GetString() == label).ToList();
+                if (offers.Count != 6)
+                    throw new InvalidOperationException($"Expected six services for {label}.");
+                foreach (var offer in offers)
+                {
+                    string Field(string prop) => offer.GetProperty(prop).ToString();
+                    var startName = Field("name");
+                    var available = await GetService(target, startName,
+                        offer.GetProperty("price").GetDecimal(), Field("category"),
+                        Field("unit"), Field("processingTime"), Field("description"), Field("imageUrl"));
+                    // Match the snapshot on a fresh install. Preserve existing custom data.
+                    if (emptyCatalog)
+                    {
+                        available.Price = offer.GetProperty("price").GetDecimal();
+                        available.ImageUrl = Field("imageUrl");
+                        available.Description = Field("description");
+                        available.Unit = Field("unit");
+                        available.ProcessingTime = Field("processingTime");
+                        available.ServiceCategoryId = (await GetCategory(Field("category"))).ServiceCategoryId;
+                    }
+                }
+                await db.SaveChangesAsync();
+            }
+            if (emptyCatalog && (await db.Shops.CountAsync() != 6 ||
+                await db.Services.CountAsync() != 36))
+                throw new InvalidOperationException("Catalog conflicts with default seed. Transaction cancelled.");
+        }
         await transaction.CommitAsync();
 
         Console.WriteLine("WASHUP Seed Data completed.");
