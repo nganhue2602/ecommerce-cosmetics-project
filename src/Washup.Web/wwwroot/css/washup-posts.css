@@ -31,3 +31,17 @@
 .wp-preview p,.wp-public p{white-space:pre-wrap;line-height:1.8;color:#37506c}
 @media(max-width:1050px){.wp-compose{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.wp-actions{width:100%;gap:6px}.wp-actions .wp-btn{flex:1;padding:10px 6px;font-size:14px}}
+#main-content .wp-news{padding:26px 16px 100px}
+.wp-upload{display:grid;gap:8px;padding:16px;border:1.5px dashed #9bb7e4;border-radius:14px;background:#f3f8ff}
+.wp-upload #wp-photo{width:100%;max-width:100%;min-width:0;padding:0;border:none;background:none;font-size:14px}
+.wp-upload #wp-photo::file-selector-button{background:#dceaff;color:#133f91;padding:9px 14px;border:0;border-radius:8px;font-weight:650;cursor:pointer;margin-right:10px}
+.wp-upload input[type=checkbox]{width:auto;padding:0}
+.wp-upload #wp-error{color:#ac2939}
+.wp-hint{margin:16px 0;font-size:14px;color:#486180}
+.wp-news .wp-img{display:block;width:100%;max-height:490px;object-fit:contain;margin:10px auto 18px;background:#eff5fc;border-radius:14px}
+.wp-review{width:100%;min-width:0}
+.wp-review p{white-space:pre-wrap}
+.wp-row[data-state=Approved] .wp-tag{background:#ddf8ed;color:#136244}
+.wp-row[data-state=Pending] .wp-tag{background:#fff0ca;color:#825500}
+.wp-row[data-state=Rejected] .wp-tag{background:#ffe7ed;color:#a22b42}
+.wp-news .wp-preview img[hidden]{display:none}
