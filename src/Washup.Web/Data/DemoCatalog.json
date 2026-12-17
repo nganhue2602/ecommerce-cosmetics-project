@@ -1,0 +1,414 @@
+{
+    "shops":  [
+                  {
+                      "shopId":  4,
+                      "shopName":  "Blue Bubble Laundry",
+                      "address":  "Bình Thạnh, TP.HCM",
+                      "description":  "Gian hàng giặt ủi demo trên WASHUP.",
+                      "latitude":  10.80333,
+                      "longitude":  106.68972
+                  },
+                  {
+                      "shopId":  5,
+                      "shopName":  "Cloud Clean",
+                      "address":  "Phú Nhuận, TP.HCM",
+                      "description":  "Gian hàng giặt ủi demo trên WASHUP.",
+                      "latitude":  10.80167,
+                      "longitude":  106.6775
+                  },
+                  {
+                      "shopId":  3,
+                      "shopName":  "Fresh Laundry Demo",
+                      "address":  "Quận 7, TP.HCM",
+                      "description":  "Gian hàng giặt ủi demo trên WASHUP.",
+                      "latitude":  10.73861,
+                      "longitude":  106.72639
+                  },
+                  {
+                      "shopId":  6,
+                      "shopName":  "The Laundry House",
+                      "address":  "Tân Bình, TP.HCM",
+                      "description":  "Gian hàng giặt ủi demo trên WASHUP.",
+                      "latitude":  10.79417,
+                      "longitude":  106.65444
+                  },
+                  {
+                      "shopId":  1,
+                      "shopName":  "WASHUP Demo 1",
+                      "address":  "Quận 3, TP.HCM",
+                      "description":  null,
+                      "latitude":  10.729,
+                      "longitude":  106.701
+                  },
+                  {
+                      "shopId":  2,
+                      "shopName":  "WASHUP Demo 2",
+                      "address":  "Quận 10, TP.HCM",
+                      "description":  null,
+                      "latitude":  10.7626,
+                      "longitude":  106.682
+                  }
+              ],
+    "services":  [
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Giặt sấy quần áo",
+                         "category":  "Giặt thường",
+                         "price":  50000.0,
+                         "description":  "Giặt sạch và sấy khô quần áo hằng ngày, tiện lợi cho lịch trình bận rộn.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-say.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Giặt hấp quần áo",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  80000.0,
+                         "description":  "Chăm sóc các loại trang phục cần phương pháp làm sạch chuyên biệt.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-hap.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Vệ sinh giày thể thao",
+                         "category":  "Chăm sóc giày",
+                         "price":  100000.0,
+                         "description":  "Làm sạch và chăm sóc giày thể thao, giúp giày giữ vẻ ngoài sạch sẽ và gọn gàng.",
+                         "unit":  "đôi",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-giay.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Giặt chăn mền",
+                         "category":  "Đồ gia dụng",
+                         "price":  60000.0,
+                         "description":  "Làm sạch chăn mền và các đồ dùng giường ngủ.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-chan.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Giặt rèm cửa",
+                         "category":  "Đồ gia dụng",
+                         "price":  35000.0,
+                         "description":  "Vệ sinh rèm cửa phù hợp với chất liệu và hướng dẫn chăm sóc.",
+                         "unit":  "kg",
+                         "processingTime":  "72",
+                         "imageUrl":  "/images/marketplace/giat-rem.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Giặt thú bông",
+                         "category":  "Đồ dùng cá nhân",
+                         "price":  30000.0,
+                         "description":  "Làm sạch thú bông bằng phương pháp chăm sóc phù hợp với chất liệu.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-thu-bong.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Giặt nhanh",
+                         "category":  "Tiết kiệm thời gian",
+                         "price":  25000.0,
+                         "description":  "Dịch vụ giặt ủi dành cho khách hàng cần xử lý quần áo trong thời gian ngắn.",
+                         "unit":  "kg",
+                         "processingTime":  "4",
+                         "imageUrl":  "/images/marketplace/giat-nhanh.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Ủi quần áo",
+                         "category":  "Hoàn thiện trang phục",
+                         "price":  10000.0,
+                         "description":  "Giúp trang phục phẳng phiu, gọn gàng và sẵn sàng sử dụng.",
+                         "unit":  "món",
+                         "processingTime":  "12",
+                         "imageUrl":  "/images/marketplace/ui-do.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Giặt vest và áo khoác",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  90000,
+                         "description":  "Giặt vest và áo khoác. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-vest.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 1",
+                         "name":  "Giặt váy đầm",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  70000,
+                         "description":  "Giặt váy đầm. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-vay.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Giặt thảm",
+                         "category":  "Đồ gia dụng",
+                         "price":  65000,
+                         "description":  "Giặt thảm. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "m2",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-tham.jpg"
+                     },
+                     {
+                         "shopName":  "WASHUP Demo 2",
+                         "name":  "Vệ sinh balo và túi xách",
+                         "category":  "Đồ dùng cá nhân",
+                         "price":  80000,
+                         "description":  "Vệ sinh balo và túi xách. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-balo.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Giặt sấy tiêu chuẩn",
+                         "category":  "Giặt thường",
+                         "price":  25000,
+                         "description":  "Giặt sấy tiêu chuẩn. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-say.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Giặt hấp quần áo",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  70000,
+                         "description":  "Giặt hấp quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-hap.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Giặt nhanh",
+                         "category":  "Tiết kiệm thời gian",
+                         "price":  30000,
+                         "description":  "Giặt nhanh. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "4",
+                         "imageUrl":  "/images/marketplace/giat-nhanh.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Vệ sinh giày thể thao",
+                         "category":  "Chăm sóc giày",
+                         "price":  80000,
+                         "description":  "Vệ sinh giày thể thao. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "đôi",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-giay.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Giặt quần áo trẻ em",
+                         "category":  "Giặt thường",
+                         "price":  35000,
+                         "description":  "Giặt quần áo trẻ em. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-do-tre-em.jpg"
+                     },
+                     {
+                         "shopName":  "Fresh Laundry Demo",
+                         "name":  "Giặt gối và ruột gối",
+                         "category":  "Đồ gia dụng",
+                         "price":  40000,
+                         "description":  "Giặt gối và ruột gối. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-goi.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Giặt sấy quần áo",
+                         "category":  "Giặt thường",
+                         "price":  50000,
+                         "description":  "Giặt sấy quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-say.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Ủi quần áo",
+                         "category":  "Hoàn thiện trang phục",
+                         "price":  20000,
+                         "description":  "Ủi quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "12",
+                         "imageUrl":  "/images/marketplace/ui-do.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Vệ sinh giày thể thao",
+                         "category":  "Chăm sóc giày",
+                         "price":  90000,
+                         "description":  "Vệ sinh giày thể thao. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "đôi",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-giay.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Giặt chăn mền",
+                         "category":  "Đồ gia dụng",
+                         "price":  70000,
+                         "description":  "Giặt chăn mền. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-chan.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Giặt vest và áo khoác",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  95000,
+                         "description":  "Giặt vest và áo khoác. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-vest.jpg"
+                     },
+                     {
+                         "shopName":  "Blue Bubble Laundry",
+                         "name":  "Giặt quần áo trẻ em",
+                         "category":  "Giặt thường",
+                         "price":  45000,
+                         "description":  "Giặt quần áo trẻ em. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-do-tre-em.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Giặt sấy quần áo",
+                         "category":  "Giặt thường",
+                         "price":  42000,
+                         "description":  "Giặt sấy quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-say.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Giặt hấp quần áo",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  72000,
+                         "description":  "Giặt hấp quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-hap.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Giặt nhanh",
+                         "category":  "Tiết kiệm thời gian",
+                         "price":  32000,
+                         "description":  "Giặt nhanh. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "4",
+                         "imageUrl":  "/images/marketplace/giat-nhanh.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Giặt váy đầm",
+                         "category":  "Chăm sóc chuyên biệt",
+                         "price":  67000,
+                         "description":  "Giặt váy đầm. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "món",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-vay.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Giặt gối và ruột gối",
+                         "category":  "Đồ gia dụng",
+                         "price":  42000,
+                         "description":  "Giặt gối và ruột gối. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-goi.jpg"
+                     },
+                     {
+                         "shopName":  "Cloud Clean",
+                         "name":  "Vệ sinh balo và túi xách",
+                         "category":  "Đồ dùng cá nhân",
+                         "price":  77000,
+                         "description":  "Vệ sinh balo và túi xách. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-balo.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Giặt sấy quần áo",
+                         "category":  "Giặt thường",
+                         "price":  53000,
+                         "description":  "Giặt sấy quần áo. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "kg",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-say.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Vệ sinh giày thể thao",
+                         "category":  "Chăm sóc giày",
+                         "price":  93000,
+                         "description":  "Vệ sinh giày thể thao. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "đôi",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-giay.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Giặt chăn mền",
+                         "category":  "Đồ gia dụng",
+                         "price":  73000,
+                         "description":  "Giặt chăn mền. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-chan.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Giặt thú bông",
+                         "category":  "Đồ dùng cá nhân",
+                         "price":  48000,
+                         "description":  "Giặt thú bông. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "cái",
+                         "processingTime":  "24",
+                         "imageUrl":  "/images/marketplace/giat-thu-bong.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Giặt rèm cửa",
+                         "category":  "Đồ gia dụng",
+                         "price":  53000,
+                         "description":  "Giặt rèm cửa. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "m2",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-rem.jpg"
+                     },
+                     {
+                         "shopName":  "The Laundry House",
+                         "name":  "Giặt thảm",
+                         "category":  "Đồ gia dụng",
+                         "price":  73000,
+                         "description":  "Giặt thảm. Hỗ trợ đặt lịch giao nhận qua WASHUP.",
+                         "unit":  "m2",
+                         "processingTime":  "48",
+                         "imageUrl":  "/images/marketplace/giat-tham.jpg"
+                     }
+                 ]
+}

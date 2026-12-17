@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Washup.Web.Data;
@@ -111,7 +111,7 @@ if (app.Environment.IsDevelopment() &&
         .GetRequiredService<ApplicationDbContext>();
 
     await db.Database.MigrateAsync();
-    await SeedData.InitializeAsync(db);
+    await SeedData.InitializeAsync(db, Path.Combine(app.Environment.ContentRootPath, "Data", "DemoCatalog.json"));
 }
 
 // Controlled deployment seed
