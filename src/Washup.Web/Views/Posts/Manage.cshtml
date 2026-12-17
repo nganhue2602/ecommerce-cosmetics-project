@@ -1,0 +1,43 @@
+@model List<NewsPost>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý bài viết";
+}
+@section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
+<section class="wp-news">
+    <div class="wp-line">
+        <a href="/Posts">Xem trang công khai ↗</a>
+        <a class="wp-btn wp-primary" href="/Posts/Edit">＋ Viết bài mới</a>
+    </div>
+    <div class="wp-paper">
+        <div class="wp-line"><h2>Thư viện bài viết</h2>
+            <select id="wp-filter" aria-label="Lọc bài viết">
+                <option value="">Tất cả (@Model.Count)</option>
+                <option value="live">Đã đăng (@Model.Count(p => p.Published))</option>
+                <option value="draft">Bản nháp (@Model.Count(p => !p.Published))</option>
+            </select>
+        </div>
+        @foreach (var p in Model)
+        {
+            <article class="wp-row" data-state="@(p.Published ? "live" : "draft")">
+                <div><span class="wp-tag">@(p.Published ? "Đã đăng" : "Bản nháp")</span>
+                <h3><a href="/Posts/Edit/@p.Id">@p.Title</a></h3></div>
+                <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa vĩnh viễn bài viết này?')" class="wp-actions">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <a class="wp-btn" href="/Posts/Edit/@p.Id">Chỉnh sửa</a>
+                    <button type="submit" class="wp-btn wp-danger">Xóa</button>
+                </form>
+            </article>
+        }
+        <p id="wp-empty" hidden="@(Model.Count > 0)">Chưa có bài viết trong mục này.</p>
+    </div>
+</section>
+@section Scripts {
+<script>
+document.getElementById('wp-filter').onchange = function () {
+    const rows = [...document.querySelectorAll('.wp-row')];
+    rows.forEach(row => row.hidden = !!this.value && row.dataset.state !== this.value);
+    document.getElementById('wp-empty').hidden = rows.some(row => !row.hidden);
+};
+</script>
+}

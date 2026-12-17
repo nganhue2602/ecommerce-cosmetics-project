@@ -7,6 +7,8 @@
     ViewData["Title"] = "Business KPI";
     var shopLabelsJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.ShopName));
     var shopRevenueJson = JsonSerializer.Serialize(Model.RevenueByShop.Select(s => s.PaidRevenue));
+    var drillUrls = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s =>
+        Url.Action("ServicesByStatus", "Admin", new { status = s.Status })));
     var statusLabelsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Label));
     var statusCountsJson = JsonSerializer.Serialize(Model.StatusBreakdown.Select(s => s.Count));
     var maxQty = Model.TopServices.Any() ? Model.TopServices.Max(s => s.TotalQuantity) : 1m;
@@ -71,7 +73,9 @@
                 </div>
                 <div class="chart-card">
                     <h2>Phân bố trạng thái đơn hàng</h2>
-                    <canvas id="orderStatusChart" height="220"></canvas>
+                    <canvas id="orderStatusChart" height="220" style="cursor:pointer"></canvas>
+                    <p>Chọn một phần biểu đồ hoặc tên trạng thái để xem dịch vụ.</p>
+                    <a asp-controller="Admin" asp-action="ServicesByStatus" asp-route-status="Completed">Xem dịch vụ trong đơn hoàn thành →</a>
                 </div>
             </div>
 
@@ -191,6 +195,8 @@
 
             const statusCtx = document.getElementById('orderStatusChart');
             if (statusCtx) {
+                const urls = @Html.Raw(drillUrls);
+                const openStatus = i => { if (urls[i]) window.location.assign(urls[i]); };
                 new Chart(statusCtx, {
                     type: 'doughnut',
                     data: {
@@ -210,8 +216,9 @@
                     },
                     options: {
                         responsive: true,
+                        onClick: (_, hits) => { if (hits.length) openStatus(hits[0].index); },
                         plugins: {
-                            legend: { position: 'bottom' }
+                            legend: { position: 'bottom', onClick: (_, item) => openStatus(item.index) }
                         }
                     }
                 });
