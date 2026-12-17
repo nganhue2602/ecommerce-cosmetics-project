@@ -1,0 +1,26 @@
+@model List<Washup.Web.ViewModels.TopServiceItem>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dịch vụ theo trạng thái";
+}
+<section class="detail-panel">
+    <a href="/Admin/BusinessDashboard">← Business KPI</a>
+    <h2>@ViewBag.StatusLabel · @Model.Count dịch vụ</h2>
+    <a asp-controller="AdminOrders" asp-action="Index" asp-route-status="@ViewBag.StatusKey">Đối chiếu danh sách đơn →</a>
+    @if (Model.Count == 0) { <p>Chưa có dịch vụ thuộc trạng thái này.</p> }
+    else
+    {
+        <div class="moderation-table-wrap">
+        <table class="moderation-table">
+            <thead><tr><th>Dịch vụ</th><th>Tiệm</th><th>Số đơn</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr><td>@s.ServiceName</td><td>@s.ShopName</td><td>@s.OrderCount</td>
+                    <td>@s.TotalQuantity.ToString("0.##")</td><td>@s.TotalRevenue.ToString("N0") đ</td></tr>
+            }
+            </tbody>
+        </table></div>
+        <p>Một đơn có thể gồm nhiều dịch vụ. Thành tiền tính theo từng dòng dịch vụ, chưa trừ voucher và chưa cộng phí giao nhận.</p>
+    }
+</section>

@@ -1,0 +1,45 @@
+@model NewsPost
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Viết bài mới" : "Chỉnh sửa bài viết";
+}
+@section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
+<section class="wp-news">
+    <div class="wp-line"><a href="/Posts/Manage">← Quản lý bài viết</a>
+        <span class="wp-tag">@(Model.Published ? "Đang công khai" : Model.Id == 0 ? "Chưa lưu" : "Bản nháp")</span>
+    </div>
+    <form asp-action="Save" method="post" class="wp-compose">
+        <input asp-for="Id" type="hidden" />
+        <div class="wp-paper">
+            <div asp-validation-summary="All" role="alert"></div>
+            <div class="wp-line"><label for="Title">Tiêu đề</label><small id="wp-counter"></small></div>
+            <input asp-for="Title" required maxlength="160" placeholder="Đặt tiêu đề cho bài viết…" />
+            <div class="wp-line"><label for="Body">Nội dung</label><small id="wp-words"></small></div>
+            <textarea asp-for="Body" required maxlength="20000" rows="13" placeholder="Chia sẻ mẹo giặt ủi, ưu đãi hoặc tin mới từ WASHUP…"></textarea>
+            <div class="wp-actions">
+                <button name="Published" value="false" class="wp-btn" type="submit">@(Model.Published ? "Gỡ về nháp" : "Lưu nháp")</button>
+                <button name="Published" value="true" class="wp-btn wp-primary" type="submit">@(Model.Published ? "Cập nhật bài" : "Đăng bài") ↗</button>
+            </div>
+        </div>
+        <aside class="wp-paper wp-preview">
+            <div class="wp-banner">XEM TRƯỚC</div>
+            <h2 id="wp-heading"></h2><p id="wp-text"></p>
+        </aside>
+    </form>
+</section>
+@section Scripts {
+<script>
+(() => {
+    const el = id => document.getElementById(id);
+    const update = () => {
+        const title = el('Title').value, body = el('Body').value.trim();
+        el('wp-counter').textContent = title.length + ' / 160';
+        el('wp-words').textContent = (body ? body.split(/\s+/).length : 0) + ' từ';
+        el('wp-heading').textContent = title.trim() || 'Tiêu đề bài viết';
+        el('wp-text').textContent = body || 'Nội dung sẽ hiện ở đây khi bạn viết.';
+    };
+    document.querySelector('.wp-compose').addEventListener('input', update);
+    update();
+})();
+</script>
+}

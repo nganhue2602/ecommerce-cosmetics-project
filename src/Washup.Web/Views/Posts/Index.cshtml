@@ -1,0 +1,18 @@
+@model List<NewsPost>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Bài viết";
+}
+@section Styles { <link rel="stylesheet" href="~/css/washup-posts.css" asp-append-version="true" /> }
+<section class="wp-news wp-public">
+    <div class="wp-banner">WASHUP / BÀI VIẾT<h1>Góc giặt ủi</h1></div>
+    @if (User.IsInRole("Admin")) { <a class="wp-btn" href="/Posts/Manage">Quản lý bài viết →</a> }
+    @if (Model.Count == 0) { <p>Chưa có bài viết được đăng.</p> }
+    @foreach (var p in Model)
+    {
+        <article class="wp-paper">
+            <h2>@p.Title</h2>
+            <p>@p.Body</p>
+        </article>
+    }
+</section>

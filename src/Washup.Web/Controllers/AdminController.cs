@@ -176,4 +176,28 @@ public class AdminController : Controller
 
         return View(model);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> ServicesByStatus(string status)
+    {
+        var key = OrderStatusHelper.AllStatuses.FirstOrDefault(s =>
+            string.Equals(s, status, StringComparison.OrdinalIgnoreCase));
+        if (key is null) return BadRequest("Trạng thái không hợp lệ.");
+
+        var rows = await _db.OrderItems.AsNoTracking()
+            .Where(i => EF.Functions.Collate(i.Order.Status, "NOCASE") == key)
+            .Select(i => new { i.ServiceId, i.Service.ServiceName, i.Order.Shop.ShopName,
+                               i.OrderId, i.Quantity, i.TotalPrice })
+            .ToListAsync();
+        var services = rows.GroupBy(i => new { i.ServiceId, i.ServiceName, i.ShopName })
+            .Select(g => new TopServiceItem {
+                ServiceId = g.Key.ServiceId, ServiceName = g.Key.ServiceName,
+                ShopName = g.Key.ShopName, TotalQuantity = g.Sum(i => i.Quantity),
+                TotalRevenue = g.Sum(i => i.TotalPrice),
+                OrderCount = g.Select(i => i.OrderId).Distinct().Count()
+            }).OrderByDescending(s => s.OrderCount).ThenBy(s => s.ServiceName).ToList();
+        ViewBag.StatusLabel = OrderStatusHelper.GetLabel(key);
+        ViewBag.StatusKey = key;
+        return View(services);
+    }
 }

@@ -10,6 +10,7 @@
     </a>
 
     <nav class="admin-nav-bar">
+        <a href="/Posts/Manage" class="admin-nav-link @(controller == "Posts" ? "active" : "")"><span>Quản lý bài viết</span></a>
         <a asp-controller="Admin" asp-action="Index"
            class="admin-nav-link @(controller == "Admin" && action == "Index" ? "active" : "")">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
