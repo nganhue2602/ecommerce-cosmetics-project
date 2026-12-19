@@ -212,3 +212,7 @@ ChatGPT hỗ trợ thêm ảnh bìa, phân quyền tác giả và luồng duyệ
 ## 17/12/2026 – Góc giặt ủi
 
 ChatGPT hỗ trợ rút gọn nội dung danh sách, tạo trang đọc và gợi ý bài viết đã duyệt.
+
+## 19/12/2026 – Sửa bài đã công khai
+
+Ngân Huệ dùng ChatGPT để soạn thay đổi cho PostsController, Razor Views và kiểm thử quyền. Phạm vi là cho Admin sửa bài đã duyệt, giữ tác giả và chặn việc bỏ qua duyệt. Đối chiếu kết quả thực thi với log kiểm thử và PR trước khi công bố trạng thái.
