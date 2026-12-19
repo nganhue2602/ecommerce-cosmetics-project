@@ -8,6 +8,10 @@
 <section class="wp-news journal">
     <article class="journal-reader">
         <a href="/Posts">← Góc giặt ủi</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="wp-btn" asp-action="Edit" asp-route-id="@post.Id">Chỉnh sửa bài viết</a>
+        }
         <h1>@post.Title</h1>
         <small>@post.AuthorName</small>
         @if (post.HasPhoto)

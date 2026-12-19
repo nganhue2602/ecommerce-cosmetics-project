@@ -27,11 +27,22 @@
                 }
                 <span role="alert" id="wp-error"></span>
             </div>
-            <p class="wp-hint">@(Model.State == "Approved" ? "Lưu thay đổi sẽ tạm ẩn bài. Bạn cần gửi lại để Admin duyệt." : "Bài viết và ảnh chỉ hiển thị công khai sau khi Admin duyệt.")</p>
-            <div class="wp-actions">
-                <button name="intent" value="draft" class="wp-btn" type="submit">Lưu nháp</button>
-                <button name="intent" value="submit" class="wp-btn wp-primary" type="submit">Gửi duyệt ↗</button>
-            </div>
+            @if (User.IsInRole("Admin") && Model.Published && Model.State == "Approved")
+            {
+                <p class="wp-hint">Bạn đang sửa bài công khai. Thay đổi sẽ hiển thị ngay và giữ nguyên tác giả.</p>
+                <div class="wp-actions">
+                    <a class="wp-btn" asp-action="Details" asp-route-id="@Model.Id">Hủy</a>
+                    <button name="intent" value="updatePublished" class="wp-btn wp-primary" type="submit">Lưu thay đổi</button>
+                </div>
+            }
+            else
+            {
+                <p class="wp-hint">@(Model.State == "Approved" ? "Lưu thay đổi sẽ tạm ẩn bài. Bạn cần gửi lại để Admin duyệt." : "Bài viết và ảnh chỉ hiển thị công khai sau khi Admin duyệt.")</p>
+                <div class="wp-actions">
+                    <button name="intent" value="draft" class="wp-btn" type="submit">Lưu nháp</button>
+                    <button name="intent" value="submit" class="wp-btn wp-primary" type="submit">Gửi duyệt ↗</button>
+                </div>
+            }
         </div>
         <aside class="wp-paper wp-preview">
             <div class="wp-banner">XEM TRƯỚC</div>

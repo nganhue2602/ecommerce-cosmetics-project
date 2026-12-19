@@ -45,7 +45,7 @@
                 <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa vĩnh viễn bài viết này?')" class="wp-actions">
                     <input type="hidden" name="id" value="@p.Id" />
                     <input type="hidden" name="revision" value="@p.Revision" />
-                    @if (p.AuthorId == uid || (admin && p.AuthorId == null))
+                    @if (p.AuthorId == uid || (admin && (p.AuthorId == null || (p.Published && p.State == "Approved"))))
                     {
                         <a class="wp-btn" href="/Posts/Edit/@p.Id">Chỉnh sửa</a>
                     }

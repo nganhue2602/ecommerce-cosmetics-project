@@ -18,6 +18,9 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
     private int Viewer => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
     private bool Owns(NewsPost p) => Viewer > 0 && (p.AuthorId == Viewer || (Admin && p.AuthorId == null));
 
+    private bool CanPublishEdit(NewsPost p) =>
+        Admin && Viewer > 0 && p.Published && p.State == "Approved";
+
     private Task EnsureTable() => db.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS NewsPosts (
             Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,7 +124,7 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
         if (id == 0) return View(new NewsPost());
         await EnsureTable();
         var post = await Posts().SingleOrDefaultAsync(p => p.Id == id);
-        if (post == null || !Owns(post)) return NotFound();
+        if (post == null || !(Owns(post) || CanPublishEdit(post))) return NotFound();
         return View(post);
     }
 
@@ -130,7 +133,9 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
         string intent, IFormFile? photo, bool removePhoto = false)
     {
         if (Viewer <= 0) return Forbid();
-        if (intent != "submit" && intent != "draft") return BadRequest();
+        var publishEdit = intent == "updatePublished";
+        if (publishEdit && (!Admin || post.Id <= 0)) return Forbid();
+        if (!publishEdit && intent != "submit" && intent != "draft") return BadRequest();
         await EnsureTable();
         byte[]? bytes = null;
         string? mime = null;
@@ -150,14 +155,22 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
             }
         }
         await using var tx = await db.Database.BeginTransactionAsync();
-        var author = Viewer;
+        int? author = Viewer;
         if (post.Id != 0)
         {
             var old = await Posts().SingleOrDefaultAsync(p => p.Id == post.Id);
-            if (old == null || !Owns(old)) return NotFound();
+            if (old == null) return NotFound();
+            if (publishEdit)
+            {
+                if (!CanPublishEdit(old)) return Forbid();
+                author = old.AuthorId;
+            }
+            else if (!Owns(old)) return NotFound();
             if (post.Revision != old.Revision) return Conflict("Bài đã thay đổi. Hãy tải lại trang.");
             post.HasPhoto = old.HasPhoto;
             post.State = old.State;
+            post.Published = old.Published;
+            post.AuthorId = old.AuthorId;
         }
         if (!ModelState.IsValid) return View("Edit", post);
         if (post.Id == 0)
@@ -168,8 +181,8 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
         }
         else
             await db.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE NewsPosts SET Title={post.Title.Trim()}, Body={post.Body.Trim()}, Published=0 WHERE Id={post.Id}");
-        var state = intent == "submit" ? "Pending" : "Draft";
+                $"UPDATE NewsPosts SET Title={post.Title.Trim()}, Body={post.Body.Trim()}, Published={publishEdit} WHERE Id={post.Id}");
+        var state = publishEdit ? "Approved" : intent == "submit" ? "Pending" : "Draft";
         var version = Guid.NewGuid().ToString("N");
         var keep = bytes == null && !removePhoto;
         await db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -180,6 +193,7 @@ public sealed class PostsController(ApplicationDbContext db) : Controller
                 Mime=CASE WHEN {keep} THEN PostReviewData.Mime ELSE excluded.Mime END
             """);
         await tx.CommitAsync();
+        if (publishEdit) return RedirectToAction(nameof(Details), new { id = post.Id });
         return RedirectToAction(nameof(Manage));
     }
 
